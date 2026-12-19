@@ -1,44 +1,40 @@
-## httpsrv4 — middleware
+## httpsrv4 — 中间件
 
 ```go
 func withHeader(value string) func(http.Handler) http.Handler {
     return func(next http.Handler) http.Handler {
         return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
             w.Header().Set("X-App", value)
-            next.ServeHTTP(w, r) // the chain continues
+            next.ServeHTTP(w, r) // 调用链继续
         })
     }
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Middleware is `func(http.Handler) http.Handler`: a closure that wraps a handler
-  and returns a handler. This one sets a header and then calls the wrapped
-  handler, so both run for every request.
+- 中间件就是 `func(http.Handler) http.Handler`：一个包装处理器并返回处理器的闭包。
+  这个中间件设置一个头部，然后调用被包装的处理器，所以两者对每个请求都会运行。
 
-**Under the hood**
+**底层原理**
 
-- Because the type is standard, middleware from unrelated sources composes:
-  `logging(auth(recovery(mux)))`. It reads outside-in — the outermost sees the
-  request first and the response last, which is why logging goes outermost and
-  recovery goes close to the handler.
+- 因为类型是标准的，来自互不相关来源的中间件可以组合：
+  `logging(auth(recovery(mux)))`。它从外向内读取——最外层最先看到请求、最后看到
+  响应，这就是为什么日志放在最外层，而恢复放在靠近处理器的位置。
 
-**Common mistake**
+**常见错误**
 
-- Forgetting `next.ServeHTTP(w, r)`. The chain stops silently: the handler never
-  runs and the client gets an empty 200. Nothing errors, which makes it a
-  five-minute debugging session the first time.
+- 忘记 `next.ServeHTTP(w, r)`。调用链会静默停止：处理器从不运行，客户端收到一个
+  空的 200。什么错误都不会报，这让第一次遇到的人要调试五分钟。
 
-**Key detail:** to log or measure the **status code**, wrap the
-`http.ResponseWriter` in a type that records what `WriteHeader` received — the
-real writer will not tell you. That recorder is what `logingest6` builds, and the
-reason its middleware can report `status=404`.
+**关键细节：** 要记录或度量**状态码**，用一个记录 `WriteHeader` 收到什么的类型
+包装 `http.ResponseWriter`——真正的写入器不会告诉你。这个记录器正是 `logingest6`
+所构建的，也是它的中间件能够报告 `status=404` 的原因。
 
-**See also:** httpsrv2 · anonymous_functions3 (closures) · slog2 ·
-logingest6 · the [chapter](../README.md)
+**另见：** httpsrv2 · anonymous_functions3（闭包）· slog2 ·
+logingest6 · [本章](../README.md)
 
-**References**
+**参考资料**
 
-- pkg.go.dev — http.Handler: https://pkg.go.dev/net/http#Handler
-- Go blog — Writing Web Applications: https://go.dev/doc/articles/wiki/
+- pkg.go.dev — http.Handler：https://pkg.go.dev/net/http#Handler
+- Go 博客 — 编写 Web 应用：https://go.dev/doc/articles/wiki/

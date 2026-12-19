@@ -1,8 +1,8 @@
-// Package greet builds greetings. The local copy adds Formal, which the
-// published v1.0.0 does not have yet.
+// Package greet 构造问候语。这份本地副本添加了 Formal，而已发布的
+// v1.0.0 还没有它。
 package greet
 
-// Formal greets someone politely.
+// Formal 礼貌地向某人问候。
 func Formal(name string) string {
 	return "Good day, " + name + "."
 }

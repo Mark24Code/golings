@@ -8,24 +8,24 @@ import (
 	"time"
 )
 
-// StateFile is the default progress file name (kept beside info.toml).
+// StateFile 是默认的进度文件名（与 info.toml 放在一起）。
 const StateFile = ".golings-state.json"
 
 const dayLayout = "2006-01-02"
 
-// Tracker is persisted metadata about progress. The file markers ("I AM NOT
-// DONE") remain the source of truth for done-ness; this only records when each
-// exercise was first completed and the last position. The streak is derived
-// from the completion timestamps, never stored, so it can't drift.
+// Tracker 是持久化的进度元数据。文件标记（"I AM NOT
+// DONE"）仍然是是否完成的唯一事实来源；这里只记录每个练习
+// 首次完成的时间以及最后的位置。连续天数由完成时间戳推导，
+// 从不存储，因此不会漂移。
 type Tracker struct {
-	// Completed maps exercise name -> RFC3339 timestamp of first completion.
+	// Completed 将练习名映射到首次完成的 RFC3339 时间戳。
 	Completed map[string]string `json:"completed"`
 	Current   string            `json:"current"`
 
 	path string
 }
 
-// LoadState reads the state file. A missing file yields an empty, ready State.
+// LoadState 读取状态文件。文件缺失时返回一个空且可用的 State。
 func LoadState(path string) (*Tracker, error) {
 	s := &Tracker{Completed: map[string]string{}, path: path}
 
@@ -46,7 +46,7 @@ func LoadState(path string) (*Tracker, error) {
 	return s, nil
 }
 
-// Save writes the state file (pretty-printed).
+// Save 写入状态文件（美化缩进）。
 func (s *Tracker) Save() error {
 	data, err := json.MarshalIndent(s, "", "  ")
 	if err != nil {
@@ -55,21 +55,21 @@ func (s *Tracker) Save() error {
 	return os.WriteFile(s.path, data, 0o600)
 }
 
-// IsDone reports whether the exercise has a recorded completion.
+// IsDone 报告该练习是否有已记录的完成状态。
 func (s *Tracker) IsDone(name string) bool {
 	_, ok := s.Completed[name]
 	return ok
 }
 
-// DoneCount returns how many exercises have been completed.
+// DoneCount 返回已完成的练习数量。
 func (s *Tracker) DoneCount() int { return len(s.Completed) }
 
-// Unmark clears an exercise's completion (used by reset). The streak, being a
-// historical record of active days, is intentionally left unchanged.
+// Unmark 清除某个练习的完成记录（由 reset 使用）。连续天数作为
+// 活跃日期的历史记录，故意保持不变。
 func (s *Tracker) Unmark(name string) { delete(s.Completed, name) }
 
-// MarkDone records a first-time completion at now.
-// Re-marking an already-completed exercise is a no-op.
+// MarkDone 记录在 now 时刻的首次完成。
+// 重复标记已完成的练习是空操作。
 func (s *Tracker) MarkDone(name string, now time.Time) {
 	if _, ok := s.Completed[name]; ok {
 		return
@@ -77,9 +77,8 @@ func (s *Tracker) MarkDone(name string, now time.Time) {
 	s.Completed[name] = now.Format(time.RFC3339)
 }
 
-// Streak is the number of consecutive days, ending at the most recent
-// completion, on which at least one exercise was completed. Derived from the
-// completion timestamps, so resetting an exercise lowers it automatically.
+// Streak 是以最近一次完成为终点、至少完成一个练习的连续天数。
+// 由完成时间戳推导，因此重置练习会自动降低它。
 func (s *Tracker) Streak() int {
 	days := map[string]bool{}
 	latest := ""
@@ -90,7 +89,7 @@ func (s *Tracker) Streak() int {
 		}
 		d := tm.Format(dayLayout)
 		days[d] = true
-		if d > latest { // YYYY-MM-DD sorts chronologically
+		if d > latest { // YYYY-MM-DD 按时间顺序排序
 			latest = d
 		}
 	}
@@ -106,8 +105,8 @@ func (s *Tracker) Streak() int {
 	return count
 }
 
-// Reconcile backfills completions for exercises that are already Done on disk
-// but have no recorded timestamp (e.g. finished before the state file existed).
+// Reconcile 为磁盘上已经 Done 但没有记录时间戳的练习
+// 回填完成记录（例如在状态文件出现之前就已完成）。
 func (s *Tracker) Reconcile(doneNames []string, now time.Time) {
 	for _, name := range doneNames {
 		s.MarkDone(name, now)

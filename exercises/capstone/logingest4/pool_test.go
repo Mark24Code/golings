@@ -16,9 +16,9 @@ func poolEvent(source, msg string) Event {
 	}
 }
 
-// Close is a barrier: everything submitted before it must be in the store after
-// it. A Close that forgets to Wait fails here intermittently, which is exactly
-// why the count is checked immediately after Close returns.
+// Close 是一个屏障：在它之前提交的所有内容，在它之后都必须已经在存储中。
+// 忘记 Wait 的 Close 会在这里间歇性失败，这正是为什么要在 Close 返回后立即
+// 检查计数。
 func TestPoolStoresEverythingSubmittedBeforeClose(t *testing.T) {
 	store := NewStore()
 	p := NewPool(store, 4)
@@ -37,7 +37,7 @@ func TestPoolStoresEverythingSubmittedBeforeClose(t *testing.T) {
 	}
 }
 
-// Invalid events are counted, not stored, and must not kill a worker.
+// 无效事件会被计数而不是存储，并且绝不能导致 worker 终止。
 func TestPoolCountsRejectedEvents(t *testing.T) {
 	store := NewStore()
 	p := NewPool(store, 2)
@@ -55,8 +55,8 @@ func TestPoolCountsRejectedEvents(t *testing.T) {
 	}
 }
 
-// Submit is called from many goroutines at once, which is how the HTTP handler
-// will use it. Run with -race.
+// Submit 会同时从多个 goroutine 调用，HTTP 处理器正是这样使用它的。用
+// -race 运行。
 func TestPoolAcceptsConcurrentSubmits(t *testing.T) {
 	store := NewStore()
 	p := NewPool(store, 4)
@@ -78,9 +78,8 @@ func TestPoolAcceptsConcurrentSubmits(t *testing.T) {
 	}
 }
 
-// A pool with more workers than events must still terminate. This is the test
-// that catches a Close which never closes the channel: the workers block on an
-// empty range forever and Wait deadlocks.
+// worker 数量多于事件数量的工作池也必须能够终止。这个测试捕获的是从不关闭
+// 通道的 Close：worker 永远阻塞在空的 range 上，Wait 死锁。
 func TestPoolCloseTerminatesWithIdleWorkers(t *testing.T) {
 	store := NewStore()
 	p := NewPool(store, 8)

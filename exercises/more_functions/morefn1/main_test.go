@@ -1,15 +1,15 @@
-// morefn1 — recursion
-// A function may call itself. Every recursion needs a base case to stop.
-// Implement factorial recursively.
+// morefn1 — 递归
+// 函数可以调用自身。每次递归都需要一个基本情况来停止。
+// 递归实现 factorial。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// factorial returns n! (with 0! == 1).
+// factorial 返回 n!（其中 0! == 1）。
 func factorial(n int) int {
-	// FIXME: base case n<=1 returns 1; otherwise recurse on n-1.
+	// FIXME：基本情况 n<=1 返回 1；否则对 n-1 递归。
 	return 0
 }
 

@@ -1,4 +1,4 @@
-## di2 — inject a Clock
+## di2 — 注入 Clock
 
 ```go
 func Greeting(c Clock) string {
@@ -9,34 +9,31 @@ func Greeting(c Clock) string {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- The function reads the time from the injected `Clock` rather than calling
-  `time.Now()` itself, so the test can supply `fixedClock{t: …}` and pin the
-  hour. Production passes a clock that delegates to `time.Now`.
+- 函数从注入的 `Clock` 读取时间，而不是自己调用 `time.Now()`，因此测试可以
+  提供 `fixedClock{t: …}` 并固定小时数。生产环境传入一个委托给 `time.Now`
+  的时钟。
 
-**Under the hood**
+**底层原理**
 
-- `Clock` has one method, and the test double is three lines with a **value**
-  receiver — nothing to record, so no pointer needed. The production
-  implementation is equally small: `type realClock struct{}` with
-  `func (realClock) Now() time.Time { return time.Now() }`.
+- `Clock` 只有一个方法，测试替身只有三行且使用**值**接收者 —— 无需记录任何
+  字段，因此不需要指针。生产实现同样小：`type realClock struct{}` 加上
+  `func (realClock) Now() time.Time { return time.Now() }`。
 
-**Common mistake**
+**常见错误**
 
-- Calling `time.Now()` inside business logic and testing around it — a suite
-  that passes all morning and fails after lunch, or one that computes the
-  expected value with the same call it is testing and therefore asserts nothing.
+- 在业务逻辑中调用 `time.Now()` 并在外围进行测试 —— 一个上午全通过、午饭后
+  失败的套件，或者用与被测代码相同的调用来计算期望值，结果什么也没断言。
 
-**Key detail:** the same wrapper trick covers every non-deterministic dependency:
-`rand`, UUIDs, `os.Getenv`, the filesystem. For *concurrent* time-dependent code
-there is now a better tool — `testing/synctest` (synctest1) runs the real `time`
-package against a fake clock, no injection required.
+**关键细节：**同样的包装技巧覆盖每个非确定性依赖：`rand`、UUID、
+`os.Getenv`、文件系统。对于*并发的*依赖时间的代码，现在有更好的工具 ——
+`testing/synctest`（synctest1）让真实的 `time` 包运行在假时钟上，无需注入。
 
-**See also:** di1 · di3 · synctest2 (virtual time) · mock2 (canned results) ·
-the [chapter](../README.md)
+**另见：**di1 · di3 · synctest2（虚拟时间）· mock2（预设结果）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- pkg.go.dev — time.Time: https://pkg.go.dev/time#Time
-- Learn Go with Tests — Dependency Injection: https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/dependency-injection
+- pkg.go.dev — time.Time：https://pkg.go.dev/time#Time
+- Learn Go with Tests — 依赖注入：https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/dependency-injection

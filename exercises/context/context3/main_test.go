@@ -1,6 +1,6 @@
 // context3
-// Contexts can carry request-scoped values down a call chain.
-// Read a value out of the context, falling back to a default when absent.
+// Context 可以沿调用链向下携带请求作用域的值。
+// 从 context 中读出一个值，不存在时回退到默认值。
 
 // I AM NOT DONE
 package main_test
@@ -10,14 +10,14 @@ import (
 	"testing"
 )
 
-// ctxKey is an unexported type for context keys to avoid collisions.
+// ctxKey 是 context 键使用的未导出类型，用于避免冲突。
 type ctxKey string
 
 const userKey ctxKey = "user"
 
-// userFromContext returns the user stored under userKey, or "anonymous" if none.
+// userFromContext 返回存储在 userKey 下的用户，没有则返回 "anonymous"。
 func userFromContext(ctx context.Context) string {
-	// FIXME: type-assert the value to string (comma-ok); fall back to the default.
+	// FIXME：把值类型断言为 string（comma-ok）；不存在时回退到默认值。
 	return ""
 }
 

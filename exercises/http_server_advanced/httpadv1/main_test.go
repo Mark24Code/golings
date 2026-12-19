@@ -1,7 +1,7 @@
 // httpadv1
-// net/http's CrossOriginProtection (Go 1.25) blocks cross-site, state-changing
-// requests using the browser's Sec-Fetch-Site metadata — CSRF defense with no
-// tokens or cookies. You opt in by wrapping your handler with it.
+// net/http 的 CrossOriginProtection（Go 1.25）利用浏览器的 Sec-Fetch-Site
+// 元数据阻止跨站、改变状态的请求 —— 无需令牌或 cookie 的 CSRF 防御。
+// 通过它包装你的处理器来启用它。
 
 // I AM NOT DONE
 package main_test
@@ -12,10 +12,10 @@ import (
 	"testing"
 )
 
-// protect should wrap h so cross-site unsafe requests (like POST) are rejected.
+// protect 应包装 h，使跨站的不安全请求（如 POST）被拒绝。
 func protect(h http.Handler) http.Handler {
-	// FIXME: return http.NewCrossOriginProtection().Handler(h) instead of the
-	// bare handler, so a cross-site POST is blocked.
+	// FIXME：返回 http.NewCrossOriginProtection().Handler(h)，而不是裸处理器，
+	// 这样跨站 POST 就会被阻止。
 	return h
 }
 

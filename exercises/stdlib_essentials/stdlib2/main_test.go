@@ -1,6 +1,6 @@
 // stdlib2 — io.Reader / io.Writer
-// These two interfaces are the backbone of Go I/O. io.Copy streams bytes from
-// any Reader to any Writer. Drain the reader into the buffer.
+// 这两个接口是 Go I/O 的支柱。io.Copy 把字节从任意 Reader 流式复制到任意
+// Writer。把 reader 中的数据排入缓冲区。
 
 // I AM NOT DONE
 package main_test
@@ -12,10 +12,10 @@ import (
 	"testing"
 )
 
-// readAll copies everything from r into a buffer and returns it as a string.
+// readAll 把 r 中的所有内容复制到缓冲区，并作为字符串返回。
 func readAll(r io.Reader) (string, error) {
 	var buf bytes.Buffer
-	// FIXME: stream the reader into the buffer in one call (io.Copy).
+	// FIXME：用一次调用（io.Copy）把 reader 流式写入缓冲区。
 	return buf.String(), nil
 }
 

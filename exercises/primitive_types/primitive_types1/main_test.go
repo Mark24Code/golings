@@ -1,8 +1,8 @@
 // primitive_types1
-// Toggle a boolean before the second check.
+// 在第二次检查之前切换一个布尔值。
 //
-// A bool can be reassigned a new value; here the store opens, then closes, so
-// each check fires exactly once.
+// bool 可以重新赋值；这里商店开门，然后关门，所以每次检查恰好
+// 触发一次。
 
 // I AM NOT DONE
 package main_test
@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-// storeMessages returns the message for each check the store passes.
+// storeMessages 返回商店每次通过检查时的消息。
 func storeMessages() []string {
 	var msgs []string
 
@@ -21,7 +21,7 @@ func storeMessages() []string {
 		msgs = append(msgs, "The store is open, let's buy some clothes!")
 	}
 
-	// FIXME: the store now closes — update storeIsOpen before the next check.
+	// FIXME：商店现在关门了 —— 在下一次检查之前更新 storeIsOpen。
 	storeIsOpen
 
 	if !storeIsOpen {

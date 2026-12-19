@@ -1,7 +1,6 @@
 // methods1
-// Methods attach behavior to a type. A value receiver (r Rectangle) works on a
-// copy and can only read; a pointer receiver (r *Rectangle) can mutate the
-// original. Implement both.
+// 方法把行为附加到类型上。值接收者（r Rectangle）作用于副本，
+// 只能读取；指针接收者（r *Rectangle）可以修改原值。请实现两者。
 
 // I AM NOT DONE
 package main_test
@@ -12,15 +11,15 @@ type Rectangle struct {
 	Width, Height float64
 }
 
-// Area returns Width*Height. Value receiver — it only reads.
+// Area 返回 Width*Height。值接收者——它只读取。
 func (r Rectangle) Area() float64 {
-	// FIXME: return the product of the two sides.
+	// FIXME：返回两条边的乘积。
 	return 0
 }
 
-// Scale multiplies both sides by factor IN PLACE. Pointer receiver — it mutates.
+// Scale 把两条边都原地乘以 factor。指针接收者——它会修改。
 func (r *Rectangle) Scale(factor float64) {
-	// FIXME: multiply both sides by factor (a pointer receiver mutates in place).
+	// FIXME：把两条边都乘以 factor（指针接收者原地修改）。
 }
 
 func TestArea(t *testing.T) {

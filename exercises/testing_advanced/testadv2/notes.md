@@ -1,4 +1,4 @@
-## testadv2 — fuzzing finds the UTF-8 bug
+## testadv2 — 模糊测试发现 UTF-8 缺陷
 
 ```go
 func reverse(s string) string {
@@ -10,34 +10,33 @@ func reverse(s string) string {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Reversing **bytes** splits multibyte UTF-8 characters apart, producing invalid
-  strings — `"Hello, 世界"` becomes mojibake. Converting to `[]rune` first
-  reverses whole code points, so the result round-trips and stays valid.
+- 反转**字节**会把多字节 UTF-8 字符拆开，产生无效字符串 —— `"Hello, 世界"`
+  会变成乱码。先转换为 `[]rune` 则反转完整的码点，因此结果往返一致且保持
+  有效。
 
-**Under the hood**
+**底层原理**
 
-- A fuzz test states a **property** that must hold for every input, and the
-  toolchain generates inputs trying to break it. The seed corpus (`f.Add`) runs
-  during an ordinary `go test`; `go test -fuzz=FuzzReverse` starts generating new
-  inputs. A failing input is written to `testdata/fuzz/`, where it becomes a
-  permanent regression test.
+- 模糊测试陈述了一条对每个输入都必须成立的**性质**，工具链生成输入试图打破
+  它。种子语料库（`f.Add`）在普通 `go test` 期间运行；`go test -fuzz=FuzzReverse`
+  开始生成新输入。失败的输入会写入 `testdata/fuzz/`，在那里成为永久的
+  回归测试。
 
-**Common mistake**
+**常见错误**
 
-- Writing a fuzz target that is not deterministic — randomness or time inside it
-  makes a discovered failure unreproducible, which defeats the corpus.
+- 编写非确定性的模糊测试目标 —— 其中的随机性或时间因素会让发现的失败无法
+  复现，这就削弱了语料库的作用。
 
-**Key detail:** the two properties here are the classic pair: a **round trip**
-(`reverse(reverse(s)) == s`) and an **invariant** (`utf8.ValidString`). Both are
-checkable without knowing the answer, which is what makes property-based testing
-work where table tests need you to write the expected output.
+**关键细节：**这里的两条性质是经典组合：**往返**（round trip）
+（`reverse(reverse(s)) == s`）与**不变量**（invariant）（`utf8.ValidString`）。
+两者都无需知道答案即可检查，这正是基于性质的测试能奏效的原因，而表驱动测试
+则需要你写出期望输出。
 
-**See also:** strings2 (bytes vs runes) · testadv1 (table tests) ·
-logingest7 (fuzzing a parser) · the [chapter](../README.md)
+**另见：**strings2（字节与 rune）· testadv1（表驱动测试）·
+logingest7（对解析器做模糊测试）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go — Fuzzing tutorial: https://go.dev/doc/tutorial/fuzz
-- pkg.go.dev — testing.F: https://pkg.go.dev/testing#F
+- Go — 模糊测试教程：https://go.dev/doc/tutorial/fuzz
+- pkg.go.dev — testing.F：https://pkg.go.dev/testing#F

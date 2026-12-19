@@ -1,5 +1,5 @@
 // process3
-// Tell a failed command apart from a command that never ran.
+// 区分失败的命令与从未运行的命令。
 
 // I AM NOT DONE
 package main_test
@@ -12,32 +12,31 @@ import (
 	"testing"
 )
 
-// ExitStatus runs a command and reports the status it exited with.
+// ExitStatus 运行一个命令并报告它退出时的状态。
 //
-// Two failures look alike at the call site and are not alike at all. A command
-// that ran and exited non-zero is a *result*: grep says 1 for "no match", a
-// test runner says 1 for "tests failed", and a shell reports that number
-// happily. A command that could not be started — not on PATH, not executable —
-// is an error in the caller's own world.
+// 在调用处看起来相似的两种失败其实完全不同。一个运行过并以非零状态退出的
+// 命令是一个*结果*：grep 用 1 表示"没有匹配"，测试运行器用 1 表示"测试失败"，
+// 而 shell 会高高兴兴地报告这个数字。一个无法启动的命令——不在 PATH 上、
+// 不可执行——才是调用方自己世界里的错误。
 //
-// exec.ExitError is how os/exec draws the line: err is an *ExitError exactly
-// when the child ran. errors.As is the way to ask, because err may be wrapped.
+// exec.ExitError 是 os/exec 划出这条界线的方式：err 恰好是 *ExitError 时
+// 意味着子进程运行过。应该用 errors.As 来询问，因为 err 可能被包装。
 func ExitStatus(name string, args ...string) (int, error) {
 	err := exec.Command(name, args...).Run()
 	if err == nil {
 		return 0, nil
 	}
-	// FIXME: separate the two failures. A child that ran and exited non-zero
-	// gives an *exec.ExitError carrying its code — report the code and no
-	// error. Anything else means the command never started: report -1 and the
-	// error. errors.As is how you ask, because err may be wrapped.
+	// FIXME：把两种失败分开。运行过并以非零状态退出的子进程会给出携带其
+	// 退出码的 *exec.ExitError——报告该退出码且不返回错误。其他任何情况
+	// 都意味着命令从未启动：报告 -1 和该错误。要用 errors.As 来询问，
+	// 因为 err 可能被包装。
 	_ = errors.As
 	return -1, err
 }
 
 const helperEnv = "GOLINGS_PROCESS3_HELPER"
 
-// The child exits with whatever code the environment names.
+// 子进程以环境变量指定的退出码退出。
 func TestHelperProcess(t *testing.T) {
 	if os.Getenv(helperEnv) == "" {
 		t.Skip("not the child")

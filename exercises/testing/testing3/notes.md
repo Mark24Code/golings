@@ -1,4 +1,4 @@
-## testing3: testing the error path
+## testing3：测试错误路径
 
 ```go
 func TestGreetEmpty(t *testing.T) {
@@ -9,23 +9,23 @@ func TestGreetEmpty(t *testing.T) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- For an empty name the error is the result. The test fails when the error is
-  missing (`nil`) or is a different error, and `errors.Is` covers both cases.
+- 对于空名字，错误才是结果。当错误缺失（`nil`）或者是别的错误时测试会失败，
+  而 `errors.Is` 覆盖了这两种情况。
 
-**Common mistake**
+**常见错误**
 
-- `if err == nil`. That passes for any error at all, including one from a bug
-  that has nothing to do with empty names.
+- `if err == nil`。任何错误都会让它通过，包括来自与空名字毫无关系的
+  bug 的错误。
 
-**Key detail:** `TestGreet` uses `t.Fatalf` on the error because the string
-check after it is meaningless if `greet` failed. Stop with `Fatalf` when later
-checks depend on this one, and use `Errorf` otherwise.
+**关键细节：** `TestGreet` 在错误处使用 `t.Fatalf`，因为如果 `greet` 失败了，
+之后的字符串检查就毫无意义。当后续检查依赖当前检查时用 `Fatalf` 停止，
+否则用 `Errorf`。
 
-**See also:** errors2 (`errors.Is`) · testing2 · mock1 · the [chapter](../README.md)
+**另见：** errors2（`errors.Is`）· testing2 · mock1 · [章节](../README.md)
 
-**References**
+**参考资料**
 
-- pkg.go.dev: testing.T.Fatalf: https://pkg.go.dev/testing#T.Fatalf
-- pkg.go.dev: errors.Is: https://pkg.go.dev/errors#Is
+- pkg.go.dev：testing.T.Fatalf：https://pkg.go.dev/testing#T.Fatalf
+- pkg.go.dev：errors.Is：https://pkg.go.dev/errors#Is

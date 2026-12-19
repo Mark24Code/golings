@@ -1,36 +1,34 @@
-## slices2 — [low:high] excludes high
+## slices2 — [low:high] 不包含 high
 
 ```go
 func lastTwo(names [4]string) []string {
-    return names[2:4] // index 2 and 3
+    return names[2:4] // 索引 2 和 3
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Slicing takes `low` **inclusive** and `high` **exclusive**, so `[2:4]` yields
-  two elements and `high-low` is always the length. `names[2:3]` would give one.
+- 切片取 `low` **包含**、`high` **排除**，所以 `[2:4]` 产生两个元素，
+  `high-low` 始终是长度。`names[2:3]` 只会给出一个。
 
-**Under the hood**
+**底层原理**
 
-- Slicing an array produces a slice header pointing **into that array** — no
-  copying happens. Writing `lastTwo(names)[0] = "X"` would change `names[2]` if
-  the array were addressable, and the returned slice keeps the whole array alive
-  as long as it exists.
+- 对数组切片会产生一个指向**该数组**的切片头 —— 不发生复制。
+  如果数组可寻址，写 `lastTwo(names)[0] = "X"` 会改变 `names[2]`，
+  而且返回的切片只要还存在，就会让整个数组保持存活。
 
-**Common mistake**
+**常见错误**
 
-- Reading `[2:4]` on a 4-element value as out of range. The high bound may equal
-  the length (and in fact may go up to the *capacity*) — it names the position
-  after the last element you want.
+- 把 4 元素值上的 `[2:4]` 读作越界。上界可以等于长度（事实上可以达到
+  *容量*）—— 它命名的是你想要的最后一个元素之后的位置。
 
-**Key detail:** both bounds are optional. `s[:n]` starts at 0, `s[n:]` runs to the
-end, and `s[:]` is the whole thing — the usual way to get a slice over an array.
+**关键细节：** 两个边界都是可选的。`s[:n]` 从 0 开始，`s[n:]` 到
+末尾结束，`s[:]` 是整体 —— 这是获得数组切片时的通常写法。
 
-**See also:** slices1 (len vs cap) · slices4 (out-of-range bounds) ·
-strings2 (slicing bytes, not characters) · the [chapter](../README.md)
+**另见：** slices1（len 与 cap）· slices4（越界边界）·
+strings2（按字节而不是按字符切片）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Slice expressions: https://go.dev/ref/spec#Slice_expressions
-- Go blog — Go Slices: usage and internals: https://go.dev/blog/slices-intro
+- Go 规范 — 切片表达式: https://go.dev/ref/spec#Slice_expressions
+- Go 博客 — Go Slices: usage and internals: https://go.dev/blog/slices-intro

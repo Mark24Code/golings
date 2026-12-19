@@ -1,14 +1,14 @@
 // structs1
-// Define the struct's fields.
+// 定义结构体的字段。
 //
-// A struct groups named fields, each with its own type.
+// 结构体把命名字段组合在一起，每个字段都有自己的类型。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// FIXME: give Person a name (string) field and an age (int) field.
+// FIXME：为 Person 添加 name（string）字段和 age（int）字段。
 type Person struct {
 }
 

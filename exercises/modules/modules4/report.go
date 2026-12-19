@@ -1,14 +1,14 @@
 // modules4
-// A package inside an internal/ directory can only be imported by code rooted
-// at internal's parent. money lives in ledger/internal/, so only ledger may
-// use it. Format the balance through ledger's public API instead.
+// internal/ 目录内的包只能被以 internal 的父目录为根的代码导入。
+// money 位于 ledger/internal/，所以只有 ledger 可以使用它。
+// 改为通过 ledger 的公共 API 来格式化余额。
 
 // I AM NOT DONE
 package bank
 
 import "example.com/bank/ledger/internal/money"
 
-// Statement returns the balance line printed at the bottom of a statement.
+// Statement 返回打印在对账单底部的余额行。
 func Statement(cents int) string {
 	return "Balance: " + money.Dollars(cents)
 }

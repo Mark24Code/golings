@@ -1,7 +1,7 @@
 // slices4
-// Make me compile!
+// 让我编译通过！
 //
-// Index a slice within its bounds.
+// 在边界内索引切片。
 
 // I AM NOT DONE
 package main_test

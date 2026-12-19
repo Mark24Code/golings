@@ -1,10 +1,9 @@
-# Loops
+# 循环
 
-Go has exactly one loop keyword: `for`. It comes in three shapes, and between
-them they cover everything `while`, `do`/`until` and C-style loops do in other
-languages.
+Go 只有一个循环关键字：`for`。它有三种形态，它们合起来涵盖了其他语言中
+`while`、`do`/`until` 和 C 风格循环所做的一切。
 
-## 1. The three-clause loop
+## 1. 三段式循环
 
 ```go
 for i := 0; i < 5; i++ {
@@ -12,19 +11,19 @@ for i := 0; i < 5; i++ {
 }
 ```
 
-Three parts, separated by semicolons:
+三个部分，用分号分隔：
 
-| Part | Runs | Here |
+| 部分 | 何时运行 | 此处 |
 |---|---|---|
-| init | once, before the first iteration | `i := 0` |
-| condition | before every iteration; the loop stops when it is false | `i < 5` |
-| post | after every iteration | `i++` |
+| 初始化 | 一次，在第一次迭代之前 | `i := 0` |
+| 条件 | 每次迭代之前；为假时循环停止 | `i < 5` |
+| 后置 | 每次迭代之后 | `i++` |
 
-`i` exists only inside the loop. The condition is the part to read carefully:
-`i < n` runs `n` times starting from 0, and `i <= n` includes `n` itself.
-Getting it wrong by one is the most common loop bug there is.
+`i` 只在循环内部存在。条件是应该仔细阅读的部分：
+`i < n` 从 0 开始运行 `n` 次，而 `i <= n` 会包含 `n` 本身。
+差一的错误是最常见的循环 bug。
 
-## 2. The condition-only loop (Go's `while`)
+## 2. 仅有条件的循环（Go 的 `while`）
 
 ```go
 for n > 1 {
@@ -32,11 +31,11 @@ for n > 1 {
 }
 ```
 
-Leave out init and post and you have a `while` loop. Something inside the body
-must eventually make the condition false, or the loop never ends.
+省去初始化和后置，你就得到了一个 `while` 循环。循环体内必须最终有东西
+让条件变为假，否则循环永不结束。
 
-Leave out the condition too and you get a loop that runs forever, until a
-`break` or `return` inside it:
+连条件也省去，你会得到一个永远运行的循环，直到其中的
+`break` 或 `return`：
 
 ```go
 for {
@@ -48,45 +47,44 @@ for {
 }
 ```
 
-## 3. `break` and `continue`
+## 3. `break` 与 `continue`
 
 ```go
 for i := 0; i < len(nums); i++ {
     if nums[i] == 0 {
-        continue // skip the rest of this iteration, go to the next one
+        continue // 跳过本次迭代剩余部分，进入下一次
     }
     if nums[i] < 0 {
-        break // leave the loop entirely
+        break // 完全离开循环
     }
     total += nums[i]
 }
 ```
 
-Both act on the innermost loop. To leave an outer loop from inside an inner one,
-label the outer loop (`outer: for ...`) and write `break outer`.
+两者都作用于最内层循环。要从内层循环中离开外层循环，
+给外层循环加标签（`outer: for ...`）并写 `break outer`。
 
-## Gotchas
+## 常见陷阱
 
-- **Off by one.** Check the first and last value of the loop variable, not just
-  that the loop "looks right".
-- **Infinite loops.** In a condition-only loop, make sure the body changes what
-  the condition tests.
-- **Indexing past the end.** `for i := 0; i <= len(s); i++` reads `s[len(s)]`
-  on its last iteration and panics. Use `<`.
+- **差一错误。** 检查循环变量的第一个和最后一个值，而不只是检查循环
+  “看起来正确”。
+- **无限循环。** 在仅有条件的循环中，确保循环体改变了条件所测试的东西。
+- **索引越界。** `for i := 0; i <= len(s); i++` 会在最后一次迭代读取
+  `s[len(s)]` 并 panic。请使用 `<`。
 
-## The exercises
+## 练习列表
 
-- **loops1**: fix a three-clause loop that stops one number early.
-- **loops2**: write a condition-only loop.
-- **loops3**: skip and stop with `continue` and `break`.
+- **loops1**：修正一个提前一个数停止的三段式循环。
+- **loops2**：编写一个仅有条件的循环。
+- **loops3**：用 `continue` 和 `break` 跳过和停止。
 
-## Source references
+## 来源参考
 
-- [A Tour of Go: For](https://go.dev/tour/flowcontrol/1) and the pages after it
-- [Effective Go: For](https://go.dev/doc/effective_go#for)
-- [The Go spec: For statements](https://go.dev/ref/spec#For_statements) ·
+- [Go 语言之旅：For](https://go.dev/tour/flowcontrol/1) 及后续页面
+- [Effective Go：For](https://go.dev/doc/effective_go#for)
+- [Go 语言规范：For 语句](https://go.dev/ref/spec#For_statements) ·
   [Break](https://go.dev/ref/spec#Break_statements) ·
   [Continue](https://go.dev/ref/spec#Continue_statements)
 
-**Next: [maps](../maps/) →**, the other built-in collection. After it,
-[range](../range/) gives a shorter loop over slices and maps.
+**下一章：[maps](../maps/) →**，另一个内置集合。之后，
+[range](../range/) 给出了对切片和映射更简短的循环写法。

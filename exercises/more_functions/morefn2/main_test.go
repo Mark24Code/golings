@@ -1,16 +1,16 @@
-// morefn2 — variadic functions
-// A variadic parameter (nums ...int) accepts any number of arguments and is
-// seen inside the function as a slice. A slice can be spread with slice... .
+// morefn2 — 可变参数函数
+// 可变参数（nums ...int）接受任意数量的参数，在函数内部
+// 表现为切片。切片可以用 slice... 展开。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// sum returns the total of all its arguments.
+// sum 返回其所有参数的总和。
 func sum(nums ...int) int {
 	total := 0
-	// FIXME: range the variadic slice, adding each value.
+	// FIXME：遍历可变参数切片，累加每个值。
 	return total
 }
 
@@ -22,7 +22,7 @@ func TestSum(t *testing.T) {
 		t.Errorf("sum() = %d, want 0", got)
 	}
 	nums := []int{4, 5, 6}
-	if got := sum(nums...); got != 15 { // spread a slice into a variadic call
+	if got := sum(nums...); got != 15 { // 将切片展开传入可变参数调用
 		t.Errorf("sum(nums...) = %d, want 15", got)
 	}
 }

@@ -1,4 +1,4 @@
-## modules9 — go.work workspaces
+## modules9 — go.work 工作区
 
 ```
 go 1.26.0
@@ -9,36 +9,35 @@ use (
 )
 ```
 
-**Why it works**
+**为什么可行**
 
-- Every module named in `use` becomes a main module of the workspace. `app`
-  still says `require example.com/greet v1.0.0`, but inside the workspace the
-  local `./greet` wins over any version, so `greet.Formal` — which v1.0.0 does
-  not have — resolves.
+- 在 `use` 中列出的每个模块都会成为工作区的主模块。`app` 仍然写着
+  `require example.com/greet v1.0.0`，但在工作区内，本地的 `./greet` 会
+  优先于任何版本，因此 `greet.Formal`——v1.0.0 并没有它——能够解析。
 
-**Under the hood**
+**底层原理**
 
-- The `go` command finds `go.work` by walking up from the current directory,
-  like it does for `go.mod`. With only `./app` listed, greet is an ordinary
-  dependency, and with `GOPROXY=off` the lookup for v1.0.0 fails at setup.
-- `go work init ./app` creates the file and `go work use ./greet` adds a module
-  (`go work use -r .` adds every module below a directory).
+- `go` 命令从当前目录向上查找来找到 `go.work`，就像对 `go.mod` 那样。
+  如果只列出 `./app`，greet 就是普通依赖，而在 `GOPROXY=off` 下，设置
+  阶段查找 v1.0.0 会失败。
+- `go work init ./app` 创建该文件，`go work use ./greet` 添加一个模块
+  （`go work use -r .` 会添加一个目录下的所有模块）。
 
-**Common mistake**
+**常见错误**
 
-- Reaching for a `replace` in `app/go.mod` instead. It works locally, but it
-  ships to everyone who builds `app`. `go.work` keeps the override on your
-  machine; `GOWORK=off` turns it off for a one-off build.
+- 改为在 `app/go.mod` 中使用 `replace`。它在本地能用，但会随 `app` 交付
+  给所有构建它的人。`go.work` 把覆盖保留在你的机器上；`GOWORK=off` 可以
+  为一次性构建关掉它。
 
-**Key detail:** libraries usually do not commit `go.work` — CI and users should
-build against the versions in `go.mod`, not your checkout layout. Commit it only
-when the repo really is one workspace (a monorepo built as a unit).
+**关键细节：** 库通常不提交 `go.work`——CI 和用户应当基于 `go.mod` 中的
+版本构建，而不是你的检出布局。只有当仓库确实是一个工作区（作为一个单元
+构建的 monorepo）时才提交它。
 
-**See also:** modules5 (`replace` to a local path) · the [chapter](../README.md)
+**另见：** modules5（`replace` 到本地路径） · [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go Modules Reference — Workspaces: https://go.dev/ref/mod#workspaces
-- Go Modules Reference — `go work use`: https://go.dev/ref/mod#go-work-use
-- Tutorial — Getting started with multi-module workspaces: https://go.dev/doc/tutorial/workspaces
-- Go blog — Get familiar with workspaces: https://go.dev/blog/get-familiar-with-workspaces
+- Go Modules Reference — 工作区：https://go.dev/ref/mod#workspaces
+- Go Modules Reference — `go work use`：https://go.dev/ref/mod#go-work-use
+- 教程 — 多模块工作区入门：https://go.dev/doc/tutorial/workspaces
+- Go 博客 — 熟悉工作区：https://go.dev/blog/get-familiar-with-workspaces

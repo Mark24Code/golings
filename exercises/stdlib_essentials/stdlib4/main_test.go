@@ -1,7 +1,7 @@
 // stdlib4 — time
-// Go formats and parses time using a REFERENCE date, not strftime codes:
-//   Mon Jan 2 15:04:05 MST 2006   (i.e. 01/02 03:04:05PM '06 -0700)
-// Parse a date string using the layout "2006-01-02".
+// Go 使用参考日期（REFERENCE date）而不是 strftime 代码来格式化和解析时间：
+//   Mon Jan 2 15:04:05 MST 2006   (即 01/02 03:04:05PM '06 -0700)
+// 使用布局 "2006-01-02" 解析日期字符串。
 
 // I AM NOT DONE
 package main_test
@@ -11,9 +11,9 @@ import (
 	"time"
 )
 
-// parseDate parses s (formatted as YYYY-MM-DD) into a time.Time.
+// parseDate 把格式为 YYYY-MM-DD 的 s 解析为 time.Time。
 func parseDate(s string) (time.Time, error) {
-	// FIXME: parse with the reference layout for a YYYY-MM-DD date.
+	// FIXME：用 YYYY-MM-DD 日期的参考布局进行解析。
 	return time.Time{}, nil
 }
 

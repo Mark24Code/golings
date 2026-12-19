@@ -1,4 +1,4 @@
-## interfaces3 — recover the concrete type
+## interfaces3 — 取回具体类型
 
 ```go
 func describe(v any) string {
@@ -13,37 +13,35 @@ func describe(v any) string {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- A **type switch** inspects the type word inside the interface value and binds
-  `x` to the concrete value, correctly typed, in each branch.
+- **类型 switch** 检查接口值内部的类型字，并在每个分支中将 `x` 绑定为具有
+  正确类型的具体值。
 
-**Under the hood**
+**底层原理**
 
-- An interface value carries (type, data). The switch compares that type word
-  against each case; `default` runs when none matches. `any` is an alias for
-  `interface{}` — the empty interface, which every type satisfies, and the
-  reason `fmt.Println` takes anything.
+- 接口值携带 (type, data)。switch 将该类型字与每个分支比较；都不匹配时执行
+  `default`。`any` 是 `interface{}` 的别名 —— 空接口，每个类型都满足它，也是
+  `fmt.Println` 接受任何参数的原因。
 
-**Common mistake**
+**常见错误**
 
-- Using a plain assertion where the type is not guaranteed: `n := v.(int)`
-  **panics** on a mismatch. The comma-ok form reports it instead:
+- 在类型没有保证时使用普通断言：`n := v.(int)` 在不匹配时**会 panic**。
+  逗号 ok 形式则会报告失败：
 
 ```go
 if n, ok := v.(int); ok { … }
 ```
 
-**Key detail:** needing a type switch in your own API is often a sign a generic
-(`generics1`) or a small interface would model it better — `any` throws away the
-type information the compiler could have checked. Where it genuinely belongs:
-`errors.As`, JSON decoding into `any`, and formatting.
+**关键细节：**在自己的 API 中需要类型 switch 通常表明用泛型
+（`generics1`）或小接口能更好地建模 —— `any` 丢弃了编译器本可检查的类型
+信息。它真正适用的场景：`errors.As`、将 JSON 解码到 `any`，以及格式化。
 
-**See also:** interfaces1 · switch1 (the expression switch it mirrors) ·
-errors3 (`errors.As`) · generics1 · the [chapter](../README.md)
+**另见：**interfaces1 · switch1（其所对应的表达式 switch）·
+errors3（`errors.As`）· generics1 · [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Type switches: https://go.dev/ref/spec#Type_switches ·
-  Type assertions: https://go.dev/ref/spec#Type_assertions
-- A Tour of Go — Type switches: https://go.dev/tour/methods/16
+- Go 规范 — 类型 switch：https://go.dev/ref/spec#Type_switches ·
+  类型断言：https://go.dev/ref/spec#Type_assertions
+- Go 之旅 — 类型 switch：https://go.dev/tour/methods/16

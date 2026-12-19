@@ -1,7 +1,7 @@
 // pointers3
-// A value parameter receives a COPY, so changes don't reach the caller.
-// Only a pointer parameter can mutate the caller's data. Make incPointer work
-// (incValue is intentionally a no-op from the caller's view).
+// 值参数收到的是副本，所以修改不会传到调用者。
+// 只有指针参数能修改调用者的数据。让 incPointer 正常工作
+// （从调用者的角度看，incValue 故意是个空操作）。
 
 // I AM NOT DONE
 package main_test
@@ -12,14 +12,14 @@ type Counter struct {
 	N int
 }
 
-// incValue takes a copy — incrementing here must NOT affect the caller.
+// incValue 接收一个副本——在这里自增绝对不能影响调用者。
 func incValue(c Counter) {
 	c.N++
 }
 
-// incPointer takes a pointer — incrementing here MUST affect the caller.
+// incPointer 接收一个指针——在这里自增必须影响调用者。
 func incPointer(c *Counter) {
-	// FIXME: increment N through the pointer so the caller sees the change.
+	// FIXME：通过指针增加 N，让调用者看到变化。
 }
 
 func TestValueVsPointer(t *testing.T) {

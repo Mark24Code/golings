@@ -32,14 +32,14 @@ func TestWithPprofServesTheIndex(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d — are the pprof handlers registered?", rec.Code, http.StatusOK)
 	}
-	// The index lists the named profiles; heap is always one of them.
+	// 索引会列出命名 profile；heap 始终是其中之一。
 	if !strings.Contains(rec.Body.String(), "heap") {
 		t.Error("the pprof index did not list the heap profile")
 	}
 }
 
-// pprof.Index also serves the named profiles, so registering it on the prefix
-// is enough to reach /debug/pprof/heap.
+// pprof.Index 也提供命名 profile，因此在前缀上注册它就足以访问
+// /debug/pprof/heap。
 func TestWithPprofServesNamedProfiles(t *testing.T) {
 	mux := WithPprof(http.NewServeMux())
 
@@ -53,8 +53,7 @@ func TestWithPprofServesNamedProfiles(t *testing.T) {
 	}
 }
 
-// Only the profiles are exposed — registering the handlers explicitly must not
-// drag in unrelated routes.
+// 只暴露 profile——显式注册处理器绝不能把无关路由也拖进来。
 func TestWithPprofDoesNotExposeOtherPaths(t *testing.T) {
 	mux := WithPprof(http.NewServeMux())
 
@@ -85,7 +84,7 @@ func TestServiceStillServesTheEventRoutes(t *testing.T) {
 	}
 }
 
-// The pprof prefix is longer than the "/" catch-all, so ServeMux must prefer it.
+// pprof 前缀比 "/" 兜底路由更长，因此 ServeMux 必须优先选择它。
 func TestServiceServesProfilesAlongsideEvents(t *testing.T) {
 	var logBuf bytes.Buffer
 	svc := NewService(NewStore(), NewLogger(&logBuf, slog.LevelInfo))
@@ -98,8 +97,7 @@ func TestServiceServesProfilesAlongsideEvents(t *testing.T) {
 	}
 }
 
-// The logger is outermost, so everything that goes through the service is
-// logged — profile requests included.
+// 日志器在最外层，因此经过服务的一切都会被记录——包括 profile 请求。
 func TestServiceLogsEveryRequest(t *testing.T) {
 	var logBuf bytes.Buffer
 	svc := NewService(NewStore(), NewLogger(&logBuf, slog.LevelInfo))
@@ -122,8 +120,8 @@ func TestServiceLogsEveryRequest(t *testing.T) {
 	}
 }
 
-// The full path an event takes through the finished service: submitted through
-// the pool, stored, then read back over HTTP.
+// 事件在完成后的服务中走过的完整路径：通过工作池提交、存储，然后通过 HTTP
+// 读回。
 func TestServiceEndToEndThroughThePool(t *testing.T) {
 	store := NewStore()
 	var logBuf bytes.Buffer

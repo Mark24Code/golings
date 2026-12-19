@@ -1,6 +1,6 @@
 // defer2
-// defer is the idiomatic way to guarantee cleanup runs on every return path
-// (the classic `f, _ := os.Open(...); defer f.Close()` pattern).
+// defer 是保证清理在每条返回路径上运行的惯用方式
+// （经典的 `f, _ := os.Open(...); defer f.Close()` 模式）。
 
 // I AM NOT DONE
 package main_test
@@ -11,14 +11,14 @@ type Resource struct{ closed bool }
 
 func (r *Resource) Close() { r.closed = true }
 
-// process must Close r before returning, whether it returns early or not.
+// process 必须在返回前关闭 r，无论是否提前返回。
 func process(r *Resource, early bool) {
-	// FIXME: defer the Close at the top so it runs on every return path.
+	// FIXME：在开头 defer Close，让它能在每条返回路径上运行。
 
 	if early {
 		return
 	}
-	// ... imagine more work here ...
+	// ... 想象这里有更多工作 ...
 }
 
 func TestDeferCleanup(t *testing.T) {

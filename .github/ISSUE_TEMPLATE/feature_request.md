@@ -1,20 +1,20 @@
 ---
-name: Feature request
-about: Suggest an idea for this project
+name: 功能请求
+about: 为这个项目提出想法
 title: ''
 labels: ''
 assignees: ''
 
 ---
 
-**Is your feature request related to a problem? Please describe.**
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+**你的功能请求是否与某个问题相关？请描述。**
+请对问题给出清晰、简洁的描述，例如：当 […] 时我总是很受挫
 
-**Describe the solution you'd like**
-A clear and concise description of what you want to happen.
+**描述你想要的解决方案**
+对你希望发生的事情给出清晰、简洁的描述。
 
-**Describe alternatives you've considered**
-A clear and concise description of any alternative solutions or features you've considered.
+**描述你考虑过的替代方案**
+对你考虑过的任何替代解决方案或功能给出清晰、简洁的描述。
 
-**Additional context**
-Add any other context or screenshots about the feature request here.
+**其他上下文**
+在此添加关于该功能请求的任何其他上下文或截图。

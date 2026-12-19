@@ -1,6 +1,6 @@
 // testadv3 — httptest
-// net/http/httptest exercises HTTP handlers without a real network: build a
-// request, record the response, assert on it. Implement the handler.
+// net/http/httptest 无需真实网络即可测试 HTTP 处理器：构造请求、
+// 记录响应、对其进行断言。实现该处理器。
 
 // I AM NOT DONE
 package main_test
@@ -12,9 +12,9 @@ import (
 	"testing"
 )
 
-// pingHandler should respond with status 200 and the body "pong".
+// pingHandler 应以状态码 200 和响应体 "pong" 进行响应。
 func pingHandler(w http.ResponseWriter, r *http.Request) {
-	// FIXME: write the body "pong" to w and check the write error.
+	// FIXME：将响应体 "pong" 写入 w，并检查写入错误。
 	_ = w
 }
 

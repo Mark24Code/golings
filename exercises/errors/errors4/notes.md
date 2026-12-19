@@ -1,4 +1,4 @@
-## errors4 — recover a panic into an error
+## errors4 — 将 panic 恢复为错误
 
 ```go
 func safeRun(fn func()) (err error) {
@@ -12,35 +12,33 @@ func safeRun(fn func()) (err error) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- A panic unwinds the stack running deferred calls. `recover()` inside one of
-  them stops the unwinding and returns the panic value; assigning to the **named
-  result** `err` makes `safeRun` return an error instead of dying.
+- panic 沿栈展开并运行 deferred 调用。其中一个调用里的 `recover()` 会停止
+  展开并返回 panic 值；赋值给**具名返回值** `err` 让 `safeRun` 返回错误而不
+  是死亡。
 
-**Under the hood**
+**底层原理**
 
-- Three requirements, all load-bearing: `recover()` must be called **directly by
-  a deferred function** (nested one level deeper it returns `nil`); the result
-  must be **named**, or the closure has nothing to assign to; and `return x`
-  assigns the result *before* defers run, which is what lets the closure
-  overwrite it.
+- 三个要求缺一不可：`recover()` 必须**由 deferred 函数直接调用**（再嵌套
+  一层就会返回 `nil`）；返回值必须**具名**，否则闭包无处赋值；并且
+  `return x` 会在 defer 运行*之前*赋值返回值，正因如此闭包才能覆盖它。
 
-**Common mistake**
+**常见错误**
 
-- Using panic/recover as control flow. It is for **programmer error** — broken
-  invariants, impossible states — not for a missing file or a bad request.
-  Returning an error is cheaper, visible in the signature, and checkable.
+- 把 panic/recover 当作控制流。它用于**程序员错误**——被破坏的不变量、
+  不可能的状态——而不是文件缺失或请求错误。返回错误成本更低、在签名中可见、
+  且可检查。
 
-**Key detail:** the panic value is an `any`, so format it (`%v`) rather than
-treating it as an error. And a panic in **any** goroutine kills the process — a
-`recover` in `main` cannot save you from one in a worker, so each goroutine that
-needs protection needs its own.
+**关键细节：** panic 值是 `any`，所以格式化它（`%v`），而不是把它当作
+error 处理。另外**任意** goroutine 中的 panic 都会杀死进程——`main` 中的
+`recover` 救不了 worker 中的 panic，因此每个需要保护的 goroutine 都需要
+自己的 recover。
 
-**See also:** defer1 (named results) · defer2 · errors1 · safety3 (panics from
-misused channels) · the [chapter](../README.md)
+**另见：** defer1（具名返回值）· defer2 · errors1 · safety3（误用通道导致的
+panic）· [本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go blog — Defer, Panic, and Recover: https://go.dev/blog/defer-panic-and-recover
 - Go spec — Handling panics: https://go.dev/ref/spec#Handling_panics

@@ -9,8 +9,8 @@ import (
 	"time"
 )
 
-// A fixed timestamp keeps the golden JSON stable; a real clock in a test is a
-// flake waiting to happen.
+// 固定时间戳能让黄金 JSON 保持稳定；测试中使用真实时钟就是在等着偶发
+// 失败。
 var testAt = time.Date(2026, 8, 7, 12, 0, 0, 0, time.UTC)
 
 func newTestEvent(source, msg string) Event {
@@ -26,9 +26,8 @@ func mustJSON(t *testing.T, v any) string {
 	return string(b)
 }
 
-// do drives the handler in-process. httptest.NewRecorder is enough here — a
-// real listener would add a port, a timeout and a source of flakiness without
-// testing anything extra.
+// do 在进程内驱动处理器。这里用 httptest.NewRecorder 就够了——真实监听器
+// 会增加端口、超时和偶发失败的来源，却不会多测试任何东西。
 func do(t *testing.T, s *Server, method, target, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(method, target, strings.NewReader(body))
@@ -37,7 +36,7 @@ func do(t *testing.T, s *Server, method, target, body string) *httptest.Response
 	return rec
 }
 
-// A well-formed event is accepted and reaches the store.
+// 格式正确的事件会被接受并到达存储。
 func TestIngestAcceptsValidEvent(t *testing.T) {
 	store := NewStore()
 	s := NewServer(store)
@@ -52,7 +51,7 @@ func TestIngestAcceptsValidEvent(t *testing.T) {
 	}
 }
 
-// A body that is not JSON is the client's mistake, not a server error.
+// 不是 JSON 的请求体是客户端的错误，而不是服务器错误。
 func TestIngestRejectsMalformedJSON(t *testing.T) {
 	store := NewStore()
 	s := NewServer(store)
@@ -67,7 +66,7 @@ func TestIngestRejectsMalformedJSON(t *testing.T) {
 	}
 }
 
-// Valid JSON can still be an invalid event. ErrInvalidEvent must surface as 400.
+// 合法的 JSON 仍可能是无效事件。ErrInvalidEvent 必须以 400 的形式暴露出来。
 func TestIngestRejectsInvalidEvent(t *testing.T) {
 	store := NewStore()
 	s := NewServer(store)
@@ -82,7 +81,7 @@ func TestIngestRejectsInvalidEvent(t *testing.T) {
 	}
 }
 
-// The {source} wildcard has to reach the handler, and order must survive.
+// {source} 通配符必须能够到达处理器，并且顺序必须保持不变。
 func TestBySourceReturnsEventsInOrder(t *testing.T) {
 	store := NewStore()
 	for _, msg := range []string{"first", "second"} {
@@ -110,8 +109,8 @@ func TestBySourceReturnsEventsInOrder(t *testing.T) {
 	}
 }
 
-// The raw body matters, not just the decoded value: a JavaScript client doing
-// data.forEach() breaks on null and works on [].
+// 原始响应体很重要，而不只是解码后的值：执行 data.forEach() 的 JavaScript
+// 客户端会在 null 上出错，在 [] 上正常工作。
 func TestBySourceUnknownEncodesEmptyArrayNotNull(t *testing.T) {
 	s := NewServer(NewStore())
 
@@ -125,8 +124,8 @@ func TestBySourceUnknownEncodesEmptyArrayNotNull(t *testing.T) {
 	}
 }
 
-// This is what the method pattern buys: the mux rejects the verb itself, so no
-// handler code runs and you never write the check by hand.
+// 这正是方法模式带来的好处：mux 自己拒绝不支持的方法动词，因此没有任何
+// 处理器代码运行，你也永远不需要手写这项检查。
 func TestUnsupportedMethodIsRejectedByTheMux(t *testing.T) {
 	s := NewServer(NewStore())
 

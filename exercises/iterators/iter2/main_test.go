@@ -1,7 +1,7 @@
 // iter2
-// iter.Seq2[K, V] is func(yield func(K, V) bool) — an iterator over pairs, like
-// ranging a map or a slice's index/value. Enumerate pairs each element with its
-// index, so the FIRST value yielded is the index and the SECOND is the element.
+// iter.Seq2[K, V] 是 func(yield func(K, V) bool) —— 一个遍历成对值的迭代器，
+// 就像遍历映射或切片的索引/值。Enumerate 为每个元素配上其索引，
+// 所以 yield 的第一个值是索引，第二个值是元素。
 
 // I AM NOT DONE
 package main_test
@@ -12,12 +12,12 @@ import (
 	"testing"
 )
 
-// Enumerate yields (index, value) for each element of s.
+// Enumerate 为 s 的每个元素 yield (index, value)。
 func Enumerate(s []int) iter.Seq2[int, int] {
 	return func(yield func(int, int) bool) {
 		for i, v := range s {
-			// FIXME: the pair is yielded in the wrong order. It should be
-			// (index, value) — yield(i, v) — not (value, index).
+			// FIXME：这对值被以错误的顺序 yield 了。它应该是
+			// (index, value) —— yield(i, v) —— 而不是 (value, index)。
 			if !yield(v, i) {
 				return
 			}

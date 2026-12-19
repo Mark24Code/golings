@@ -1,4 +1,4 @@
-## generics4 — two type parameters
+## generics4 — 两个类型参数
 
 ```go
 func Reduce[A, B any](items []A, init B, f func(B, A) B) B {
@@ -10,36 +10,32 @@ func Reduce[A, B any](items []A, init B, f func(B, A) B) B {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `A` is the element type and `B` the accumulator, and they are **independent** —
-  which is what lets one function fold a `[]int` into an `int` and a `[]string`
-  into a `string`. The fold itself is a plain loop over `f`.
+- `A` 是元素类型，`B` 是累加器类型，两者**相互独立** —— 因此同一个函数能把
+  `[]int` 折叠为 `int`，也能把 `[]string` 折叠为 `string`。折叠本身只是
+  对 `f` 的普通循环。
 
-**Under the hood**
+**底层原理**
 
-- Both parameters are inferred from the call: `A` from the slice, `B` from
-  `init`. That is also why the accumulator's type is pinned by the *initial
-  value* — `Reduce(nums, 0, …)` folds into an `int`, `Reduce(nums, 0.0, …)`
-  into a `float64`.
+- 两个参数都从调用中推断：`A` 来自切片，`B` 来自 `init`。这也是累加器类型由
+  *初始值*固定的原因 —— `Reduce(nums, 0, …)` 折叠为 `int`，
+  `Reduce(nums, 0.0, …)` 折叠为 `float64`。
 
-**Common mistake**
+**常见错误**
 
-- Getting `f`'s parameter order backwards. The signature is
-  `func(B, A) B` — accumulator first, element second — matching the order the
-  loop applies them. A swapped literal fails to compile, which is the type system
-  earning its keep.
+- 把 `f` 的参数顺序弄反。签名是 `func(B, A) B` —— 累加器在前、元素在后 ——
+  与循环应用它们的顺序一致。参数顺序颠倒的字面量无法编译，这正是类型系统
+  物有所值的体现。
 
-**Key detail:** this is the shape most generic code takes in practice: a function
-that takes a function. It is also the shape to be careful with — Go's advice is
-to write the concrete version first and generalise only when you have written it
-three times.
+**关键细节：**这是实践中大多数泛型代码的形态：以函数为参数的函数。这也是需要
+谨慎的形态 —— Go 的建议是先写具体版本，只有在写第三遍时才进行泛化。
 
-**See also:** generics2 (constraints) · generics3 (generic types) ·
-anonymous_functions2 (function types) · iter1 (the lazy equivalent) ·
-the [chapter](../README.md)
+**另见：**generics2（约束）· generics3（泛型类型）·
+anonymous_functions2（函数类型）· iter1（惰性版本）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go blog — When To Use Generics: https://go.dev/blog/when-generics
-- Go spec — Type inference: https://go.dev/ref/spec#Type_inference
+- Go 博客 — 何时使用泛型：https://go.dev/blog/when-generics
+- Go 规范 — 类型推断：https://go.dev/ref/spec#Type_inference

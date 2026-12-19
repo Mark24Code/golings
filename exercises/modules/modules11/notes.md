@@ -1,4 +1,4 @@
-## modules11 — vendoring
+## modules11 — Vendoring（依赖本地化）
 
 ```
 $ go mod vendor
@@ -12,36 +12,35 @@ example.com/slug
 # example.com/slug => ./slug
 ```
 
-**Why it works**
+**为什么可行**
 
-- `go mod vendor` copies the packages the build needs into `vendor/` and
-  writes `vendor/modules.txt`, the manifest of which module version each came
-  from. Once it agrees with `go.mod` again, the build reads `slug` from
-  `vendor/`.
+- `go mod vendor` 把构建需要的包复制到 `vendor/`，并写出
+  `vendor/modules.txt`，即每个包来自哪个模块版本的清单。一旦它与
+  `go.mod` 重新一致，构建就会从 `vendor/` 读取 `slug`。
 
-**Under the hood**
+**底层原理**
 
-- When `vendor/` exists and `go.mod` says go 1.14 or later, the `go` command
-  acts as if `-mod=vendor` were set: it builds from `vendor/` and never touches
-  the module cache or network. Before using it, it checks `modules.txt` against
-  `go.mod` — every explicit `require` and `replace` must be recorded there — and
-  stops with `inconsistent vendoring` if they disagree.
+- 当 `vendor/` 存在且 `go.mod` 声明 go 1.14 或更高时，`go` 命令就如同
+  设置了 `-mod=vendor`：它从 `vendor/` 构建，绝不触碰模块缓存或网络。
+  使用之前，它会对照 `go.mod` 检查 `modules.txt`——每条显式的 `require`
+  和 `replace` 都必须记录在其中——如果两者不一致，就会中止并报
+  `inconsistent vendoring`。
 
-**Common mistake**
+**常见错误**
 
-- Adding or bumping a `require` and committing without re-vendoring. Every
-  `go.mod` change needs another `go mod vendor`; `-mod=mod` only sidesteps the
-  check for one command and is not a fix.
+- 添加或提升 `require` 后，不重新 vendoring 就提交。每次修改 `go.mod`
+  都需要再运行一次 `go mod vendor`；`-mod=mod` 只能为一条命令绕过检查，
+  并不是修复办法。
 
-**Key detail:** vendoring trades repository size for a self-contained build —
-useful for air-gapped or audited builds. Most projects rely on the module
-proxy plus `go.sum` instead; vendor only when you need the copies in the repo.
+**关键细节：** vendoring 用仓库体积换取自包含的构建——对隔离网络或需要
+审计的构建很有用。大多数项目改用模块代理加 `go.sum`；只有当你需要把副本
+放进仓库时才使用 vendor。
 
-**See also:** modules5 (`replace` to a local path) · modules10 (`go mod tidy`)
-· the [chapter](../README.md)
+**另见：** modules5（`replace` 到本地路径） · modules10（`go mod tidy`） ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go Modules Reference — Vendoring: https://go.dev/ref/mod#vendoring
-- Go Modules Reference — `go mod vendor`: https://go.dev/ref/mod#go-mod-vendor
-- Go 1.14 release notes — Go command: https://go.dev/doc/go1.14#go-command
+- Go Modules Reference — Vendoring：https://go.dev/ref/mod#vendoring
+- Go Modules Reference — `go mod vendor`：https://go.dev/ref/mod#go-mod-vendor
+- Go 1.14 发行说明 — Go 命令：https://go.dev/doc/go1.14#go-command

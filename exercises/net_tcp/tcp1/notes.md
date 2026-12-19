@@ -1,4 +1,4 @@
-## tcp1 — accept one connection and answer it
+## tcp1 — 接受一个连接并回复它
 
 ```go
 conn, err := ln.Accept()
@@ -17,33 +17,32 @@ if line == "PING\n" {
 return err
 ```
 
-**Why it works**
+**为什么可行**
 
-- A `net.Listener` is a queue of pending connections. `Accept` blocks until one
-  is there and hands back a `net.Conn`, which is an `io.ReadWriteCloser` with an
-  address — so everything you know about readers and writers applies unchanged.
+- `net.Listener` 是一个待处理连接的队列。`Accept` 会阻塞直到有一个连接到来，然后
+  交回一个 `net.Conn`，它带有一个地址，是一个 `io.ReadWriteCloser`——所以你所知道
+  的关于 reader 和 writer 的一切都可以原封不动地应用。
 
-**Under the hood**
+**底层原理**
 
-- The listener was created with `net.Listen("tcp", "127.0.0.1:0")`. Port **0**
-  means "any free port", and `ln.Addr()` reports which one the kernel picked.
-  That is how a test gets a server without hardcoding a port that might be busy.
+- 监听器由 `net.Listen("tcp", "127.0.0.1:0")` 创建。端口 **0** 表示"任意空闲端口"，
+  `ln.Addr()` 会报告内核选中的是哪一个。这样测试就能获得一个服务器，而不必硬编码
+  一个可能已被占用的端口。
 
-**Common mistake**
+**常见错误**
 
-- Not closing the connection. The client's next read then blocks until its
-  deadline instead of seeing EOF, because on TCP the *only* way to say "I am
-  finished" is to close your side. `defer conn.Close()` is not tidiness here,
-  it is part of the protocol.
+- 不关闭连接。客户端接下来的读取会阻塞到它的截止时间，而不是看到 EOF，因为在 TCP
+  上说"我已经发完了"的*唯一*方式就是关闭你这一侧。这里的 `defer conn.Close()`
+  不是为了整洁，而是协议的一部分。
 
-**Key detail:** `Write` returns how many bytes it wrote. For a short reply it is
-always all of them; for a large one it may not be, which is why `io.Copy` and
-`Fprintf` exist and hand-rolled write loops usually do not.
+**关键细节：** `Write` 返回它写入了多少字节。对于简短的回复，它总是写入全部字节；
+对于较大的回复则未必，这正是 `io.Copy` 和 `Fprintf` 存在的理由，而手写的写入循环
+通常不应该存在。
 
-**See also:** tcp2 (many messages on one connection) · files1 · the
-[chapter](../README.md)
+**另见：** tcp2（一个连接上的多条消息）· files1 ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — net.Listener: https://pkg.go.dev/net#Listener
 - pkg.go.dev — net.Conn: https://pkg.go.dev/net#Conn

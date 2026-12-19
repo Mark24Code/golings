@@ -1,135 +1,131 @@
 # Range
 
-Go has exactly one loop keyword, `for`, and `range` is the clause that walks a
-collection with it. One form covers slices, arrays, strings, maps, channels,
-integers (Go 1.22), and functions (Go 1.23) — with the pair of values it yields
-depending on what you hand it.
+Go 只有一个循环关键字 `for`，而 `range` 是搭配它遍历集合的从句。
+一种形式就涵盖了切片、数组、字符串、映射、通道、整数（Go 1.22）和
+函数（Go 1.23）——它产生的值对取决于你交给它什么。
 
-The subtlety worth carrying away is that `range` gives you a **copy** of each
-element, and evaluates its subject **once**, up front. Both are why the loop
-sometimes does not do what a first reading suggests.
+值得记住的微妙之处在于：`range` 交给你的是每个元素的**副本**，并且
+**只求值一次**遍历对象，而且是在开头。这两点正是这个循环有时不像
+初读时所想那样工作的原因。
 
-## 1. What each subject yields
+## 1. 每种遍历对象产生的值
 
-| Range over | First value | Second value |
+| 遍历对象 | 第一个值 | 第二个值 |
 |---|---|---|
-| slice, array | index | copy of the element |
-| string | **byte** offset | `rune` (decoded UTF-8) |
-| map | key | value |
-| channel | received value | — (one value only) |
-| `int` (1.22) | 0 … n-1 | — |
-| `func` iterator (1.23) | whatever it yields | optional second |
+| 切片、数组 | 索引 | 元素的副本 |
+| 字符串 | **字节**偏移 | `rune`（解码后的 UTF-8） |
+| 映射 | 键 | 值 |
+| 通道 | 接收到的值 | —（只有一个值） |
+| `int`（1.22） | 0 … n-1 | — |
+| `func` 迭代器（1.23） | 它产生的值 | 可选的第二个值 |
 
 ```go
-for i, v := range nums { … }   // both
-for i := range nums    { … }   // index only
-for _, v := range nums { … }   // value only — range1
-for range nums         { … }   // neither: just repeat len(nums) times
-for i := range 5       { … }   // 0,1,2,3,4 — no slice needed (Go 1.22)
+for i, v := range nums { … }   // 两个都用
+for i := range nums    { … }   // 只要索引
+for _, v := range nums { … }   // 只要值 —— range1
+for range nums         { … }   // 都不要：只是重复 len(nums) 次
+for i := range 5       { … }   // 0,1,2,3,4 —— 不需要切片（Go 1.22）
 ```
 
-`range2` is the map form, where the two values are key and value rather than
-index and element. `range3` is the filter shape — range the input, test each
-value, `append` the ones that pass to a new slice.
+`range2` 是映射形式，其中两个值是键和值，而不是索引和元素。`range3`
+是过滤形态——遍历输入，测试每个值，把通过的用 `append` 追加到新切片。
 
-## 2. The value is a copy
+## 2. 值是一个副本
 
 ```go
 type Item struct{ n int }
 items := []Item{{1}, {2}}
 
 for _, it := range items {
-    it.n = 99          // writes to the copy; items is unchanged
+    it.n = 99          // 写入的是副本；items 保持不变
 }
 for i := range items {
-    items[i].n = 99    // writes through the index — this works
+    items[i].n = 99    // 通过索引写入 —— 这样才行
 }
 ```
 
-This is the single most common `range` surprise. The loop variable is assigned a
-copy of each element, so mutating it changes nothing. Index when you need to
-write; range the value when you only need to read. For large structs the copy
-also costs — ranging the index avoids it.
+这是 `range` 最常见的意外。循环变量被赋值为每个元素的副本，所以
+修改它不会改变任何东西。需要写入时用索引遍历；只需要读取时用值
+遍历。对于大结构体，复制还有额外开销——遍历索引可以避免它。
 
 ```ascii
 for _, v := range items      for i := range items
 
-  items[0] ──copy──► v         items[0] ◄── items[i].n = 99
-  (writing v changes nothing)  (writes the real element)
+  items[0] ──副本──► v         items[0] ◄── items[i].n = 99
+  （写 v 不会改变任何东西）    （写入真正的元素）
 ```
 
-## 3. The range expression is evaluated once
+## 3. range 表达式只求值一次
 
 ```go
 for i, v := range s {
-    s = append(s, v)   // does NOT loop forever
+    s = append(s, v)   // 不会无限循环
 }
 ```
 
-The length is captured before the first iteration, so appending inside the loop
-cannot extend it. The same is true of the slice header: `range s` walks the
-slice as it was when the loop started, even if `s` is reassigned in the body.
+长度在第一次迭代之前就被捕获了，所以在循环内追加无法延长它。
+切片头部也是如此：`range s` 遍历的是循环开始时那个切片，即使
+在循环体里重新给 `s` 赋值也一样。
 
-For maps, only the *start* is fixed — entries added during iteration may or may
-not be visited, and entries deleted before they are reached will not be.
+对于映射，只有*起点*是固定的——迭代期间添加的条目可能被访问，
+也可能不被访问，而在到达之前删除的条目将不会被访问。
 
-## 4. The loop variable, then and now
+## 4. 循环变量：过去与现在
 
-Before **Go 1.22**, one loop variable was shared by every iteration. The classic
-bug:
+在 **Go 1.22** 之前，所有迭代共享同一个循环变量。经典的 bug：
 
 ```go
 for _, v := range items {
-    go func() { use(v) }()   // pre-1.22: every goroutine saw the LAST v
+    go func() { use(v) }()   // 1.22 之前：每个 goroutine 都看到最后一个 v
 }
 ```
 
-Since 1.22 each iteration gets a **fresh** variable, so closures and goroutines
-capture what you expect and the `v := v` shadow-copy line is no longer needed.
-This repo is on Go 1.26 — write the plain closure. When reading older code (or
-older blog posts), remember the semantics changed under it.
+从 1.22 起，每次迭代都会得到**全新的**变量，因此闭包和 goroutine
+捕获到的就是你期望的值，也不再需要 `v := v` 这种遮蔽复制的写法。
+本仓库使用 Go 1.26——直接写普通的闭包即可。阅读旧代码（或旧博客
+文章）时，要记得其下的语义已经改变。
 
-## 5. Two newer forms
+## 5. 两种较新的形式
 
 ```go
-for i := range 10 { … }                  // Go 1.22: range over an int
+for i := range 10 { … }                  // Go 1.22：遍历整数
 
-for k, v := range myIterator { … }        // Go 1.23: range over func
+for k, v := range myIterator { … }        // Go 1.23：遍历函数
 ```
 
-The second is the iterator protocol: any `func(yield func(K, V) bool)` can be
-ranged directly, which is what `iter.Seq` and `maps.Keys` produce. The
-`iterators` chapter covers it.
+第二种是迭代器协议：任何 `func(yield func(K, V) bool)` 都可以直接
+range，这正是 `iter.Seq` 和 `maps.Keys` 产生的东西。`iterators`
+章节会讲到它。
 
-Ranging a **channel** is the other important form: it receives until the channel
-is closed, which is how consumers in the concurrency chapters drain a producer.
+遍历**通道**是另一种重要形式：它会一直接收直到通道关闭，并发各章中
+的消费者正是这样排空生产者的。
 
-## Gotchas
+## 常见陷阱
 
-- **The value is a copy** — mutate via `items[i]`, not the loop variable.
-- **`range` over a string yields byte offsets**, so the index jumps for
-  multi-byte characters. `len(s)` is bytes, not iterations.
-- **Map order is randomised** on every run. Sort the keys for stable output.
-- **`for range ch` needs someone to `close(ch)`**, or it blocks forever.
-- **Appending to the slice you are ranging** does not extend the loop.
-- **`for i := range 0`** runs zero times, as does ranging a `nil` slice or map —
-  no guard needed.
-- **`break` and `continue`** work as expected; a labelled `break` exits an outer
-  loop.
+- **值是副本** —— 要通过 `items[i]` 修改，而不是循环变量。
+- **对字符串 `range` 得到的是字节偏移**，所以遇到多字节字符时索引
+  会跳变。`len(s)` 是字节数，不是迭代次数。
+- **映射顺序每次运行都是随机的**。需要稳定输出时请对键排序。
+- **`for range ch` 需要有人 `close(ch)`**，否则会永远阻塞。
+- **向你正在遍历的切片追加**不会延长循环。
+- **`for i := range 0`** 执行零次，遍历 `nil` 切片或映射同样如此——
+  不需要额外保护。
+- **`break` 和 `continue`** 如预期工作；带标签的 `break` 可以跳出
+  外层循环。
 
-## The exercises
+## 练习列表
 
-- **range1** — range a slice for its values, ignoring the index with `_`.
-- **range2** — range a map for keys and values.
-- **range3** — use `range` to filter: collect the even numbers into a new slice.
+- **range1** —— 遍历切片获取值，用 `_` 忽略索引。
+- **range2** —— 遍历映射获取键和值。
+- **range3** —— 用 `range` 过滤：把偶数收集到新切片中。
 
-## Source references
+## 来源参考
 
-- [Go spec: For statements with range clause](https://go.dev/ref/spec#For_range)
-- [Go 1.22 release notes: loop variable scoping](https://go.dev/doc/go1.22#language) ·
-  [Go blog: Fixing for loops in Go 1.22](https://go.dev/blog/loopvar-preview)
-- [Go 1.23 release notes: range over function](https://go.dev/doc/go1.23#language)
-- [Go by Example: Range over Built-in Types](https://gobyexample.com/range-over-built-in-types)
+- [Go 规范：带 range 子句的 for 语句](https://go.dev/ref/spec#For_range)
+- [Go 1.22 发行说明：循环变量作用域](https://go.dev/doc/go1.22#language) ·
+  [Go 博客：在 Go 1.22 中修复 for 循环](https://go.dev/blog/loopvar-preview)
+- [Go 1.23 发行说明：遍历函数](https://go.dev/doc/go1.23#language)
+- [Go by Example：遍历内置类型](https://gobyexample.com/range-over-built-in-types)
 
-**End of the Collections tier.** Next: [structs](../structs/) — giving these
-values names and behaviour instead of positions.
+**集合层级的结尾。** 下一节：[structs](../structs/) —— 给这些值起名字
+和行为，而不是靠位置。

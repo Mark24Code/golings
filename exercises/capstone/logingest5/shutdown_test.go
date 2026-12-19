@@ -10,8 +10,8 @@ import (
 	"time"
 )
 
-// listen returns a listener on a free loopback port plus the base URL for it.
-// Port 0 lets the kernel pick, so parallel test runs never collide.
+// listen 返回一个监听空闲回环端口的监听器，以及对应的基础 URL。
+// 端口 0 让内核自行选择，因此并行运行的测试永远不会冲突。
 func listen(t *testing.T) (net.Listener, string) {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -21,23 +21,22 @@ func listen(t *testing.T) (net.Listener, string) {
 	return ln, "http://" + ln.Addr().String()
 }
 
-// start runs Serve in the background and hands back a channel carrying its
-// return value, so a test can assert on both the timing and the error.
+// start 在后台运行 Serve，并返回一个携带其返回值的通道，这样测试就可以
+// 同时断言时序和错误。
 func start(ctx context.Context, ln net.Listener, h http.Handler, grace time.Duration) <-chan error {
 	errc := make(chan error, 1)
 	go func() { errc <- Serve(ctx, ln, h, grace) }()
 	return errc
 }
 
-// Every request in this file goes through a client with a timeout. The
-// listener is already open before Serve runs, so a Serve that never accepts
-// still completes the TCP handshake — a bare http.Get would block forever
-// rather than fail, and the test would hang instead of reporting.
+// 本文件中的每个请求都通过带超时的客户端发出。监听器在 Serve 运行之前就
+// 已经打开，因此一个从不接受连接的 Serve 仍然会完成 TCP 握手——直接使用
+// http.Get 会永远阻塞而不是失败，测试就会挂起而不是报告错误。
 func client(timeout time.Duration) *http.Client {
 	return &http.Client{Timeout: timeout}
 }
 
-// waitReady polls until the server answers, so a slow start is not a flake.
+// waitReady 轮询直到服务器响应，这样启动缓慢就不会被当成偶发失败。
 func waitReady(t *testing.T, url string) {
 	t.Helper()
 	c := client(200 * time.Millisecond)
@@ -80,7 +79,7 @@ func TestServeAnswersRequestsWhileContextIsLive(t *testing.T) {
 	}
 }
 
-// Cancelling the context must actually stop the server, and reasonably fast.
+// 取消 context 必须真正停止服务器，而且要足够快。
 func TestServeReturnsAfterCancel(t *testing.T) {
 	ln, url := listen(t)
 	ctx, cancel := context.WithCancel(context.Background())
@@ -100,22 +99,20 @@ func TestServeReturnsAfterCancel(t *testing.T) {
 	}
 }
 
-// The point of graceful shutdown: a request already being handled when the
-// signal arrives still gets its response.
+// 优雅停机的意义所在：当信号到达时已经在处理的请求仍然会得到它的响应。
 func TestServeLetsInFlightRequestFinish(t *testing.T) {
 	ln, url := listen(t)
 	ctx, cancel := context.WithCancel(context.Background())
 
-	// The readiness probe and the slow request need separate routes: probing
-	// the slow handler would both trip the `started` signal early and time the
-	// probe out.
+	// 就绪探测和慢请求需要不同的路由：探测慢处理器会过早触发 `started`
+	// 信号，并且让探测超时。
 	started := make(chan struct{})
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /ready", func(w http.ResponseWriter, _ *http.Request) {})
 	mux.HandleFunc("GET /slow", func(w http.ResponseWriter, _ *http.Request) {
 		close(started)
-		// Long enough that the cancel below lands mid-request, well short of
-		// the grace period so a correct implementation always finishes.
+		// 足够长，让下面的 cancel 落在请求处理中途；又远短于宽限期，因此
+		// 正确的实现总能完成。
 		time.Sleep(300 * time.Millisecond)
 		fmt.Fprint(w, "finished")
 	})
@@ -139,7 +136,7 @@ func TestServeLetsInFlightRequestFinish(t *testing.T) {
 	}()
 
 	<-started
-	cancel() // shutdown begins while the handler is still running
+	cancel() // 处理器仍在运行时开始停机
 
 	select {
 	case res := <-resc:
@@ -158,7 +155,7 @@ func TestServeLetsInFlightRequestFinish(t *testing.T) {
 	}
 }
 
-// Once Serve has returned, the port is released.
+// 一旦 Serve 返回，端口就被释放。
 func TestServeStopsAcceptingAfterShutdown(t *testing.T) {
 	ln, url := listen(t)
 	ctx, cancel := context.WithCancel(context.Background())

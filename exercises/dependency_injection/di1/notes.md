@@ -1,4 +1,4 @@
-## di1 — inject an io.Writer
+## di1 — 注入 io.Writer
 
 ```go
 func Greet(w io.Writer, name string) {
@@ -6,34 +6,31 @@ func Greet(w io.Writer, name string) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `fmt.Fprintf` writes formatted text to any `io.Writer`. Taking the destination
-  as a parameter means production can pass `os.Stdout` while the test passes a
-  `*bytes.Buffer` and reads back what was written.
+- `fmt.Fprintf` 将格式化文本写入任何 `io.Writer`。把目标作为参数意味着生产
+  环境可以传入 `os.Stdout`，而测试传入 `*bytes.Buffer` 并读回写入的内容。
 
-**Under the hood**
+**底层原理**
 
-- `io.Writer` is one method — `Write([]byte) (int, error)` — and files, buffers,
-  network connections, gzip wrappers and `httptest` recorders all satisfy it.
-  Depending on the smallest possible interface is what makes the substitution
-  free.
+- `io.Writer` 只有一个方法 —— `Write([]byte) (int, error)` —— 文件、缓冲区、
+  网络连接、gzip 包装器和 `httptest` 记录器都满足它。依赖尽可能小的接口，正是
+  让替换变得免费的原因。
 
-**Common mistake**
+**常见错误**
 
-- Reaching for `fmt.Printf` and then trying to capture stdout in the test by
-  swapping `os.Stdout`. It works, it is racy under parallel tests, and it is
-  unnecessary — the parameter is one word longer and removes the problem.
+- 改用 `fmt.Printf`，然后在测试中通过替换 `os.Stdout` 来捕获标准输出。它能
+  工作，在并行测试下存在竞态，而且没有必要 —— 加一个参数只多几个字符，却消除
+  了问题。
 
-**Key detail:** note the `Fprintf` / `Printf` / `Sprintf` family: `F` writes to a
-writer, no prefix writes to stdout, `S` returns a string. Choosing `F` is the
-whole of dependency injection here.
+**关键细节：**注意 `Fprintf` / `Printf` / `Sprintf` 三兄弟：`F` 写入 writer，
+无前缀写入 stdout，`S` 返回字符串。在这里选择 `F` 就是依赖注入的全部。
 
-**See also:** di2 (injecting a clock) · di3 (constructor injection) ·
-mock1 (asserting on the double) · the [chapter](../README.md)
+**另见：**di2（注入时钟）· di3（构造函数注入）·
+mock1（对替身进行断言）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- pkg.go.dev — io.Writer: https://pkg.go.dev/io#Writer ·
-  fmt.Fprintf: https://pkg.go.dev/fmt#Fprintf
-- Go Code Review Comments — interfaces: https://go.dev/wiki/CodeReviewComments#interfaces
+- pkg.go.dev — io.Writer：https://pkg.go.dev/io#Writer ·
+  fmt.Fprintf：https://pkg.go.dev/fmt#Fprintf
+- Go 代码评审意见 — 接口：https://go.dev/wiki/CodeReviewComments#interfaces

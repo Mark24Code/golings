@@ -1,5 +1,5 @@
 // mock2
-// A stub/fake returns canned data so you can test logic, including error paths.
+// stub/fake 返回预设数据，让你可以测试逻辑，包括错误路径。
 
 // I AM NOT DONE
 package main_test
@@ -9,19 +9,19 @@ import (
 	"testing"
 )
 
-// Fetcher loads a user's name by id. The real one might hit a database.
+// Fetcher 按 id 加载用户名。真实实现可能会访问数据库。
 type Fetcher interface {
 	Fetch(id int) (string, error)
 }
 
-// WelcomeMessage returns "Welcome, <name>!" for a known user, or
-// "Welcome, guest!" when Fetch returns an error.
+// WelcomeMessage 对已知用户返回 "Welcome, <name>!"，或者
+// 当 Fetch 返回错误时返回 "Welcome, guest!"。
 func WelcomeMessage(f Fetcher, id int) string {
-	// FIXME: Fetch returns a value and an error — handle the error path, then format the name.
+	// FIXME：Fetch 返回一个值和一个错误——处理错误路径，然后格式化名称。
 	return ""
 }
 
-// fakeFetcher returns canned results: a name for known ids, an error otherwise.
+// fakeFetcher 返回预设结果：已知 id 返回名字，否则返回错误。
 type fakeFetcher struct{ names map[int]string }
 
 func (f fakeFetcher) Fetch(id int) (string, error) {

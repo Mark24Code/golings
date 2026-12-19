@@ -1,40 +1,38 @@
-# Switch
+# switch 语句
 
-`switch` is the multi-branch conditional, and Go's version is more useful than
-the C one it looks like. It switches on any comparable value, not just integers;
-it can drop the value entirely and switch on conditions; each case can list
-several values; and — the big one — **cases do not fall through**, so the
-forgotten `break` that has bitten every C programmer is not a bug you can write
-here.
+`switch` 是多分支条件语句，而 Go 的版本比它看起来的样子（C 语言中的 switch）更有用。
+它可以对任何可比较的值进行分支，而不只是整数；它还可以完全省略值，直接对条件进行分支；
+每个 case 都可以列出多个值；并且——最重要的一点——**case 不会贯穿到下一个（fall through）**，
+所以那个曾困扰过每一位 C 程序员的忘记写 `break` 的问题，在这里根本写不出来。
 
-The three exercises cover the two forms. `switch1` switches on a variable,
-`switch2` uses the conditionless form, and `switch3` maps seven integers to
-seven strings — the shape where `switch` clearly beats an `if/else` ladder.
+这三个练习覆盖了两种形式。`switch1` 对变量进行分支，`switch2` 使用无条件的
+形式，而 `switch3` 将七个整数映射为七个字符串——正是 `switch` 明显优于
+`if/else` 链的场景。
 
-## 1. Expression switch: compare against a value
+## 1. 表达式 switch：与某个值比较
 
 ```go
 switch status {
 case "open":
     fmt.Println("status is open")
-case "closed", "archived":     // several values in one case
+case "closed", "archived":     // 一个 case 中可以列出多个值
     fmt.Println("not accepting writes")
 default:
     fmt.Println("unknown status")
 }
 ```
 
-The value after `switch` is compared with `==` against each case in order, top
-to bottom, and the first match runs. Any comparable type works: strings, numbers,
-booleans, and even structs and arrays of comparable fields.
+`switch` 后面的值会按从上到下的顺序用 `==` 与每个 case 逐一比较，第一个匹配的
+分支会被执行。任何可比较的类型都可以：字符串、数字、布尔值，甚至字段可比较的
+结构体和数组。
 
-`switch1` leaves the value out but keeps value cases — `switch { case "open": }`
-— which cannot compile: with no expression, Go switches on `true`, and `"open"`
-is not a boolean.
+`switch1` 省略了值，却保留了基于值的 case——`switch { case "open": }`
+——这样无法通过编译：没有表达式时，Go 会对 `true` 进行分支，而 `"open"`
+不是布尔值。
 
-## 2. Conditionless switch: an if/else ladder that reads well
+## 2. 无条件的 switch：可读性很好的 if/else 链
 
-Drop the expression and every case is a boolean condition:
+省略表达式，每个 case 都是一个布尔条件：
 
 ```go
 switch {
@@ -49,97 +47,90 @@ default:
 }
 ```
 
-This is `switch true`, and it is the idiomatic replacement for a long
-`if/else if` chain — the conditions line up in a column instead of drifting
-right. `switch2`'s `case:` with nothing after it is the error worth meeting
-once: every case needs something to evaluate, and the catch-all is spelled
-`default`, not an empty case.
+这就是 `switch true`，它是长长的 `if/else if` 链的地道替代写法——条件排成一列，
+而不是一路向右缩进。`switch2` 中后面什么都没有的 `case:` 是值得遇到一次的
+错误：每个 case 都需要有可求值的内容，而兜底分支应该写成 `default`，不是一个
+空的 case。
 
-`default` may appear anywhere in the list, but conventionally goes last. Without
-it, a switch that matches nothing simply does nothing.
+`default` 可以出现在列表中的任何位置，但按惯例放在最后。没有它时，一个没有
+匹配任何 case 的 switch 就什么也不做。
 
-## 3. No fallthrough — and the escape hatch
+## 3. 没有 fallthrough——以及逃生出口
 
 ```mermaid
 flowchart TB
   S["switch v"] --> C1{"case a"}
-  C1 -- match --> B1["run body"] --> E["done — leaves the switch"]
-  C1 -- no --> C2{"case b"}
-  C2 -- match --> B2["run body"] --> E
-  C2 -- no --> D["default"] --> E
+  C1 -- 匹配 --> B1["执行分支体"] --> E["结束 — 离开 switch"]
+  C1 -- 不匹配 --> C2{"case b"}
+  C2 -- 匹配 --> B2["执行分支体"] --> E
+  C2 -- 不匹配 --> D["default"] --> E
 ```
 
 ```ascii
 switch v
-  case a:  match -> run body -> done
-  case b:  match -> run body -> done
-  default:          run body -> done
+  case a:  匹配 -> 执行分支体 -> 结束
+  case b:  匹配 -> 执行分支体 -> 结束
+  default:          执行分支体 -> 结束
 
-no implicit fall-through; each body exits the switch
+没有隐式的 fall-through；每个分支体都会退出 switch
 ```
 
-Each case body ends the switch on its own. `break` inside a case is therefore
-redundant (it is only needed to break out of a `switch` nested in a `for` — and
-then you want a labelled break, because a bare `break` leaves the *switch*, not
-the loop).
+每个 case 的代码块都会自行结束 switch。因此在 case 中使用 `break` 是多余的
+（只有在想要跳出嵌套在 `for` 中的 `switch` 时才需要——而那时你需要的是带标签的
+break，因为单独的 `break` 跳出的是 *switch*，而不是循环）。
 
-When you genuinely want the next case's body too, ask for it:
+当你确实想要执行下一个 case 的代码块时，需要明确写出来：
 
 ```go
 switch n {
 case 1:
     fmt.Println("one")
-    fallthrough      // runs case 2's body as well
+    fallthrough      // 也会执行 case 2 的代码块
 case 2:
     fmt.Println("two")
 }
 ```
 
-`fallthrough` must be the last statement in the case, and it jumps
-unconditionally — the next case's condition is *not* evaluated. It is rare in
-real code; seeing it should make you look twice.
+`fallthrough` 必须是 case 中的最后一条语句，而且它是无条件跳转的——下一个 case
+的条件*不会*被求值。它在真实代码中很少见；看到它时应该多留意一下。
 
-## 4. The initialiser, and the two other switches
+## 4. 初始化语句，以及另外两种 switch
 
-Like `if`, a switch can run a short statement first, scoping its variables to
-the switch:
+和 `if` 一样，switch 可以先执行一条简短语句，将其变量的作用域限定在 switch 内：
 
 ```go
-switch v := compute(); {      // conditionless, but v is in scope
+switch v := compute(); {      // 无条件的，但 v 在作用域内
 case v > 100:
     …
 }
 ```
 
-Two related forms appear later in the curriculum:
+课程后面还会出现两种相关的形式：
 
-- **Type switch** — `switch x := v.(type)` picks a branch by the dynamic type
-  inside an interface value (`interfaces3`).
-- **`select`** — looks like a switch over channel operations, but chooses among
-  *ready* cases at random rather than in order (`select1`).
+- **类型 switch**——`switch x := v.(type)` 根据接口值内部的动态类型
+  选择分支（`interfaces3`）。
+- **`select`**——看起来像是针对通道操作的 switch，但它会从
+  *就绪* 的 case 中随机选择，而不是按顺序选择（`select1`）。
 
-## Gotchas
+## 常见陷阱
 
-- **A conditionless switch compares against `true`**, so its cases must be
-  boolean expressions. Mixing the two forms is `switch1`'s error.
-- **Cases are evaluated in order** and stop at the first match, so put the
-  narrow conditions before the broad ones.
-- **`break` inside a case does nothing useful**; to leave an enclosing loop use
-  a label.
-- **`fallthrough` skips the next case's condition** entirely.
-- **Duplicate constant cases are a compile error** (`case 1: … case 1:`), but
-  duplicate *expressions* in a conditionless switch are not — the second one is
-  simply unreachable.
-- **An empty case body is legal** and means "match this, do nothing" — sometimes
-  deliberate, often a missing line.
+- **无条件的 switch 是与 `true` 比较**，所以它的 case 必须是布尔表达式。
+  混用两种形式正是 `switch1` 的错误。
+- **case 按顺序求值**，并在第一个匹配处停止，所以把范围窄的条件放在范围宽的条件之前。
+- **在 case 中使用 `break` 没有任何用处**；要跳出外层循环请使用标签。
+- **`fallthrough` 会完全跳过下一个 case 的条件。**
+- **重复的常量 case 是编译错误**（`case 1: … case 1:`），但无条件 switch 中
+  重复的*表达式*不是——第二个只会变得不可达。
+- **空的 case 代码块是合法的**，表示“匹配到这里，什么也不做”——有时是有意为之，
+  但常常是漏写了一行。
 
-## The exercises
+## 练习列表
 
-- **switch1** — switch on the variable instead of leaving the expression out.
-- **switch2** — replace the empty `case:` with `default`.
-- **switch3** — map 0–6 to weekday names; the shape `switch` exists for.
+- **switch1**——对变量进行 switch，而不是省略表达式。
+- **switch2**——把空的 `case:` 替换为 `default`。
+- **switch3**——将 0–6 映射为星期名称；正是 `switch` 存在的意义。
 
-## Source references
+## 参考资料
 
 - [Go spec: Switch statements](https://go.dev/ref/spec#Switch_statements) ·
   [Fallthrough](https://go.dev/ref/spec#Fallthrough_statements)
@@ -148,5 +139,5 @@ Two related forms appear later in the curriculum:
   [Switch with no condition](https://go.dev/tour/flowcontrol/11)
 - [Go by Example: Switch](https://gobyexample.com/switch)
 
-**Next: [functions](../functions/) →** — packaging those branches into something
-with a name, parameters, and more than one return value.
+**下一章：[functions](../functions/) →**——把这些分支打包成有名字、有参数、
+并且可以返回多个值的结构。

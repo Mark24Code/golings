@@ -1,4 +1,4 @@
-## reflect2 — walking a struct's fields
+## reflect2 — 遍历结构体的字段
 
 ```go
 func walk(x any, fn func(string)) {
@@ -11,35 +11,31 @@ func walk(x any, fn func(string)) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `reflect.ValueOf` gives a `reflect.Value` over the concrete value inside the
-  interface; `NumField`/`Field(i)` enumerate a struct's fields, and the `Kind`
-  check picks out the strings.
+- `reflect.ValueOf` 给出一个覆盖接口内具体值的 `reflect.Value`；
+  `NumField`/`Field(i)` 枚举结构体的字段，`Kind` 检查挑出字符串字段。
 
-**Under the hood**
+**底层原理**
 
-- Field *metadata* lives on the type side: `v.Type().Field(i)` returns a
-  `StructField` with `Name`, `Tag` (`f.Tag.Get("json")` — this is exactly how
-  `encoding/json` reads tags), and whether it is exported. **Unexported fields
-  cannot be read via `Interface()` or set at all**, which is why JSON ignores
-  lowercase fields.
+- 字段*元数据*位于类型一侧：`v.Type().Field(i)` 返回一个 `StructField`，
+  包含 `Name`、`Tag`（`f.Tag.Get("json")`——这正是 `encoding/json` 读取
+  标签的方式）以及是否导出。**未导出字段不能通过 `Interface()` 读取，也完全
+  不能设置**，这就是 JSON 忽略小写字段的原因。
 
-**Common mistake**
+**常见错误**
 
-- Calling `NumField` on a non-struct. It panics — real code checks
-  `v.Kind() == reflect.Struct` first, and dereferences a pointer with `v.Elem()`
-  before looking for fields.
+- 对非结构体调用 `NumField`。它会 panic——真实代码会先检查
+  `v.Kind() == reflect.Struct`，并在查找字段前用 `v.Elem()` 解引用指针。
 
-**Key detail:** to *modify* through reflection the value must be addressable:
-pass a pointer, call `.Elem()`, and check `CanSet()`. A `reflect.ValueOf(x)` over
-a plain value holds a copy and can never be settable — Go's pass-by-value rule
-showing through the reflection API.
+**关键细节：** 要通过反射*修改*值，值必须是可寻址的：传入指针，调用
+`.Elem()`，并检查 `CanSet()`。对普通值调用 `reflect.ValueOf(x)` 持有的是
+副本，永远不可设置——Go 的按值传递规则透过反射 API 显现出来。
 
-**See also:** reflect1 (`Kind`) · stdlib1 (tags in practice) · structs1 ·
-unsafe1 (layout without reflection) · the [chapter](../README.md)
+**另见：** reflect1（`Kind`）· stdlib1（标签的实际应用）· structs1 ·
+unsafe1（不用反射查看布局）· [本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — reflect.Value: https://pkg.go.dev/reflect#Value ·
   StructTag: https://pkg.go.dev/reflect#StructTag

@@ -1,7 +1,7 @@
 // primitive_types2
-// Make me compile!
+// 让我编译通过！
 //
-// Declare the string before formatting it.
+// 在格式化它之前先声明这个字符串。
 
 // I AM NOT DONE
 package main
@@ -9,5 +9,5 @@ package main
 import "fmt"
 
 func main() {
-	fmt.Printf("Hello, %s\n", who) // '%s' is used to format strings
+	fmt.Printf("Hello, %s\n", who) // '%s' 用于格式化字符串
 }

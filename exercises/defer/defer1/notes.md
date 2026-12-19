@@ -1,41 +1,38 @@
-## defer1 — defers run LIFO
+## defer1 — defer 按 LIFO 运行
 
 ```go
 func order() (seq []int) {
     defer func() { seq = append(seq, 1) }()
     defer func() { seq = append(seq, 2) }()
     defer func() { seq = append(seq, 3) }()
-    return // runs 3, 2, 1 -> [3 2 1]
+    return // 依次运行 3, 2, 1 -> [3 2 1]
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Deferred calls are pushed on a stack and run **last in, first out** when the
-  function returns. The last `defer` written is the first to run, so appending
-  1, 2, 3 produces `[3 2 1]`.
+- 被推迟的调用被压入栈中，在函数返回时按**后进先出**运行。最后写的
+  `defer` 最先运行，所以依次追加 1、2、3 会产生 `[3 2 1]`。
 
-**Under the hood**
+**底层原理**
 
-- `return` in a function with **named results** is three steps: assign the result
-  variable, run the deferred calls, then actually return. That ordering is why
-  these closures can still append to `seq` — and why a deferred closure can
-  change what the caller receives.
+- 在带**命名返回值**的函数中，`return` 分三步：给结果变量赋值，运行
+  被推迟的调用，然后才真正返回。这个顺序正是这些闭包仍能向 `seq`
+  追加的原因——也是被推迟的闭包能改变调用方接收到的内容的原因。
 
-**Common mistake**
+**常见错误**
 
-- Expecting `defer fmt.Println(i)` to print `i`'s final value. Arguments are
-  evaluated **when the `defer` statement runs**; only the call is delayed. Wrap
-  the work in a literal to read the variable at return time.
+- 期望 `defer fmt.Println(i)` 打印 `i` 的最终值。参数在 **`defer`
+  语句执行时**求值；只有调用被延迟。把工作包进字面量可以在返回时
+  读取该变量。
 
-**Key detail:** LIFO is the correct order for cleanup — the last resource
-acquired is released first, so a lock taken inside an open file is unlocked
-before the file closes.
+**关键细节：** LIFO 是清理的正确顺序——最后获取的资源最先释放，因此
+在一个打开文件内部获取的锁会在文件关闭之前解锁。
 
-**See also:** defer2 (guaranteed cleanup) · errors4 (a deferred closure setting
-a named result) · anonymous_functions3 · the [chapter](../README.md)
+**另见：** defer2（保证清理） · errors4（设置命名返回值的被推迟闭包） ·
+anonymous_functions3 · [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Defer statements: https://go.dev/ref/spec#Defer_statements
-- Go blog — Defer, Panic, and Recover: https://go.dev/blog/defer-panic-and-recover
+- Go 规范 —— defer 语句：https://go.dev/ref/spec#Defer_statements
+- Go 博客 —— Defer、Panic 和 Recover：https://go.dev/blog/defer-panic-and-recover

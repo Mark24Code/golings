@@ -1,42 +1,38 @@
-## modern5 — the loop must declare the variable
+## modern5 — 循环必须声明变量
 
 ```go
-for _, item := range items { // := lets the loop declare it
+for _, item := range items { // := 让循环声明它
     fns = append(fns, func() string { return item })
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Since Go 1.22 each iteration of a `for` loop declares **new** loop variables, so
-  every closure captures its own `item`. The broken version hoists `item` above
-  the loop and merely assigns it with `=` — one variable shared by every closure,
-  all reporting the last value.
+- 自 Go 1.22 起，`for` 循环的每次迭代都会声明**新的**循环变量，所以每个闭包捕获
+  自己的 `item`。有问题的版本把 `item` 提升到循环上方，只用 `=` 赋值——一个变量被
+  每个闭包共享，全都报告最后一个值。
 
-**Under the hood**
+**底层原理**
 
-- The 1.22 change applies to variables the **loop declares**, not to any variable
-  the loop touches. Assigning to an outer variable is still assignment, so the
-  old pre-1.22 behaviour is still reachable — which is what this exercise
-  demonstrates on purpose.
+- 1.22 的改动适用于**循环声明**的变量，而不是循环碰到的任何变量。对循环外的变量
+  赋值仍然是赋值，所以 1.22 之前的旧行为仍然可以触达——这正是本练习故意展示的。
 
-**Common mistake**
+**常见错误**
 
-- Adding `item := item` at the top of the body out of habit. It was the standard
-  workaround before 1.22 and is now redundant; linters flag the copy. Recognise
-  it in older code rather than writing it.
+- 出于习惯在循环体顶部加上 `item := item`。这是 1.22 之前的标准绕过办法，现在
+  已经多余；linter 会标记这个拷贝。在旧代码中认出它，而不是去写它。
 
-**Key detail:** the same rule governs pointers, not just closures.
-`&item` inside a pre-1.22-shaped loop yields the same address every iteration —
-so a slice of pointers ends up with every element aimed at one variable.
+**关键细节：** 同样的规则也支配指针，不只是闭包。在 1.22 之前形状的循环中，
+`&item` 每次迭代都会产生同一个地址——所以一个指针切片最终每个元素都指向同一个
+变量。
 
-**Note on modules:** the semantics are gated by the `go` line in `go.mod`. A
-module declaring `go 1.21` keeps the old behaviour even on a new toolchain.
+**关于模块的说明：** 这些语义由 `go.mod` 中的 `go` 行控制。声明 `go 1.21` 的模块
+即使在新工具链上也会保留旧行为。
 
-**See also:** anonymous_functions3 (closures capture variables) ·
-concurrent1 (goroutines in a loop) · range3 · the [chapter](../README.md)
+**另见：** anonymous_functions3（闭包捕获变量）· concurrent1（循环中的 goroutine）·
+range3 · [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go blog — Fixing for loops in Go 1.22: https://go.dev/blog/loopvar-preview
-- Go 1.22 release notes: https://go.dev/doc/go1.22#language
+- Go 博客 — 在 Go 1.22 中修复 for 循环：https://go.dev/blog/loopvar-preview
+- Go 1.22 发布说明：https://go.dev/doc/go1.22#language

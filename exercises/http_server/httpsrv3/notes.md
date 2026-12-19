@@ -1,4 +1,4 @@
-## httpsrv3 — JSON in, JSON out
+## httpsrv3 — JSON 进，JSON 出
 
 ```go
 func echoHandler(w http.ResponseWriter, r *http.Request) {
@@ -14,34 +14,30 @@ func echoHandler(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `r.Body` is an `io.Reader` and `w` is an `io.Writer`, so the decoder and
-  encoder stream straight through them — no intermediate buffer, and no
-  `io.ReadAll`.
+- `r.Body` 是一个 `io.Reader`，`w` 是一个 `io.Writer`，所以解码器和编码器直接流式
+  通过它们——没有中间缓冲区，也不需要 `io.ReadAll`。
 
-**Under the hood**
+**底层原理**
 
-- `Encode` writes immediately, which is why `Content-Type` must be set **before**
-  it. Once the first byte is written the headers are sent and any later change is
-  ignored — and the status is already 200, so an encoding failure mid-response
-  cannot be turned into a 500.
+- `Encode` 会立即写入，这就是为什么必须在它**之前**设置 `Content-Type`。一旦写入
+  第一个字节，头部就发送了，之后的任何修改都会被忽略——而且状态码已经是 200，所以
+  响应中途的编码失败无法再变成 500。
 
-**Common mistake**
+**常见错误**
 
-- Forgetting the `return` after `http.Error`. It writes a response but does not
-  stop the handler, so execution continues and writes a second one — logging
-  `superfluous response.WriteHeader call`.
+- 在 `http.Error` 之后忘记 `return`。它会写一个响应但不会停止处理器，所以执行会
+  继续并写入第二个响应——日志中会出现 `superfluous response.WriteHeader call`。
 
-**Key detail:** harden the decode side: `http.MaxBytesReader(w, r.Body, 1<<20)`
-caps the body so a client cannot exhaust memory, and
-`dec.DisallowUnknownFields()` turns a misspelled field into an error instead of a
-silent zero value.
+**关键细节：** 加固解码端：`http.MaxBytesReader(w, r.Body, 1<<20)` 限制请求体，
+这样客户端无法耗尽内存；`dec.DisallowUnknownFields()` 把拼错的字段变成错误，而不是
+静默的零值。
 
-**See also:** httpsrv1 · stdlib1 (tags) · errors1 · logingest3 ·
-the [chapter](../README.md)
+**另见：** httpsrv1 · stdlib1（标签）· errors1 · logingest3 ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- pkg.go.dev — json.Decoder: https://pkg.go.dev/encoding/json#Decoder
-- pkg.go.dev — http.MaxBytesReader: https://pkg.go.dev/net/http#MaxBytesReader
+- pkg.go.dev — json.Decoder：https://pkg.go.dev/encoding/json#Decoder
+- pkg.go.dev — http.MaxBytesReader：https://pkg.go.dev/net/http#MaxBytesReader

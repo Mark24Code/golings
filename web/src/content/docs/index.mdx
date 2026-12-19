@@ -1,23 +1,23 @@
 ---
 title: golings
-description: Learn Go by fixing real code — broken-on-purpose exercises that pass only when the tests and the linter agree. No prior Go needed, and every exercise runs in the browser.
+description: 通过修复真实代码来学习 Go —— 这些刻意写坏的练习只有在测试和 linter 都认可时才会通过。无需 Go 基础，每道练习都能在浏览器中运行。
 template: splash
 hero:
-  tagline: Learn Go by fixing real code, not by watching videos. Every exercise is broken on purpose and passes only when the tests and the linter agree. No prior Go needed — run any of them in the browser before you install anything.
+  tagline: 通过修复真实代码来学习 Go，而不是看视频。每道练习都刻意写坏，只有当测试和 linter 都认可时才会通过。无需 Go 基础——在安装任何东西之前，就可以在浏览器中运行任意一道练习。
   image:
-    alt: The Go gopher
+    alt: Go 地鼠
     file: ../../assets/golang.png
   actions:
-    - text: Start learning
+    - text: 开始学习
       link: /getting-started/
       icon: right-arrow
-    - text: Browse the catalog
+    - text: 浏览目录
       link: /catalog/
       icon: open-book
       variant: secondary
       attrs:
         class: cta-catalog
-    - text: View on GitHub
+    - text: 在 GitHub 上查看
       link: https://github.com/madhank93/golings
       icon: external
       variant: minimal
@@ -31,10 +31,10 @@ export const exerciseCount = CATALOG.length;
 export const topicCount = Object.keys(TOPICS).length;
 
 export const STAGE_BLURBS = {
-  Beginner: 'Syntax you cannot skip: values, control flow, and the built-in collections.',
-  Intermediate: 'The type system Go programs are actually shaped from, plus errors and generics.',
-  Advanced: 'Goroutines, channels, and the stdlib corners real services live in.',
-  Capstone: 'One concurrent log-ingest service, built from everything above it.',
+  Beginner: '无法跳过的语法：值、控制流和内置集合。',
+  Intermediate: 'Go 程序实际赖以成型的类型系统，外加错误处理与泛型。',
+  Advanced: '真实服务所依赖的 goroutine、通道以及标准库的边边角角。',
+  Capstone: '一个并发的日志摄取服务，由前面所有内容构建而成。',
 };
 
 export const stageOf = (topic) => TOPICS[topic].tier.split('·')[0].trim();
@@ -52,39 +52,33 @@ export const stages = Object.keys(STAGE_BLURBS).map((stage) => {
 
 <AsciinemaPlayer />
 
-## What is golings?
+## 什么是 golings？
 
-golings is [rustlings](https://rustlings.rust-lang.org/) for Go — the same idea,
-a different language. If you learn a language by debugging it rather than by
-reading about it, this is the whole course: open the next exercise, make it
-compile, make it pass, move on.
+golings 是面向 Go 的 [rustlings](https://rustlings.rust-lang.org/)——同样的思路，不同的语言。如果你通过调试而不是阅读来学习一门语言，那这就是整门课程：打开下一道练习，让它编译通过，让测试通过，然后继续。
 
 <CardGrid>
-  <Card title={`${exerciseCount} exercises`} icon="puzzle">
-    {topicCount} topics, ordered so each one only needs what came before it.
+  <Card title={`${exerciseCount} 道练习`} icon="puzzle">
+    {topicCount} 个主题，按顺序排列，每个主题只依赖之前学过的内容。
   </Card>
-  <Card title="Nothing to install" icon="external">
-    Every exercise opens in the Go Playground from the [catalog](/catalog/) —
-    read it, run it, watch it fail, before you clone anything.
+  <Card title="无需安装" icon="external">
+    每道练习都可以从[目录](/catalog/)直接在 Go Playground 中打开——
+    在克隆任何东西之前，就能阅读它、运行它、看着它失败。
   </Card>
-  <Card title="Instant feedback" icon="rocket">
-    A terminal UI re-runs the exercise the moment you save, and nothing advances
-    until the tests pass and golangci-lint is clean.
+  <Card title="即时反馈" icon="rocket">
+    终端 UI 会在你保存的那一刻重新运行练习，只有测试通过且 golangci-lint 没有问题，才会前进到下一道。
   </Card>
-  <Card title="Full language coverage" icon="open-book">
-    Errors, generics, the concurrency stack, stdlib and testing — current
-    through Go 1.26.
+  <Card title="完整的语言覆盖" icon="open-book">
+    错误处理、泛型、并发全套、标准库与测试——内容更新至 Go 1.26。
   </Card>
 </CardGrid>
 
-## The path, stage by stage
+## 循序渐进的学习路线
 
-Four stages, in order. You start at `var x int` and finish with a concurrent
-log-ingest service you wrote yourself.
+四个阶段，按顺序进行。你从 `var x int` 开始，最后完成一个自己编写的并发日志摄取服务。
 
 <table>
   <thead>
-    <tr><th>Stage</th><th>What you get</th><th>Covers</th><th>Topics</th><th>Exercises</th></tr>
+    <tr><th>阶段</th><th>你会学到</th><th>涵盖内容</th><th>主题</th><th>练习</th></tr>
   </thead>
   <tbody>
     {stages.map((s) => (
@@ -99,13 +93,13 @@ log-ingest service you wrote yourself.
   </tbody>
 </table>
 
-[Browse every exercise, each one runnable in the browser →](/catalog/)
+[浏览全部练习，每一道都能在浏览器中运行 →](/catalog/)
 
-## Start in two commands
+## 两条命令开始
 
 ```sh
 git clone https://github.com/madhank93/golings && cd golings
 mise run watch
 ```
 
-See [Getting started](/getting-started/) for the full setup.
+完整配置请参见[入门指南](/getting-started/)。

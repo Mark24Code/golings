@@ -10,7 +10,7 @@ import (
 func PrintList(o io.Writer, exs []exercises.Exercise) {
 	t := table.NewWriter()
 	t.SetOutputMirror(o)
-	t.AppendHeader(table.Row{"Name", "Path", "State"})
+	t.AppendHeader(table.Row{"名称", "路径", "状态"})
 	for _, ex := range exs {
 		t.AppendRow(table.Row{ex.Name, ex.Path, ex.State()})
 	}

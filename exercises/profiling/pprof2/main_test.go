@@ -1,7 +1,7 @@
 // pprof2
-// runtime.ReadMemStats fills a MemStats snapshot of the heap. To measure how
-// much memory a piece of code retains, read stats before and after — calling
-// runtime.GC() first so previously-freed garbage is not counted.
+// runtime.ReadMemStats 会填充一个堆的 MemStats 快照。要测量一段代码
+// 驻留了多少内存，就在前后分别读取统计值 —— 并先调用 runtime.GC()，
+// 这样之前已释放的垃圾就不会被计入。
 
 // I AM NOT DONE
 package main_test
@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-// retainedBytes reports how many heap bytes alloc()'s result keeps alive.
+// retainedBytes 报告 alloc() 的结果保持存活的堆字节数。
 func retainedBytes(alloc func() any) int64 {
 	var before, after runtime.MemStats
 	runtime.GC()
@@ -23,9 +23,9 @@ func retainedBytes(alloc func() any) int64 {
 	runtime.ReadMemStats(&after)
 	runtime.KeepAlive(keep)
 
-	// FIXME: return the signed heap growth: int64(after.HeapAlloc) - int64(before.HeapAlloc).
-	// Both fields are uint64, so subtracting them directly can wrap around to a huge
-	// positive number. Right now it returns 0, so the test sees no allocation.
+	// FIXME：返回带符号的堆增长量：int64(after.HeapAlloc) - int64(before.HeapAlloc)。
+	// 这两个字段都是 uint64，所以直接相减可能回绕成一个巨大的正数。
+	// 目前它返回 0，因此测试看到没有分配。
 	return 0
 }
 
@@ -37,9 +37,8 @@ func TestRetainedBytes(t *testing.T) {
 		lower = want * 9 / 10
 		upper = want * 2
 	)
-	// the delta is approximate because background garbage shifts the baseline
-	// between the two snapshots, so an exact byte count would be flaky; the upper
-	// bound also catches a delta that wrapped negative.
+	// 差值是一个近似值，因为后台垃圾会在两次快照之间改变基线，
+	// 所以精确的字节数会不稳定；上界还能捕获回绕成负数的差值。
 	if got < lower || got > upper {
 		t.Errorf("got %d bytes, want in range [%d, %d]", got, lower, upper)
 	}

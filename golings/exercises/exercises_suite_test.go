@@ -10,8 +10,8 @@ import (
 )
 
 func TestExercises(t *testing.T) {
-	// Fixture info.toml files live outside the exercises/ tree, so disable path
-	// confinement for the suite. Production keeps the default root.
+	// Fixture 的 info.toml 文件位于 exercises/ 目录树之外，因此为该测试套件
+	// 关闭路径限制。生产环境保留默认根目录。
 	old := exercises.PathRoot
 	exercises.PathRoot = ""
 	defer func() { exercises.PathRoot = old }()
@@ -41,7 +41,7 @@ var _ = Describe("Exercises", func() {
 				ex := exercises.Exercise{Path: file.Name()}
 
 				Expect(ex.State()).To(Equal(exercises.Pending))
-				Expect(ex.State().String()).To(Equal("Pending"))
+				Expect(ex.State().String()).To(Equal("待完成"))
 			})
 		})
 
@@ -55,7 +55,7 @@ var _ = Describe("Exercises", func() {
 				ex := exercises.Exercise{Path: file.Name()}
 
 				Expect(ex.State()).To(Equal(exercises.Done))
-				Expect(ex.State().String()).To(Equal("Done"))
+				Expect(ex.State().String()).To(Equal("已完成"))
 			})
 		})
 	})

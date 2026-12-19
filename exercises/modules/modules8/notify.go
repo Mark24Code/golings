@@ -1,7 +1,6 @@
 // modules8
-// The email channel registers itself in its init function — but a package's
-// init only runs if the package is part of the program. Make sure it is,
-// without calling anything from it.
+// email 通道在它的 init 函数中注册自己——但包的 init 只有在包属于
+// 程序时才会运行。确保它在程序中，且不调用它的任何东西。
 
 // I AM NOT DONE
 package notify
@@ -12,7 +11,7 @@ import (
 	"example.com/notify/sender"
 )
 
-// Send delivers msg over the named channel.
+// Send 通过指定名称的通道投递 msg。
 func Send(channel, to, msg string) (string, error) {
 	f, ok := sender.Lookup(channel)
 	if !ok {

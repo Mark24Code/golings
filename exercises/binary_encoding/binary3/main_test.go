@@ -1,5 +1,5 @@
 // binary3
-// Read length-prefixed frames off a stream.
+// 从流中读取长度前缀帧。
 
 // I AM NOT DONE
 package main_test
@@ -13,31 +13,29 @@ import (
 	"testing"
 )
 
-// MaxFrame is the largest payload ReadFrame will accept.
+// MaxFrame 是 ReadFrame 会接受的最大负载。
 const MaxFrame = 1 << 20
 
-// ErrFrameTooLarge is returned for a length prefix beyond MaxFrame.
+// ErrFrameTooLarge 在长度前缀超过 MaxFrame 时返回。
 var ErrFrameTooLarge = errors.New("frame too large")
 
-// ReadFrame reads one length-prefixed message: a four-byte big-endian length,
-// then exactly that many bytes of payload.
+// ReadFrame 读取一条长度前缀消息：一个四字节的大端序长度，
+// 然后正好那么多字节的负载。
 //
-// The length is attacker-controlled, so it is checked before it is trusted.
-// make([]byte, n) with an unchecked n from the wire is how a four-byte header
-// becomes a four-gigabyte allocation.
+// 长度受攻击者控制，所以在信任它之前会先检查它。用来自网络且未经检查的 n
+// 执行 make([]byte, n)，就是四字节头部变成一个四 GB 分配的途径。
 //
-// A clean end of stream — nothing at all left — is io.EOF and means the sender
-// finished. A truncated frame is io.ErrUnexpectedEOF and means it did not.
+// 流的干净结束——一点都不剩——是 io.EOF，意味着发送方已经发完。
+// 被截断的帧是 io.ErrUnexpectedEOF，意味着它没有发完。
 func ReadFrame(r io.Reader) ([]byte, error) {
-	// FIXME: read the four-byte length, then exactly that many bytes of
-	// payload. Check the length against MaxFrame *before* allocating — it came
-	// off the wire, so it is not yours to trust — and wrap ErrFrameTooLarge
-	// when it is out of bounds.
+	// FIXME：读取四字节长度，然后正好读取那么多字节的负载。在分配之前
+	// 对照 MaxFrame 检查长度——它来自网络，所以不该信任它——当它越界时
+	// 包装 ErrFrameTooLarge。
 	_ = io.ReadFull
 	return nil, fmt.Errorf("ReadFrame is not implemented")
 }
 
-// WriteFrame writes one frame in the same format.
+// WriteFrame 以相同格式写入一帧。
 func WriteFrame(w io.Writer, payload []byte) error {
 	var lenBuf [4]byte
 	binary.BigEndian.PutUint32(lenBuf[:], uint32(len(payload)))
@@ -59,8 +57,8 @@ func TestReadFrame(t *testing.T) {
 	}
 }
 
-// Framing exists so that several messages can share one stream: the reader
-// must stop at the end of each payload, not read whatever is available.
+// 分帧的存在就是为了让多条消息共享同一个流：reader 必须在每条负载的末尾
+// 停下，而不是把可用的内容都读走。
 func TestReadFrameManyFromOneStream(t *testing.T) {
 	var buf bytes.Buffer
 	for _, msg := range []string{"one", "", "three"} {
@@ -91,8 +89,7 @@ func TestReadFrameTruncatedPayload(t *testing.T) {
 	}
 }
 
-// The length says 4 GiB and the stream holds nothing. Allocating first would
-// be a one-line denial of service.
+// 长度声称是 4 GiB，而流里什么都没有。先分配就是一行代码的拒绝服务攻击。
 func TestReadFrameRejectsAbsurdLength(t *testing.T) {
 	stream := []byte{0xff, 0xff, 0xff, 0xff}
 	_, err := ReadFrame(bytes.NewReader(stream))

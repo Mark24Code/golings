@@ -1,39 +1,39 @@
 ---
-name: Bug report
-about: Create a report to help us improve
+name: Bug 报告
+about: 创建报告以帮助我们改进
 title: ''
 labels: ''
 assignees: ''
 
 ---
 
-## Describe the bug
+## 描述这个 bug
 
-A clear and concise description of what the bug is.
+对 bug 是什么给出清晰、简洁的描述。
 
-## To Reproduce
+## 复现步骤
 
-Steps to reproduce the behavior:
+复现该行为的步骤：
 
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+1. 前往 '...'
+2. 点击 '....'
+3. 向下滚动到 '....'
+4. 看到错误
 
-## Expected behavior
+## 预期行为
 
-A clear and concise description of what you expected to happen.
+对预期发生的情况给出清晰、简洁的描述。
 
-## Screenshots
+## 截图
 
-If applicable, add screenshots to help explain your problem.
+如果适用，请添加截图以帮助说明你的问题。
 
-## Environment
+## 环境
 
-- OS: [e.g. linux, macos, windows]
-- golings version (`golings --version` to check your installed version)
-- go version (`go version` to check your installed version)
+- 操作系统：[例如 linux、macos、windows]
+- golings 版本（运行 `golings --version` 查看你安装的版本）
+- go 版本（运行 `go version` 查看你安装的版本）
 
-## Additional context
+## 其他上下文
 
-Add any other context about the problem here.
+在此添加关于该问题的任何其他上下文。

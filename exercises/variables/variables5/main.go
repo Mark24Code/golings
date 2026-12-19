@@ -1,7 +1,7 @@
 // variables5
-// Make me compile!
+// 让我编译通过！
 //
-// Constants must be given a value when declared.
+// 常量在声明时必须给出值。
 
 // I AM NOT DONE
 package main

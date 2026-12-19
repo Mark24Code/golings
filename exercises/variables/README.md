@@ -1,77 +1,68 @@
-# Variables
+# 变量
 
-A variable binds a name to a piece of memory of a fixed type. In Go both halves
-of that sentence are enforced at compile time: the name must exist before you
-assign to it, and the type is fixed the moment the variable is declared and can
-never change afterwards. A lot of Go's beginner errors are the compiler holding
-you to those two rules.
+变量将名字绑定到一段固定类型的内存上。在 Go 中，这句话的两个部分都在编译期
+强制执行：名字必须在赋值前就已存在，而类型在变量声明的那一刻就固定下来，之后
+永远不能改变。Go 初学者的许多错误都是编译器在按这两条规则约束你。
 
-The syntax is small — `var` with a type, `var` with a value, `:=` inside a
-function, `const` for compile-time values — and these six exercises walk through
-each form by breaking it. Every failure here is a *compile* error, which is the
-point: the whole class of "variable does not exist yet" and "wrong type" bugs
-never reaches a running program.
+语法很少 —— 带类型的 `var`、带值的 `var`、函数内的 `:=`、用于编译期值的
+`const` —— 这六个练习通过故意破坏每一种形式来逐一讲解。这里的每个失败都是
+*编译*错误，这正是重点：整类“变量尚不存在”和“类型错误”的缺陷永远不会到达
+运行中的程序。
 
-## 1. Four ways to declare, one to pick
+## 1. 四种声明方式，选一种
 
 ```go
-var x int        // declared, zero value 0
-var x int = 5    // type and value — the redundant form
-var x = 5        // type inferred from the value: int
-x := 5           // short form; only inside a function
+var x int        // 已声明，零值为 0
+var x int = 5    // 类型和值 —— 冗余形式
+var x = 5        // 从值推断类型：int
+x := 5           // 短形式；仅限函数内
 ```
 
-They produce the same variable. The idiom is: `:=` inside functions, `var x = v`
-when you want the declaration to stand out, `var x T` when you want the zero
-value, and the fully explicit form only when inference would pick the wrong type
-(`var ratio float64 = 3` rather than the `int` inference would give).
+它们产生同一个变量。惯用法是：函数内用 `:=`；想让声明醒目时用
+`var x = v`；需要零值时用 `var x T`；只有推断会选错类型时才用完全显式的形式
+（用 `var ratio float64 = 3` 而不是推断出的 `int`）。
 
-`:=` is not available at package level — a file's top level accepts only
-declarations, so package variables always use `var`.
+`:=` 在包级别不可用 —— 文件的顶层只接受声明，因此包级变量总是使用 `var`。
 
-## 2. Zero values: there is no uninitialised memory
+## 2. 零值：不存在未初始化的内存
 
-A declared-but-unassigned variable is not garbage and not "undefined". Go gives
-it the zero value of its type:
+已声明但未赋值的变量不是垃圾值，也不是“未定义”。Go 会赋予其类型的零值：
 
-| Type | Zero value |
+| 类型 | 零值 |
 |---|---|
-| numeric (`int`, `float64`, …) | `0` |
+| 数值（`int`、`float64` 等） | `0` |
 | `bool` | `false` |
-| `string` | `""` (empty, not nil) |
-| pointer, slice, map, channel, func, interface | `nil` |
+| `string` | `""`（空字符串，不是 nil） |
+| 指针、切片、映射、通道、函数、接口 | `nil` |
 
-That guarantee is why `var buf bytes.Buffer` is immediately usable, and why a
-struct with no constructor still has meaningful fields. It also means "was this
-set?" is not answerable from the value alone — the reason the comma-ok forms
-(`v, ok := m[k]`) exist.
+这一保证是 `var buf bytes.Buffer` 可以立即使用的原因，也是没有构造函数的结构体
+仍拥有有意义字段的原因。它还意味着仅凭值本身无法回答“是否设置过？” ——
+这正是逗号 ok 形式（`v, ok := m[k]`）存在的原因。
 
-`var x` on its own (variables3) does not compile: with neither a type nor a
-value, the compiler has no zero value to give.
+单独的 `var x`（variables3）无法编译：既没有类型也没有值，编译器没有零值
+可给。
 
-## 3. Declaration is not assignment
+## 3. 声明不是赋值
 
-`x = 5` assigns; `var x = 5` declares *and* assigns. Assigning to a name that
-was never declared is a compile error (variables2), and so is declaring a name
-you never use — Go treats an unused local variable as a mistake worth stopping
-for, not a warning to scroll past.
+`x = 5` 是赋值；`var x = 5` 既声明*又*赋值。向从未声明的名字赋值是编译错误
+（variables2），声明一个从未使用的名字也是 —— Go 把未使用的局部变量视为值得
+停下修复的错误，而不是可以滑过去的警告。
 
-The rule has one deliberate escape hatch, the blank identifier:
+这条规则有一个专门留出的出口，即空白标识符：
 
 ```go
-_, err := doSomething()   // the first result is deliberately discarded
+_, err := doSomething()   // 第一个结果被有意丢弃
 ```
 
-## 4. Blocks, shadowing, and the trap in variables4
+## 4. 块、遮蔽，以及 variables4 中的陷阱
 
-Every `{ … }` opens a new scope. A `:=` inside a block creates a **new**
-variable, even if the outer scope already has that name — the inner one
-*shadows* it, and the outer value is untouched when the block ends:
+每个 `{ … }` 都开启一个新的作用域。块内的 `:=` 会创建一个**新**变量，即使
+外层作用域已有同名变量 —— 内层变量*遮蔽*它，块结束时外层的值没被改动：
 
 ```mermaid
 flowchart TB
-  A["func main()<br/>x := #quot;TEN#quot;  (string)"] --> B["if true {<br/>x := 1  (new int x)<br/>}"]
-  B --> C["after the block:<br/>x is still #quot;TEN#quot;"]
+  A["func main()<br/>x := #quot;TEN#quot;  (string)"] --> B["if true {<br/>x := 1  (新的 int x)<br/>}"]
+  B --> C["代码块结束后：<br/>x 仍然是 #quot;TEN#quot;"]
 ```
 
 ```ascii
@@ -85,67 +76,59 @@ func main()
   x  ->  still "TEN"  <- outer x never changed
 ```
 
-variables4 is the version of this that does not compile: the inner block writes
-`x = 1` — plain assignment, no `:=` — to a variable already typed `string`.
-Declaring a fresh `x` with `:=` compiles, and then prints `"TEN"` at the end,
-which surprises people the first time.
+variables4 是这一版本中无法编译的情况：内层块对已经声明为 `string` 的变量写
+`x = 1` —— 普通赋值，没有 `:=`。用 `:=` 声明一个新的 `x` 就能编译，最后会
+打印 `"TEN"`，这一点常常让初次遇到的人感到意外。
 
-Shadowing is legitimate (`if err := f(); err != nil` keeps `err` scoped to the
-`if`), but accidental shadowing is a classic source of "my change had no effect".
-`go vet -vettool=shadow` can flag the suspicious cases.
+遮蔽是合法的（`if err := f(); err != nil` 让 `err` 的作用域限制在 `if` 内），
+但意外的遮蔽是“我的修改没有生效”的经典来源。`go vet -vettool=shadow` 可以
+标记可疑情况。
 
-## 5. Constants are compile-time values
+## 5. 常量是编译期值
 
 ```go
-const Pi = 3.14159      // untyped constant
-const MaxUsers int = 50 // typed constant
+const Pi = 3.14159      // 无类型常量
+const MaxUsers int = 50 // 有类型常量
 ```
 
-A `const` must be given its value at declaration (variables5) and can never be
-assigned to afterwards (variables6) — the value is substituted at compile time,
-so there is no memory to write to. Constants are limited to what the compiler
-can evaluate: numbers, strings, booleans, and expressions over them. `const now
-= time.Now()` cannot compile.
+`const` 必须在声明时给出值（variables5），之后永远不能被赋值（variables6）——
+该值在编译期被替换，因此没有可写入的内存。常量限于编译器能够求值的内容：
+数字、字符串、布尔值，以及对它们的表达式。`const now = time.Now()` 无法编译。
 
-Untyped constants are more flexible than they look: `const Pi = 3.14159` has no
-type until it is used, so it can be assigned to a `float32` or a `float64`
-without conversion, and it carries far more precision than either while the
-compiler is folding expressions.
+无类型常量比看起来更灵活：`const Pi = 3.14159` 在被使用之前没有类型，因此
+无需转换即可赋给 `float32` 或 `float64`，并且在编译器折叠表达式时，它携带的
+精度远高于两者中的任何一个。
 
-## Gotchas
+## 常见陷阱
 
-- **An unused local variable is a compile error**; an unused *package-level*
-  variable is fine. Same for imports — unused ones break the build.
-- **`:=` needs at least one new variable on the left.** `a, err := f()` followed
-  by `b, err := g()` is legal because `b` is new; `err` is just assigned.
-- **Redeclaring in an inner block shadows** rather than assigning. If you meant
-  to update the outer variable, drop the colon.
-- **`var s string` is `""`, not `nil`.** Only pointers, slices, maps, channels,
-  funcs and interfaces have a `nil` zero value.
-- **Package-level `var` is initialised before `main`**, in dependency order, and
-  `init()` runs after that — convenient, and a common source of surprising
-  startup order in large programs.
+- **未使用的局部变量是编译错误**；未使用的*包级*变量则没有问题。导入也是
+  如此 —— 未使用的导入会导致构建失败。
+- **`:=` 左侧至少需要一个新变量。** `a, err := f()` 之后跟着 `b, err := g()`
+  是合法的，因为 `b` 是新的；`err` 只是被赋值。
+- **在内层块中重新声明会遮蔽**而非赋值。如果你想更新外层变量，去掉冒号。
+- **`var s string` 是 `""`，不是 `nil`。** 只有指针、切片、映射、通道、函数和
+  接口的零值是 `nil`。
+- **包级 `var` 在 `main` 之前按依赖顺序初始化**，之后运行 `init()` ——
+  这很方便，但在大型程序中也是启动顺序令人意外的常见来源。
 
-## The exercises
+## 练习列表
 
-- **variables1** — a declaration needs a name: `var = 5` cannot bind anything.
-- **variables2** — assigning to an undeclared name; declare it first.
-- **variables3** — `var x` with neither type nor value has no zero value to give.
-- **variables4** — a block reusing a name with a different type: shadow it with
-  `:=` instead of assigning.
-- **variables5** — a `const` must be initialised where it is declared.
-- **variables6** — a `const` cannot be reassigned at run time.
+- **variables1** —— 声明需要一个名字：`var = 5` 无法绑定任何东西。
+- **variables2** —— 向未声明的名字赋值；先声明它。
+- **variables3** —— 既没有类型也没有值的 `var x` 没有零值可给。
+- **variables4** —— 块中用不同类型重用名字：用 `:=` 遮蔽它，而不是赋值。
+- **variables5** —— `const` 必须在声明处初始化。
+- **variables6** —— `const` 在运行时不能被重新赋值。
 
-## Source references
+## 来源参考
 
-- [Go spec: Variable declarations](https://go.dev/ref/spec#Variable_declarations) ·
-  [Short variable declarations](https://go.dev/ref/spec#Short_variable_declarations) ·
-  [Constant declarations](https://go.dev/ref/spec#Constant_declarations)
-- [Go spec: The zero value](https://go.dev/ref/spec#The_zero_value)
-- [Go blog: Constants](https://go.dev/blog/constants) — why untyped constants
-  behave the way they do
-- [Effective Go: Names](https://go.dev/doc/effective_go#names)
-- [A Tour of Go: Variables](https://go.dev/tour/basics/8)
+- [Go 规范：变量声明](https://go.dev/ref/spec#Variable_declarations) ·
+  [短变量声明](https://go.dev/ref/spec#Short_variable_declarations) ·
+  [常量声明](https://go.dev/ref/spec#Constant_declarations)
+- [Go 规范：零值](https://go.dev/ref/spec#The_zero_value)
+- [Go 博客：常量](https://go.dev/blog/constants) —— 无类型常量为何如此表现
+- [Effective Go：命名](https://go.dev/doc/effective_go#names)
+- [Go 之旅：变量](https://go.dev/tour/basics/8)
 
-**Next: [primitive_types](../primitive_types/) →** — the types those variables
-are declared with, and why Go refuses to convert between them for you.
+**下一章：[primitive_types](../primitive_types/) →** —— 这些变量声明所用的
+类型，以及为什么 Go 不会替你自动转换它们。

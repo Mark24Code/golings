@@ -1,16 +1,16 @@
 // generics2
-// Constrain a generic to add numbers of any numeric type.
+// 约束泛型，使其能对任意数值类型的数字求和。
 //
-// A type constraint lists the types a parameter may take; a generic function
-// then works for every one of them while keeping the same body.
+// 类型约束列出了参数可以接受的类型；泛型函数随后对其中每个类型
+// 都有效，同时保持相同的函数体。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// FIXME: make Number allow ints AND floats, then give addNumbers a type
-// parameter T constrained by Number and a return type.
+// FIXME：让 Number 同时允许整数和浮点数，然后为 addNumbers 添加
+// 受 Number 约束的类型参数 T 以及返回类型。
 type Number interface {
 	int
 }

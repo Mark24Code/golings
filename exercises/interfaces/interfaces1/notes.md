@@ -1,41 +1,37 @@
-## interfaces1 — satisfaction is implicit
+## interfaces1 — 满足性是隐式的
 
 ```go
 func (r Rectangle) Area() float64 { return r.W * r.H }
 func (c Circle) Area() float64    { return math.Pi * c.R * c.R }
 
-// both now satisfy: type Shape interface { Area() float64 }
+// 两者现在都满足：type Shape interface { Area() float64 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `Shape` lists one method. Any type with an `Area() float64` method satisfies it
-  — no `implements` keyword, no declared relationship. `totalArea` then calls
-  `Area` on each element without knowing which concrete type it holds.
+- `Shape` 列出了一个方法。任何拥有 `Area() float64` 方法的类型都满足它 ——
+  没有 `implements` 关键字，没有声明关系。`totalArea` 随后对每个元素调用
+  `Area`，而无需知道它持有的具体类型。
 
-**Under the hood**
+**底层原理**
 
-- An interface value is two words: a pointer to type information (which carries
-  the method table) and a pointer to the data. `s.Area()` looks the method up in
-  that table and calls it with the data pointer — dynamic dispatch, one
-  indirection.
+- 接口值是两个字：指向类型信息的指针（携带方法表）和指向数据的指针。
+  `s.Area()` 在该表中查找方法并用数据指针调用它 —— 动态分派，一次间接寻址。
 
-**Common mistake**
+**常见错误**
 
-- Defining the interface next to the implementations. Go's convention is the
-  opposite: the **consumer** declares the interface it needs, and implementations
-  return concrete types. "Accept interfaces, return structs" — it keeps
-  interfaces small and lets types written before yours satisfy it.
+- 把接口定义在实现旁边。Go 的约定恰恰相反：**使用方**声明它需要的接口，而
+  实现返回具体类型。“接受接口，返回结构体” —— 这让接口保持小巧，并允许早于
+  你的类型也能满足它。
 
-**Key detail:** small is the point. `io.Reader` has one method and is the most
-reused type in Go; an interface with six methods is hard to satisfy and harder
-to fake in a test.
+**关键细节：**小巧才是重点。`io.Reader` 只有一个方法，却是 Go 中复用最多的
+类型；拥有六个方法的接口难以满足，在测试中也更难伪造。
 
-**See also:** interfaces2 (`Stringer`) · interfaces3 (getting the type back) ·
-methods1 (method sets) · mock1 (why small interfaces are testable) ·
-the [chapter](../README.md)
+**另见：**interfaces2（`Stringer`）· interfaces3（取回类型）·
+methods1（方法集）· mock1（为何小接口易于测试）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Interface types: https://go.dev/ref/spec#Interface_types
-- Go Code Review Comments — interfaces: https://go.dev/wiki/CodeReviewComments#interfaces
+- Go 规范 — 接口类型：https://go.dev/ref/spec#Interface_types
+- Go 代码评审意见 — 接口：https://go.dev/wiki/CodeReviewComments#interfaces

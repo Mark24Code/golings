@@ -1,9 +1,9 @@
-// Package countdown launches rockets.
+// Package countdown 负责发射火箭。
 package countdown
 
 import "strconv"
 
-// From counts down from n to 1 and then shouts.
+// From 从 n 倒数到 1，然后大喊。
 func From(n int) []string {
 	out := make([]string, 0, n+1)
 	for i := range n {

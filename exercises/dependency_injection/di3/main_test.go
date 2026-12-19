@@ -1,29 +1,29 @@
 // di3
-// Constructor injection: a struct holds a dependency interface and delegates to it.
+// 构造函数注入：结构体持有依赖接口并委托给它。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// Store abstracts where greeted names are recorded.
+// Store 抽象了被问候名字的记录位置。
 type Store interface {
 	Save(name string)
 	Count() int
 }
 
-// Greeter depends on a Store, injected when the Greeter is built.
+// Greeter 依赖一个 Store，在构建 Greeter 时注入。
 type Greeter struct {
 	store Store
 }
 
-// Greet records the name in the store and returns "Hi, <name>".
+// Greet 将名字记录到 store 中并返回 "Hi, <name>"。
 func (g Greeter) Greet(name string) string {
-	// FIXME: record the name via the injected store, then return the greeting.
+	// FIXME：通过注入的 store 记录名字，然后返回问候语。
 	return ""
 }
 
-// memStore is an in-memory test double for Store.
+// memStore 是 Store 的内存测试替身。
 type memStore struct{ names []string }
 
 func (m *memStore) Save(name string) { m.names = append(m.names, name) }

@@ -1,4 +1,4 @@
-## methods1 — value receiver vs pointer receiver
+## methods1 — 值接收者 vs 指针接收者
 
 ```go
 func (r Rectangle) Area() float64 { return r.Width * r.Height }
@@ -9,35 +9,31 @@ func (r *Rectangle) Scale(factor float64) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `Area` only reads, so a **value receiver** — it works on a copy. `Scale` must
-  change the caller's rectangle, so a **pointer receiver**, which holds the
-  address.
+- `Area` 只读取，所以用**值接收者**——它作用于副本。`Scale` 必须改变
+  调用方的矩形，所以用**指针接收者**，它持有地址。
 
-**Under the hood**
+**底层原理**
 
-- `r.Scale(2)` on a variable compiles to `(&r).Scale(2)`: the compiler takes the
-  address for you when the value is **addressable**. It cannot do that for a map
-  entry, a function's return value, or a literal — `Rectangle{3,4}.Scale(2)`
-  does not compile.
+- 对变量调用 `r.Scale(2)` 会编译为 `(&r).Scale(2)`：当值**可寻址**时，
+  编译器会替你取地址。它无法对映射条目、函数返回值或字面量这样做——
+  `Rectangle{3,4}.Scale(2)` 无法编译。
 
-**Common mistake**
+**常见错误**
 
-- Assuming a value satisfies an interface whose method has a pointer receiver.
-  It does not: pointer-receiver methods are in the method set of `*T` only, so
-  `var s Scaler = Rectangle{}` fails with *"method Scale has pointer receiver"*.
-  Pass `&Rectangle{}`.
+- 以为值能满足方法使用指针接收者的接口。它不能：指针接收者方法只在
+  `*T` 的方法集中，所以 `var s Scaler = Rectangle{}` 会以
+  *"method Scale has pointer receiver"* 失败。应传 `&Rectangle{}`。
 
-**Key detail:** pick one receiver form per type and stay with it. Mixed receivers
-make that method-set rule bite in code far from the declaration — and a value
-receiver on a type holding a `sync.Mutex` copies the lock.
+**关键细节：** 每个类型选定一种接收者形式并坚持。混合接收者会让方法集
+规则在远离声明处的代码里伤人——而且持有 `sync.Mutex` 的类型使用值接收者
+会复制锁。
 
-**See also:** methods2 (methods on non-structs) · pointers3 (copy vs address) ·
-interfaces1 (what method sets are checked against) · the
-[chapter](../README.md)
+**另见：** methods2（非结构体上的方法） · pointers3（副本 vs 地址） ·
+interfaces1（方法集是针对什么检查的） · [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Method sets: https://go.dev/ref/spec#Method_sets
-- Go Code Review Comments — receiver type: https://go.dev/wiki/CodeReviewComments#receiver-type
+- Go 规范 —— 方法集：https://go.dev/ref/spec#Method_sets
+- Go 代码评审意见 —— 接收者类型：https://go.dev/wiki/CodeReviewComments#receiver-type

@@ -1,4 +1,4 @@
-## context2 — deadlines with WithTimeout
+## context2 — 用 WithTimeout 设置截止时间
 
 ```go
 ctx, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
@@ -8,44 +8,40 @@ select {
 case <-time.After(d):
     return nil
 case <-ctx.Done():
-    return ctx.Err() // context.DeadlineExceeded
+    return ctx.Err() // 即 context.DeadlineExceeded
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `context.WithTimeout` returns a context that cancels **itself** after the
-  duration. When it fires, `ctx.Done()` closes and `ctx.Err()` reports
-  `context.DeadlineExceeded`.
+- `context.WithTimeout` 返回一个在该时长后**自行**取消的 context。当它触发时，
+  `ctx.Done()` 关闭，`ctx.Err()` 报告 `context.DeadlineExceeded`。
 
-**Under the hood**
+**底层原理**
 
-- `WithTimeout(parent, d)` is `WithDeadline(parent, time.Now().Add(d))`, and the
-  resulting `timerCtx` is an ordinary `cancelCtx` with a `time.AfterFunc` that
-  calls its own cancel. So a timeout and a manual cancel close the same channel
-  in the same way — only `Err()` distinguishes them. A derived deadline can only
-  shorten: `WithTimeout(ctx, time.Hour)` on a context with 5 s left still fires
-  in 5 s.
+- `WithTimeout(parent, d)` 就是 `WithDeadline(parent, time.Now().Add(d))`，而
+  所得的 `timerCtx` 是一个普通的 `cancelCtx`，带一个调用自身 cancel 的
+  `time.AfterFunc`。所以超时和手动取消以同样的方式关闭同一个通道——只有
+  `Err()` 能区分它们。派生的截止时间只能缩短：在一个还剩 5 秒的 context 上
+  调用 `WithTimeout(ctx, time.Hour)`，仍然会在 5 秒后触发。
 
-**Common mistake**
+**常见错误**
 
-- Comparing with `==`. By the time an error crosses a few layers it is usually
-  wrapped, so use `errors.Is(err, context.DeadlineExceeded)`. (This exercise's
-  test compares directly because nothing wraps it.)
+- 用 `==` 比较。到错误跨过几层到达你手里时，通常已经被包装了，所以要用
+  `errors.Is(err, context.DeadlineExceeded)`。（这个练习的测试直接比较，因为
+  没有任何包装。）
 
-**Key detail:** `DeadlineExceeded` means the timer fired; `Canceled` means someone
-called `cancel`. Still `defer cancel()` on a `WithTimeout` — it releases the timer
-and detaches the child immediately instead of at the deadline. Both errors
-satisfy the `net.Error` timeout interface, which is why HTTP clients surface
-"context deadline exceeded".
+**关键细节：** `DeadlineExceeded` 表示定时器触发了；`Canceled` 表示有人调用了
+`cancel`。在 `WithTimeout` 上仍然要 `defer cancel()`——它会立即释放定时器并
+分离子 context，而不是等到截止时间。两个错误都满足 `net.Error` 的超时接口，
+这就是为什么 HTTP 客户端会呈现“context deadline exceeded”。
 
-**See also:** select2 (a timeout that does *not* propagate) · context1
-(cancellation mechanics) · httpsrv3 / logingest6 (deadlines in a server) · the
-[context chapter](../README.md)
+**另见：** select2（一个*不会*传播的超时）· context1（取消机制）·
+httpsrv3 / logingest6（服务器中的截止时间）· [context 章节](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — context.WithTimeout: https://pkg.go.dev/context#WithTimeout
 - src/context/context.go — `timerCtx`:
   https://github.com/golang/go/blob/master/src/context/context.go
-- Go blog — Context: https://go.dev/blog/context
+- Go 博客 — Context: https://go.dev/blog/context

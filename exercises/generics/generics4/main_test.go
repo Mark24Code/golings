@@ -1,15 +1,15 @@
 // generics4
-// Write a generic Reduce that folds any slice into a single accumulated value.
+// 编写泛型 Reduce，将任意切片折叠为单个累积值。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// Reduce folds items into an accumulator: starting from init, it applies f to
-// the running accumulator and each element in turn, and returns the result.
+// Reduce 将 items 折叠进累加器：从 init 开始，依次对当前累加器和
+// 每个元素应用 f，并返回结果。
 func Reduce[A, B any](items []A, init B, f func(B, A) B) B {
-	// FIXME: fold left: start from init and combine each element into the accumulator.
+	// FIXME：左折叠：从 init 开始，依次把每个元素合并进累加器。
 	return init
 }
 

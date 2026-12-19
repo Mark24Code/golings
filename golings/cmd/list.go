@@ -12,7 +12,7 @@ import (
 func ListCmd(infoFile string) *cobra.Command {
 	return &cobra.Command{
 		Use:   "list",
-		Short: "List all exercises",
+		Short: "列出所有练习",
 		Run: func(cmd *cobra.Command, args []string) {
 			exs, err := exercises.List(infoFile)
 			if err != nil {

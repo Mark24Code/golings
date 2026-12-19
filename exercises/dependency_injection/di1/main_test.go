@@ -1,5 +1,5 @@
 // di1
-// Inject an io.Writer so the output can be captured and asserted in a test.
+// 注入 io.Writer，使输出可以在测试中被捕获并断言。
 
 // I AM NOT DONE
 package main_test
@@ -10,10 +10,10 @@ import (
 	"testing"
 )
 
-// Greet writes "Hello, <name>!" to w. Real code can pass os.Stdout; a test
-// passes a *bytes.Buffer and inspects what was written.
+// Greet 将 "Hello, <name>!" 写入 w。真实代码可以传入 os.Stdout；测试
+// 传入 *bytes.Buffer 并检查写入的内容。
 func Greet(w io.Writer, name string) {
-	// FIXME: write the greeting to w — which fmt function writes formatted text to an io.Writer?
+	// FIXME：将问候语写入 w —— 哪个 fmt 函数能把格式化文本写入 io.Writer？
 	_ = w
 }
 

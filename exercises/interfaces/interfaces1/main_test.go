@@ -1,7 +1,7 @@
 // interfaces1
-// An interface is a set of method signatures. A type satisfies it IMPLICITLY,
-// just by having those methods — there is no "implements" keyword.
-// Give Rectangle and Circle an Area method so both satisfy Shape.
+// 接口是一组方法签名。类型只要拥有这些方法就隐式（IMPLICITLY）满足它 ——
+// 没有 "implements" 关键字。
+// 为 Rectangle 和 Circle 添加 Area 方法，使两者都满足 Shape。
 
 // I AM NOT DONE
 package main_test
@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-// Shape is satisfied by anything with an Area() float64 method.
+// 任何拥有 Area() float64 方法的类型都满足 Shape。
 type Shape interface {
 	Area() float64
 }
@@ -19,7 +19,7 @@ type Shape interface {
 type Rectangle struct{ W, H float64 }
 type Circle struct{ R float64 }
 
-// FIXME: give each type an Area method so it satisfies Shape.
+// FIXME：为每个类型添加 Area 方法，使其满足 Shape。
 
 func totalArea(shapes []Shape) float64 {
 	var sum float64

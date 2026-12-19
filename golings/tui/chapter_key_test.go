@@ -13,9 +13,8 @@ func press(t *testing.T, m Model, r rune) Model {
 	return nm.(Model)
 }
 
-// The chapter is one document per topic. Showing it with every exercise's
-// walk-through repeated the same pages under all six variables exercises, so it
-// lives behind its own key.
+// 每个主题只有一份 chapter 文档。如果把它和每个练习的讲解一起显示，
+// 六个 variables 练习下会重复展示同样的页面，因此它被放在独立的按键后面。
 func TestChapterIsNotPartOfTheWalkthrough(t *testing.T) {
 	m := notesModel(t)
 	nm, _ := m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
@@ -43,7 +42,7 @@ func TestChapterIsNotPartOfTheWalkthrough(t *testing.T) {
 		t.Error("c should toggle the chapter back off")
 	}
 
-	// Moving to another exercise starts from a clean slate.
+	// 移动到另一个练习时从干净状态开始。
 	m = press(t, m, 'c')
 	nm, _ = m.Update(tea.KeyMsg{Type: tea.KeyDown})
 	m = nm.(Model)
@@ -52,13 +51,13 @@ func TestChapterIsNotPartOfTheWalkthrough(t *testing.T) {
 	}
 }
 
-// The key line in the header is hand-written, so it drifts from the bindings.
+// header 中的按键提示行是手写的，因此可能与绑定出现偏差。
 func TestHeaderKeyLineMentionsBothKeys(t *testing.T) {
 	m := notesModel(t)
 	nm, _ := m.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
 	m = nm.(Model)
 	v := m.View()
-	for _, want := range []string{"x explain", "c chapter"} {
+	for _, want := range []string{"x 讲解", "c 章节"} {
 		if !strings.Contains(v, want) {
 			t.Errorf("header key line is missing %q", want)
 		}

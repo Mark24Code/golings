@@ -1,4 +1,4 @@
-## concurrent1 — goroutines + WaitGroup
+## concurrent1 — goroutine + WaitGroup
 
 ```go
 var wg sync.WaitGroup
@@ -15,37 +15,35 @@ for i := 0; i < goroutines; i++ {
 wg.Wait()
 ```
 
-**Why it works**
+**为什么可行**
 
-- `go func(){...}()` starts a **goroutine** (a lightweight concurrent task). A
-  `sync.WaitGroup` counts them: `Add(1)` before each, `Done()` when it finishes,
-  and `Wait()` blocks until all are done. The `mu.Lock()` serializes the shared
-  `buf` so the writes don't race.
+- `go func(){...}()` 启动一个 **goroutine**（一个轻量级并发任务）。
+  `sync.WaitGroup` 对它们计数：每个启动前 `Add(1)`，结束时 `Done()`，
+  而 `Wait()` 阻塞直到全部完成。`mu.Lock()` 串行化对共享 `buf` 的访问，
+  所以写入不会产生竞态。
 
-**Under the hood**
+**底层原理**
 
-- The `WaitGroup` is a counter plus a semaphore. `Add`/`Done` are atomic adds on
-  one word; `Wait` parks the calling goroutine, and the `Done` that takes the
-  counter to zero wakes it. Nothing spins. Each goroutine costs a 2 KB stack
-  that grows by copying, which is why thousands of them are unremarkable.
+- `WaitGroup` 是一个计数器加一个信号量。`Add`/`Done` 是对同一个字的原子加法；
+  `Wait` 把调用 goroutine 停驻，把计数器变成零的 `Done` 唤醒它。没有任何自旋。
+  每个 goroutine 花费一个 2 KB 的栈，通过复制来增长，所以几千个也不足为奇。
 
-**Common mistake**
+**常见错误**
 
-- Calling `wg.Add(1)` *inside* the goroutine. It races with `Wait`: the counter
-  may still be 0 when `Wait` runs, so `Wait` returns while the goroutines are
-  still writing. `Add` before `go`, always.
+- 在 goroutine *内部*调用 `wg.Add(1)`。它会与 `Wait` 产生竞态：`Wait` 运行时
+  计数器可能仍然是 0，于是 `Wait` 返回，而 goroutine 仍在写入。始终把 `Add`
+  放在 `go` 之前。
 
-**Key detail:** `defer wg.Done()` on the first line so early returns and panics
-still decrement — a missed `Done` deadlocks `Wait` forever. Passing `i` as an
-argument was mandatory before Go 1.22, when all iterations shared one loop
-variable; since 1.22 each iteration gets its own, so the plain closure is also
-correct. Output order is never guaranteed — assert on content, not sequence.
+**关键细节：** 第一行写 `defer wg.Done()`，这样提前返回和 panic 仍会递减——
+漏掉的 `Done` 会让 `Wait` 永远死锁。在 Go 1.22 之前，把 `i` 作为参数传入是
+强制的，因为所有迭代共享同一个循环变量；从 1.22 起每次迭代都有自己的变量，
+所以普通闭包也是正确的。输出顺序永远没有保证——对内容做断言，而不是顺序。
 
-**See also:** concurrent2 (the race without the lock) · sync1 (mutex in a
-struct) · safety1 (`wg.Go`, Go 1.25) · the [goroutines chapter](../README.md)
+**另见：** concurrent2（没有锁的竞态）· sync1（结构体中的互斥锁）·
+safety1（`wg.Go`，Go 1.25）· [goroutine 章节](../README.md)
 
-**References**
+**参考资料**
 
-- The Go Memory Model: https://go.dev/ref/mem
+- Go 内存模型: https://go.dev/ref/mem
 - pkg.go.dev — sync.WaitGroup: https://pkg.go.dev/sync#WaitGroup
-- A Tour of Go — Goroutines: https://go.dev/tour/concurrency/1
+- Go 之旅 — goroutine: https://go.dev/tour/concurrency/1

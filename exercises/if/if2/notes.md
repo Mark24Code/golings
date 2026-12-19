@@ -1,4 +1,4 @@
-## if2 — chaining conditions
+## if2 — 串联条件
 
 ```go
 func fooIfFizz(fizzish string) string {
@@ -11,18 +11,18 @@ func fooIfFizz(fizzish string) string {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Each condition is tested in order and the first match returns. The final
-  `return` covers everything else, which is what the "neither" case needs.
+- 每个条件按顺序被检验，第一个匹配的返回。最后的
+  `return` 覆盖其他所有情况，这正是“都不是”情况所需要的。
 
-**Common mistake**
+**常见错误**
 
-- Comparing with a bare value — `if fizzish { … }`. Go has no truthiness: a
-  condition must already be a `bool`, so the comparison is mandatory.
+- 与一个裸值比较——`if fizzish { … }`。Go 没有真值性：条件必须本身是
+  `bool`，所以比较是强制的。
 
-**Key detail:** three or more branches on one value is `switch`'s shape, and the
-switch version reads better because the cases line up in a column:
+**关键细节：** 对一个值有三个或更多分支时是 `switch` 的形态，而
+switch 版本读起来更好，因为各个 case 排列成一列：
 
 ```go
 switch fizzish {
@@ -32,13 +32,13 @@ default:      return "baz"
 }
 ```
 
-An `if` may also run a statement first — `if v, err := f(); err == nil` — which
-scopes `v` and `err` to the branch and is the most common `if` in real Go.
+`if` 也可以先运行一条语句——`if v, err := f(); err == nil` ——它把 `v`
+和 `err` 的作用域限制在分支内，是真实 Go 中最常见的 `if`。
 
-**See also:** if1 (early return) · switch1 / switch3 (the same decision as a
-switch) · the [chapter](../README.md)
+**另见：** if1（提前返回）· switch1 / switch3（同样的决策写成 switch）·
+[章节](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — If statements: https://go.dev/ref/spec#If_statements
-- Effective Go — If: https://go.dev/doc/effective_go#if
+- Go 语言规范 — If 语句：https://go.dev/ref/spec#If_statements
+- Effective Go — If：https://go.dev/doc/effective_go#if

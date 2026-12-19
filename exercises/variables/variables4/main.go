@@ -1,7 +1,7 @@
 // variables4
-// Make me compile!
+// 让我编译通过！
 //
-// See what happens when a block reuses a name with a new type.
+// 看看块中用新类型重用同一个名字会发生什么。
 
 // I AM NOT DONE
 package main
@@ -9,7 +9,7 @@ package main
 import "fmt"
 
 func main() {
-	x := "TEN" // Don't change this line
+	x := "TEN" // 不要修改这一行
 	fmt.Printf("x has the value %s\n", x)
 
 	if true {

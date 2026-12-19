@@ -11,7 +11,7 @@ import (
 func HintCmd(infoFile string) *cobra.Command {
 	return &cobra.Command{
 		Use:   "hint <exercise name>",
-		Short: "Get a hint for an exercise",
+		Short: "获取某个练习的提示",
 		Args:  cobra.MatchAll(cobra.ExactArgs(1), cobra.OnlyValidArgs),
 		Run: func(cmd *cobra.Command, args []string) {
 			var exercise exercises.Exercise

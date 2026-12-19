@@ -1,4 +1,4 @@
-## anonymous_functions1 — call the literal with an argument
+## anonymous_functions1 — 用参数调用字面量
 
 ```go
 func(name string) {
@@ -6,27 +6,24 @@ func(name string) {
 }("Gopher")
 ```
 
-**Why it works**
+**为什么可行**
 
-- A function literal declares a parameter, so invoking it needs a matching
-  argument. The trailing `("Gopher")` is the call — without it the literal is
-  just a value nobody uses, and the compiler says so.
+- 函数字面量声明了一个参数，所以调用它需要匹配的参数。末尾的 `("Gopher")` 就是
+  调用——没有它，字面量只是一个没人使用的值，编译器会指出这一点。
 
-**Common mistake**
+**常见错误**
 
-- Dropping the parentheses entirely and expecting the body to run. A literal on
-  its own is an expression of function type; Go has no bare-expression statement,
-  so it fails with "evaluated but not used".
+- 完全去掉括号，期望函数体运行。字面量本身是一个函数类型的表达式；Go 没有裸表达式
+  语句，所以会以 "evaluated but not used" 失败。
 
-**Key detail:** invoking a literal on the spot is rare in Go. The forms you
-actually write are assigning it, passing it (`sort.Slice`, `http.HandleFunc`),
-returning it, or starting it — `go func(){…}()` and `defer func(){…}()` are the
-same syntax with a keyword in front.
+**关键细节：** 立即调用字面量在 Go 中很少见。你实际会写的形式是把它赋给变量、
+传递它（`sort.Slice`、`http.HandleFunc`）、返回它，或者启动它——
+`go func(){…}()` 和 `defer func(){…}()` 是同一语法前面加一个关键字。
 
-**See also:** anonymous_functions2 (matching a signature) ·
-anonymous_functions3 (closures) · defer1 · the [chapter](../README.md)
+**另见：** anonymous_functions2（匹配签名） ·
+anonymous_functions3（闭包） · defer1 · [本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go spec — Function literals: https://go.dev/ref/spec#Function_literals
 - Effective Go — Function literals: https://go.dev/doc/effective_go#func_literals

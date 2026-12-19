@@ -1,7 +1,7 @@
 // variables3
-// Make me compile!
+// 让我编译通过！
 //
-// A variable declaration needs a type or an initial value.
+// 变量声明需要类型或初始值。
 
 // I AM NOT DONE
 package main

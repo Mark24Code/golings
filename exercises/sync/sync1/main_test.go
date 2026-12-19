@@ -1,6 +1,6 @@
 // sync1
-// A sync.Mutex guards shared state so concurrent goroutines don't race.
-// Run with `go test -race` to see the unsynchronized version flagged.
+// sync.Mutex 保护共享状态，使并发的 goroutine 不会产生竞态。
+// 用 `go test -race` 运行，看看未同步的版本被标记出来。
 
 // I AM NOT DONE
 package main_test
@@ -10,14 +10,14 @@ import (
 	"testing"
 )
 
-// Counter is incremented concurrently and must stay correct.
+// Counter 被并发递增，必须保持正确。
 type Counter struct {
 	mu sync.Mutex
 	n  int
 }
 
 func (c *Counter) Inc() {
-	// FIXME: take the lock before touching n and release it after (defer).
+	// FIXME：在访问 n 之前获取锁，之后释放（defer）。
 	c.n++
 }
 

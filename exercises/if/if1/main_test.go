@@ -1,7 +1,7 @@
 // if1
-// Make me compile!
+// 让我编译通过！
 //
-// Return the larger of two numbers using if.
+// 使用 if 返回两个数中较大的一个。
 
 // I AM NOT DONE
 package main_test
@@ -9,8 +9,8 @@ package main_test
 import "testing"
 
 func bigger(a int, b int) int {
-	// Complete this function to return the bigger number
-	// Use only if statements
+	// 补全此函数，返回较大的数字
+	// 只使用 if 语句
 	return 0
 }
 

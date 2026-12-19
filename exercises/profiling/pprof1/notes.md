@@ -1,4 +1,4 @@
-## pprof1 — StopCPUProfile is the flush
+## pprof1 — StopCPUProfile 就是刷新
 
 ```go
 if err := pprof.StartCPUProfile(w); err != nil {
@@ -8,34 +8,33 @@ defer pprof.StopCPUProfile()
 work()
 ```
 
-**Why it works**
+**为什么可行**
 
-- `StartCPUProfile` begins sampling, but the samples are buffered — they are
-  **written to `w` only when `StopCPUProfile` runs**. Without it the writer stays
-  empty and nothing reports an error.
+- `StartCPUProfile` 开始采样，但样本会被缓冲 —— 它们**只有在
+  `StopCPUProfile` 运行时才会写入 `w`**。没有它，写入器会保持空，
+  而且没有任何错误报告。
 
-**Under the hood**
+**底层原理**
 
-- The profiler interrupts the process about 100 times a second and records every
-  goroutine's stack. Sampling means cheap (a few percent overhead) but
-  statistical: a rare-yet-slow path can be invisible, and a very short workload
-  produces too few samples to mean anything.
+- 分析器每秒中断进程约 100 次，并记录每个 goroutine 的栈。采样意味着
+  开销低（几个百分点），但也具有统计性：罕见但慢的路径可能不可见，
+  而非常短的负载产生的样本太少，说明不了什么。
 
-**Common mistake**
+**常见错误**
 
-- Calling `Stop` at the end of the function body instead of deferring it. Any
-  early return then leaves profiling **on**, and the next `StartCPUProfile`
-  fails with "cpu profiling already in use".
+- 在函数体末尾调用 `Stop` 而不是 defer 它。任何提前返回都会让性能分析
+  保持**开启**，下一次 `StartCPUProfile` 就会因 "cpu profiling already in use"
+  而失败。
 
-**Key detail:** in practice you rarely write this by hand — `go test -cpuprofile
-cpu.out -bench .` does it for you, then `go tool pprof cpu.out` opens the viewer.
-Read `top` as flat (time in this function) vs cum (including callees): high cum,
-low flat means the cost is downstream.
+**关键细节：** 实际上你很少手写这些 —— `go test -cpuprofile
+cpu.out -bench .` 会替你完成，然后 `go tool pprof cpu.out` 打开查看器。
+读 `top` 时要区分 flat（本函数内的时间）和 cum（包含被调用者）：cum 高、
+flat 低，说明开销在下游。
 
-**See also:** pprof2 (memory) · pprof3 (live server) · testadv4 (benchmarks) ·
-defer2 · the [chapter](../README.md)
+**另见：** pprof2（内存）· pprof3（运行中的服务器）· testadv4（基准测试）·
+defer2 · [本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — runtime/pprof: https://pkg.go.dev/runtime/pprof
-- Go blog — Profiling Go Programs: https://go.dev/blog/pprof
+- Go 博客 — Profiling Go Programs: https://go.dev/blog/pprof

@@ -25,8 +25,8 @@ func TestDescription(t *testing.T) {
 }
 
 func TestDescriptionFullHeader(t *testing.T) {
-	// Wrapped lines join with a space; a blank comment line is a paragraph
-	// break; the name header and the NOT DONE marker never leak in.
+	// 折行以空格连接；空注释行是段落
+	// 分隔；名称头部和 NOT DONE 标记绝不会混入。
 	path := writeTmp(t, "// maps9\n//\n// First paragraph explains the concept\n// across two wrapped lines.\n//\n// Second paragraph states the task.\n//\n// I AM NOT DONE\npackage main\n")
 	e := Exercise{Name: "maps9", Path: path}
 	want := "First paragraph explains the concept across two wrapped lines.\n\nSecond paragraph states the task."
@@ -36,7 +36,7 @@ func TestDescriptionFullHeader(t *testing.T) {
 }
 
 func TestDescriptionGenericSkipped(t *testing.T) {
-	// stock-style header with only boilerplate -> no useful description
+	// 仅含样板的 stock 风格头部 -> 没有有用描述
 	path := writeTmp(t, "// variables2\n// Make me compile!\n\n// I AM NOT DONE\npackage main\n")
 	e := Exercise{Name: "variables2", Path: path}
 	if got := e.Description(); got != "" {

@@ -1,41 +1,41 @@
-## pprof3 — pprof endpoints on a custom mux
+## pprof3 — 自定义 mux 上的 pprof 端点
 
 ```go
-import _ "net/http/pprof" // registers handlers on http.DefaultServeMux
+import _ "net/http/pprof" // 在 http.DefaultServeMux 上注册处理器
 
 mux := http.NewServeMux()
 mux.HandleFunc("/healthz", healthz)
-mux.Handle("/debug/pprof/", http.DefaultServeMux) // forward the prefix
+mux.Handle("/debug/pprof/", http.DefaultServeMux) // 转发该前缀
 ```
 
-**Why it works**
+**为什么可行**
 
-- The blank import registers `/debug/pprof/*` on `http.DefaultServeMux`. A server
-  running its **own** mux therefore exposes none of it until the prefix is
-  forwarded to the default mux.
+- 空白导入会把 `/debug/pprof/*` 注册到 `http.DefaultServeMux`。因此，
+  运行**自己的** mux 的服务器一个端点都不会暴露，直到把该前缀转发给
+  默认 mux。
 
-**Under the hood**
+**底层原理**
 
-- That is also the security story: a package anywhere in your dependency tree can
-  blank-import `net/http/pprof`, and any server using the default mux then serves
-  heap dumps and goroutine stacks. Owning your mux means the exposure is a
-  deliberate line of code — this one.
+- 这也是安全方面的原因：依赖树中任意位置的包都可以空白导入
+  `net/http/pprof`，随后任何使用默认 mux 的服务器都会提供堆转储和
+  goroutine 栈。自己拥有 mux 意味着暴露必须是一条有意写下的代码 ——
+  也就是这一行。
 
-**Common mistake**
+**常见错误**
 
-- Registering `"/debug/pprof"` without the trailing slash. The pprof handlers
-  live under the prefix (`/debug/pprof/heap`, `/goroutine`, …), and only a
-  trailing-slash pattern matches a subtree.
+- 注册 `"/debug/pprof"` 时漏掉末尾的斜杠。pprof 处理器位于该前缀之下
+  （`/debug/pprof/heap`、`/goroutine` 等），而只有带末尾斜杠的模式才能
+  匹配子树。
 
-**Key detail:** never expose this on a public listener — put it on a separate
-internal port or behind auth. Once wired, everything is a URL:
-`go tool pprof http://host/debug/pprof/profile?seconds=30` for CPU, `/heap` for
-memory, and `/goroutine?debug=2` for every stack — the one that finds leaks.
+**关键细节：** 永远不要在公网监听端口上暴露它 —— 放到单独的内部端口，
+或置于认证之后。配置好之后，一切都可以用 URL 访问：
+CPU 用 `go tool pprof http://host/debug/pprof/profile?seconds=30`，内存用
+`/heap`，所有栈用 `/goroutine?debug=2` —— 后者能发现泄漏。
 
-**See also:** pprof1 · pprof2 · httpsrv2 (why your own mux) · logingest8 ·
-the [chapter](../README.md)
+**另见：** pprof1 · pprof2 · httpsrv2（为什么使用自己的 mux）· logingest8 ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — net/http/pprof: https://pkg.go.dev/net/http/pprof
-- Go — Diagnostics: https://go.dev/doc/diagnostics
+- Go — 诊断: https://go.dev/doc/diagnostics

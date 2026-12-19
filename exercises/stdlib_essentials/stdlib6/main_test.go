@@ -1,14 +1,14 @@
 // stdlib6 — regexp
-// regexp matches and extracts text using regular expressions.
+// regexp 使用正则表达式匹配和提取文本。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// isEmail reports whether s looks like a basic email: something@something.tld.
+// isEmail 报告 s 是否看起来像一个基本邮箱：something@something.tld。
 func isEmail(s string) bool {
-	// FIXME: compile an email-shaped pattern and match the string (regexp).
+	// FIXME：编译一个邮箱形态的模式并匹配字符串（regexp）。
 	return false
 }
 

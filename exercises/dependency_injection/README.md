@@ -1,42 +1,38 @@
-# Dependency injection
+# 依赖注入
 
-Dependency injection sounds like a framework and is actually a habit: a function
-or type receives its collaborators instead of reaching out for them. In Go it
-needs no container, no annotations, and no code generation — a parameter and an
-interface are the whole mechanism.
+依赖注入听起来像框架，实际上是一种习惯：函数或类型接收它的协作者，而不是主动
+去获取它们。在 Go 中它不需要容器、注解或代码生成 —— 一个参数加一个接口就是
+全部机制。
 
-The reason to care is not architectural purity. It is that code which calls
-`os.Stdout`, `time.Now()`, or a database handle directly cannot be tested
-without providing a real one. Inject those and the same code runs against a
-`bytes.Buffer`, a fixed clock, and an in-memory store.
+值得关心的原因不是架构纯粹性。而是直接调用 `os.Stdout`、`time.Now()` 或
+数据库句柄的代码，若不提供真实实现就无法测试。把这些注入之后，同一份代码就能
+运行在 `bytes.Buffer`、固定时钟和内存存储之上。
 
-## 1. Inject the collaborator, not the concrete thing
+## 1. 注入协作者，而非具体对象
 
 ```go
-// hard to test — the destination is baked in
+// 难以测试 —— 目标被写死了
 func Greet(name string) {
     fmt.Printf("Hello, %s!\n", name)
 }
 
-// testable — the destination is a parameter
+// 可测试 —— 目标是参数
 func Greet(w io.Writer, name string) {
     fmt.Fprintf(w, "Hello, %s!", name)
 }
 ```
 
-That is `di1`, and it is the smallest possible example of the whole idea.
-Production passes `os.Stdout`; a test passes `&bytes.Buffer{}` and asserts on
-what was written; an HTTP handler passes the `http.ResponseWriter`. One function,
-three destinations, no branching on which.
+这就是 `di1`，也是整个思路最小的例子。生产环境传入 `os.Stdout`；测试传入
+`&bytes.Buffer{}` 并对写入内容进行断言；HTTP 处理器传入 `http.ResponseWriter`。
+一个函数，三个目标，无需按目标分支。
 
-`io.Writer` is worth studying as the model constraint: one method, defined by the
-standard library, satisfied by files, buffers, network connections, gzip
-wrappers, and `httptest` recorders. Depending on it costs nothing and buys all of
-them.
+`io.Writer` 作为典范约束值得研究：一个方法，由标准库定义，由文件、缓冲区、
+网络连接、gzip 包装器以及 `httptest` 记录器共同满足。依赖它的成本为零，
+却能换来所有这一切。
 
-## 2. Wrap the un-testable: clocks, randomness, IDs
+## 2. 包装难以测试的部分：时钟、随机性、ID
 
-Some dependencies are invisible because they are package-level functions:
+有些依赖是隐形的，因为它们是包级函数：
 
 ```go
 type Clock interface {
@@ -51,28 +47,25 @@ func Greeting(c Clock) string {
 }
 ```
 
-`di2`. Calling `time.Now()` directly makes the function's behaviour depend on
-when the test runs — a suite that passes all morning and fails after lunch. With
-a `Clock` parameter, the test injects `fixedClock{t: …}` and pins the hour.
+`di2`。直接调用 `time.Now()` 会让函数的行为取决于测试运行的时间 —— 一个上午
+全通过、午饭后失败的测试套件。有了 `Clock` 参数，测试可以注入
+`fixedClock{t: …}` 并固定小时数。
 
-The same treatment applies to `rand`, UUID generation, `os.Getenv`, and anything
-else non-deterministic. The interface stays tiny — one method — and the
-production implementation is usually three lines:
+同样的处理适用于 `rand`、UUID 生成、`os.Getenv` 以及任何其他非确定性内容。
+接口保持极小 —— 一个方法 —— 而生产实现通常只有三行：
 
 ```go
 type realClock struct{}
 func (realClock) Now() time.Time { return time.Now() }
 ```
 
-(For *time-dependent concurrency*, Go now has a better answer than injecting a
-clock: `testing/synctest` runs the real `time` package against a fake clock —
-see the `synctest` chapter. Injection still wins for simple "what hour is it"
-logic.)
+（对于*依赖时间的并发*，Go 现在有比注入时钟更好的答案：`testing/synctest`
+让真实的 `time` 包运行在假时钟上 —— 见 `synctest` 章节。对于简单的“现在是
+几点”逻辑，注入仍然胜出。）
 
-## 3. Constructor injection for types
+## 3. 类型的构造函数注入
 
-When a dependency is used by several methods, hold it in the struct and supply
-it at construction:
+当多个方法使用同一个依赖时，把它保存在结构体中，并在构造时提供：
 
 ```go
 type Store interface {
@@ -81,7 +74,7 @@ type Store interface {
 }
 
 type Greeter struct {
-    store Store            // the dependency, as an interface
+    store Store            // 依赖，以接口形式存在
 }
 
 func NewGreeter(s Store) *Greeter { return &Greeter{store: s} }
@@ -92,8 +85,7 @@ func (g Greeter) Greet(name string) string {
 }
 ```
 
-`di3`. The wiring happens once, in `main` or in a test, and every method gets it
-for free.
+`di3`。装配只在 `main` 或测试中进行一次，每个方法都能免费使用它。
 
 ```ascii
 main()                        test
@@ -113,74 +105,67 @@ flowchart LR
   G --> C["Greet() — one implementation"]
 ```
 
-The struct field is the **interface**, not the concrete type. That is the line
-that makes the substitution possible, and the one people forget.
+结构体字段是**接口**，而非具体类型。正是这一行使替换成为可能，也是人们常常
+忘记的一点。
 
-## 4. Where the interface belongs
+## 4. 接口应该放在哪里
 
-Go's convention runs opposite to most languages: **define the interface in the
-package that consumes it**, not the one that implements it.
+Go 的约定与大多数语言相反：**在使用该接口的包中定义接口**，而不是在实现它的
+包中。
 
 ```go
-// package greeter — declares what it needs
+// package greeter —— 声明它需要什么
 type Store interface{ Save(name string); Count() int }
 
-// package postgres — returns a concrete *DB, mentions no interface
+// package postgres —— 返回具体的 *DB，不提及任何接口
 func New(dsn string) *DB
 ```
 
-"Accept interfaces, return structs." The consumer's interface lists only the
-methods it actually uses, so it stays small, and the implementation is free to
-have fifty other methods without anyone depending on them.
+“接受接口，返回结构体。”使用方的接口只列出它实际使用的方法，因此保持小巧，
+而实现可以自由地拥有五十个其他方法，且无人依赖它们。
 
-The corollary: **do not create an interface until you have a second
-implementation** — and a test double counts. A one-method interface with one
-implementation and no fake is ceremony.
+推论：**在有第二个实现之前不要创建接口** —— 测试替身也算一个实现。只有一个
+实现且没有伪造实现的单方法接口纯属仪式。
 
-## 5. Functions are dependencies too
+## 5. 函数也是依赖
 
-For a single-method dependency, a function parameter is often lighter than an
-interface:
+对于单方法依赖，函数参数通常比接口更轻量：
 
 ```go
 func Greeting(now func() time.Time) string { … }
 
-Greeting(time.Now)                                   // production
-Greeting(func() time.Time { return fixed })          // test
+Greeting(time.Now)                                   // 生产环境
+Greeting(func() time.Time { return fixed })          // 测试
 ```
 
-No type declaration, no implementation struct. `http.HandlerFunc` and
-`sort.Slice` are the standard library making the same choice. Use an interface
-when the dependency has two or more methods, or when its name documents a
-concept worth having.
+无需类型声明，无需实现结构体。`http.HandlerFunc` 和 `sort.Slice` 是标准库做出
+同样选择的地方。当依赖有两个或更多方法，或者它的名字记录了一个值得拥有的概念
+时，再使用接口。
 
-## Gotchas
+## 常见陷阱
 
-- **Injecting the concrete type** (`store *postgres.DB`) buys nothing — the
-  field's type has to be the interface.
-- **Interfaces defined next to the implementation** grow to mirror it, which is
-  how five-method interfaces appear.
-- **Constructors that reach out** — `NewGreeter()` calling `postgres.New()`
-  internally — are the problem being solved, wearing a constructor's clothes.
-- **`time.Now()` inside business logic** makes tests time-of-day dependent.
-- **Global state is injection's opposite.** A package-level `var db *sql.DB` is
-  a dependency nobody can substitute.
-- **Do not inject everything.** `fmt`, `strings`, and pure helpers have no
-  reason to be swappable.
+- **注入具体类型**（`store *postgres.DB`）毫无意义 —— 字段的类型必须是接口。
+- **在实现旁边定义接口**会使其不断增长以镜像实现，这就是五方法接口出现的
+  方式。
+- **主动去获取依赖的构造函数** —— `NewGreeter()` 在内部调用
+  `postgres.New()` —— 正是要解决的问题披上了构造函数的外衣。
+- **业务逻辑中的 `time.Now()`** 会让测试依赖于一天中的时间。
+- **全局状态是注入的反面。** 包级 `var db *sql.DB` 是无人能够替换的依赖。
+- **不要注入一切。** `fmt`、`strings` 以及纯辅助函数没有理由需要可替换。
 
-## The exercises
+## 练习列表
 
-- **di1** — take an `io.Writer` so a test can capture the output in a buffer.
-- **di2** — hide `time.Now()` behind a one-method `Clock` and inject a fixed one.
-- **di3** — hold a `Store` interface in a struct and delegate to it.
+- **di1** —— 接受一个 `io.Writer`，让测试能在缓冲区中捕获输出。
+- **di2** —— 把 `time.Now()` 隐藏到单方法的 `Clock` 背后，并注入固定时钟。
+- **di3** —— 在结构体中持有 `Store` 接口并委托给它。
 
-## Source references
+## 来源参考
 
-- [Go Code Review Comments: interfaces](https://go.dev/wiki/CodeReviewComments#interfaces)
-  — "accept interfaces, return structs", from the source
-- [Effective Go: Interfaces](https://go.dev/doc/effective_go#interfaces)
-- [pkg.go.dev: io.Writer](https://pkg.go.dev/io#Writer) — the model dependency
-- [Learn Go with Tests: Dependency Injection](https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/dependency-injection)
+- [Go 代码评审意见：接口](https://go.dev/wiki/CodeReviewComments#interfaces)
+  —— 来自源头的“接受接口，返回结构体”
+- [Effective Go：接口](https://go.dev/doc/effective_go#interfaces)
+- [pkg.go.dev: io.Writer](https://pkg.go.dev/io#Writer) —— 典范依赖
+- [Learn Go with Tests：依赖注入](https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/dependency-injection)
 
-**Next: [mocking](../mocking/) →** — what you actually pass in during the test,
-and the two shapes those doubles take.
+**下一章：[mocking](../mocking/) →** —— 测试时你实际传入的内容，以及这些
+替身的两种形态。

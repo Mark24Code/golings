@@ -8,8 +8,8 @@ import (
 	"github.com/pelletier/go-toml/v2"
 )
 
-var ErrExerciseNotFound = errors.New("exercise not found")
-var ErrNoPendingExercises = errors.New("no pending exercises")
+var ErrExerciseNotFound = errors.New("未找到练习")
+var ErrNoPendingExercises = errors.New("没有待完成的练习")
 
 type Info struct {
 	Exercises []Exercise
@@ -27,11 +27,11 @@ func List(infoFile string) ([]Exercise, error) {
 		return info.Exercises, err
 	}
 
-	// Reject any exercise whose path could escape the exercises tree before it
-	// is ever handed to `go run`, golangci-lint, reset, or the editor.
+	// 在练习路径被交给 `go run`、golangci-lint、reset 或编辑器之前，
+	// 拒绝任何可能逃出 exercises 目录树的路径。
 	for _, ex := range info.Exercises {
 		if err := validatePath(ex.Path); err != nil {
-			return nil, fmt.Errorf("invalid exercise %q: %w", ex.Name, err)
+			return nil, fmt.Errorf("无效练习 %q：%w", ex.Name, err)
 		}
 	}
 

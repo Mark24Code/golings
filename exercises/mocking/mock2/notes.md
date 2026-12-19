@@ -1,4 +1,4 @@
-## mock2 — a stub drives both paths
+## mock2 — stub 驱动两条路径
 
 ```go
 func WelcomeMessage(f Fetcher, id int) string {
@@ -10,35 +10,31 @@ func WelcomeMessage(f Fetcher, id int) string {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `Fetch` returns `(string, error)`, so the function has two paths. The fake
-  returns a canned name for known ids and an error for anything else — one
-  double, both branches covered.
+- `Fetch` 返回 `(string, error)`，所以该函数有两条路径。fake 对已知 id 返回
+  预设名字，对其他任何 id 返回错误——一个替身，覆盖两个分支。
 
-**Under the hood**
+**深入理解**
 
-- The error branch is the reason this pattern earns its keep. Reaching it against
-  a real database would mean breaking the database on purpose; with a stub it is
-  one unknown id. This is where injection pays for itself.
+- 错误分支正是这种模式值得保留的原因。要在真实数据库上到达它，就意味着故意破坏
+  数据库；用 stub 只需要一个未知 id。这正是注入物有所值的地方。
 
-**Common mistake**
+**常见错误**
 
-- Using `name` before checking `err`. When the error is non-nil the other results
-  are meaningless — the value is whatever zero value the implementation
-  returned, and formatting it produces `"Welcome, !"`.
+- 在检查 `err` 之前使用 `name`。当错误非 nil 时，其他结果没有意义——它的值
+  是实现返回的任意零值，格式化它会得到 `"Welcome, !"`。
 
-**Key detail:** for a stub whose behaviour changes per test, hold a **function**
-in the double — `type stubFetcher struct{ fetch func(int) (string, error) }` —
-so each test sets its own without declaring a new type. And drop
-`var _ Fetcher = fakeFetcher{}` in the test file so the double fails to compile
-when the interface changes.
+**关键细节：** 对于每个测试行为都会变化的 stub，在替身中保存一个**函数**——
+`type stubFetcher struct{ fetch func(int) (string, error) }`——这样每个测试可以
+设置自己的行为而无需声明新类型。并且在测试文件中写上
+`var _ Fetcher = fakeFetcher{}`，这样接口变化时替身会编译失败。
 
-**See also:** mock1 (spies) · di3 (injection) · errors1 (the `(T, error)`
-contract) · testadv3 (`httptest` instead of faking HTTP) ·
-the [chapter](../README.md)
+**另见：** mock1（spy） · di3（注入） · errors1（`(T, error)` 契约） ·
+testadv3（用 `httptest` 而不是伪造 HTTP） ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - Learn Go with Tests — Mocking: https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/mocking
 - pkg.go.dev — errors: https://pkg.go.dev/errors

@@ -1,16 +1,13 @@
-# Interfaces
+# 接口
 
-An interface is a list of method signatures. Any type that has those methods
-satisfies it — **implicitly**, with no `implements` keyword and no declared
-relationship. That inversion is the defining feature of Go's type system: the
-*consumer* declares what it needs, and types written before that interface
-existed can satisfy it.
+接口是一组方法签名。任何拥有这些方法的类型都满足它 —— **隐式地**，无需
+`implements` 关键字，也没有声明关系。这种反转是 Go 类型系统的标志性特征：
+*使用方*声明自己需要什么，而那些在该接口出现之前编写的类型也能满足它。
 
-The four exercises walk the whole surface: satisfy an interface with two types,
-implement the standard-library `Stringer`, recover the concrete type out of an
-interface value, and compose interfaces by embedding.
+这四个练习涵盖了接口的全貌：用两个类型满足一个接口、实现标准库的
+`Stringer`、从接口值中恢复具体类型，以及通过嵌入组合接口。
 
-## 1. Implicit satisfaction
+## 1. 隐式满足
 
 ```go
 type Shape interface {
@@ -18,31 +15,29 @@ type Shape interface {
 }
 
 type Rectangle struct{ W, H float64 }
-func (r Rectangle) Area() float64 { return r.W * r.H }   // now a Shape
+func (r Rectangle) Area() float64 { return r.W * r.H }   // 现在它是一个 Shape
 
 func totalArea(shapes []Shape) float64 { … }
 ```
 
-`Rectangle` never mentions `Shape`. It has the method, so it satisfies it — and
-so does any type in any package, including ones that predate your interface.
+`Rectangle` 从未提及 `Shape`。它拥有该方法，因此就满足它 —— 任何包中的任何
+类型亦然，包括早于你的接口编写的类型。
 
-Two conventions follow from this and are worth adopting immediately:
+由此衍生出两条约定，值得立即采纳：
 
-- **Keep interfaces small.** One or two methods. `io.Reader` has one, and it is
-  the most reused type in Go.
-- **Define the interface where it is used, not where it is implemented.** The
-  package that *consumes* a `Store` declares what a `Store` must do; the package
-  that implements one just returns its concrete type. "Accept interfaces, return
-  structs."
+- **保持接口小巧。** 一到两个方法。`io.Reader` 只有一个方法，却是 Go 中复用
+  最多的类型。
+- **在使用处定义接口，而非在实现处。** *使用* `Store` 的包声明 `Store` 必须
+  做什么；实现它的包只返回自己的具体类型。“接受接口，返回结构体。”
 
-## 2. What an interface value is
+## 2. 接口值是什么
 
-An interface value is **two words**: a pointer to type information (which
-includes the method table) and a pointer to the data.
+接口值是**两个字**：一个指向类型信息的指针（其中包含方法表），以及一个指向
+数据的指针。
 
 ```mermaid
 flowchart LR
-  I["interface value<br/>Shape"] --> T["type descriptor<br/>*Rectangle + method table"]
+  I["interface value<br/>Shape"] --> T["type descriptor<br/>*Rectangle + 方法表"]
   I --> D["data pointer<br/>the Rectangle"]
   T --> M["Area() → Rectangle.Area"]
 ```
@@ -58,25 +53,25 @@ var s Shape = Rectangle{3, 4}
   var p *Rectangle     -> [ type: *Rectangle ][ nil ]  s != nil  (!)
 ```
 
-A call through the interface looks up `Area` in that table and calls it with the
-data pointer — dynamic dispatch, one indirection.
+通过接口的调用会在该表中查找 `Area`，并用数据指针调用它 —— 动态分派，
+一次间接寻址。
 
-That layout explains the single nastiest bug in Go:
+这种布局解释了 Go 中最棘手的那个缺陷：
 
 ```go
 var p *Rectangle = nil
 var s Shape = p
-s == nil      // FALSE — the type word is set, only the data is nil
+s == nil      // FALSE —— 类型字已设置，只有数据是 nil
 ```
 
-An interface is `nil` only when **both** words are nil. Returning a typed nil
-pointer as an `error` produces `err != nil` with nothing inside — always return
-a literal `nil`, never a nil concrete pointer stored in an interface variable.
+只有当**两个字**都为 nil 时接口才为 `nil`。将带类型的 nil 指针作为 `error`
+返回，会产生 `err != nil` 但里面什么都没有 —— 永远返回字面量 `nil`，不要把
+nil 具体指针存入接口变量。
 
-## 3. Getting the concrete type back
+## 3. 取回具体类型
 
 ```go
-switch x := v.(type) {          // type switch
+switch x := v.(type) {          // 类型 switch
 case int:
     return fmt.Sprintf("int: %d", x)
 case string:
@@ -85,31 +80,29 @@ default:
     return "unknown"
 }
 
-n, ok := v.(int)   // comma-ok assertion: no panic on mismatch
-n := v.(int)       // plain assertion: PANICS if v is not an int
+n, ok := v.(int)   // 逗号 ok 断言：不匹配时不会 panic
+n := v.(int)       // 普通断言：如果 v 不是 int 则 PANICS
 ```
 
-`interfaces3` is the type switch. The assertion checks the type word at run
-time; the comma-ok form reports the failure instead of panicking, and is what
-you want everywhere except code that has just proved the type.
+`interfaces3` 是类型 switch。类型断言在运行时检查类型字；逗号 ok 形式会报告
+失败而不是 panic，除了刚刚已经证明类型的代码之外，任何地方都应该使用它。
 
-`any` is an alias for `interface{}` — the empty interface, satisfied by every
-type, and the reason `fmt.Println` accepts anything. Reaching for `any` in your
-own APIs usually means the type parameter you actually wanted is a generic
-(`generics1`).
+`any` 是 `interface{}` 的别名 —— 空接口，每个类型都满足它，也是 `fmt.Println`
+能接受任何参数的原因。在自己的 API 中使用 `any` 通常意味着你真正想要的是
+类型参数（`generics1`）。
 
-## 4. Standard interfaces, and embedding
+## 4. 标准接口与嵌入
 
-Implementing an interface from the standard library gets you behaviour for free:
+实现标准库中的接口可以免费获得相应行为：
 
 ```go
 func (p Point) String() string { return fmt.Sprintf("(%d, %d)", p.X, p.Y) }
 ```
 
-That is `fmt.Stringer`, and every `%v`, `Print`, and log line now formats
-`Point` your way (`interfaces2`). `error` is the same idea with `Error() string`.
+这就是 `fmt.Stringer`，现在每个 `%v`、`Print` 和日志行都会按你的方式格式化
+`Point`（`interfaces2`）。`error` 是同样的思路，只是方法是 `Error() string`。
 
-Interfaces compose by embedding:
+接口通过嵌入进行组合：
 
 ```go
 type Reader interface{ Read() string }
@@ -121,53 +114,46 @@ type ReadWriter interface {   // interfaces4
 }
 ```
 
-A type satisfies `ReadWriter` by having both methods — exactly how `io.ReadWriter`,
-`io.ReadCloser` and friends are built out of `io.Reader` and `io.Writer`.
+一个类型同时拥有两个方法就满足 `ReadWriter` —— 这正是 `io.ReadWriter`、
+`io.ReadCloser` 等接口由 `io.Reader` 和 `io.Writer` 构建的方式。
 
-Finally, the compile-time assertion worth knowing, which `interfaces2` uses:
+最后，还有一个值得了解的编译期断言，`interfaces2` 用到了它：
 
 ```go
-var _ fmt.Stringer = Point{}   // fails the build if Point stops satisfying it
+var _ fmt.Stringer = Point{}   // 若 Point 不再满足它，则构建失败
 ```
 
-It costs nothing at run time and turns a future refactor into a compile error
-instead of a surprise.
+它在运行时没有成本，并将未来的重构变成编译错误，而不是意外。
 
-## Gotchas
+## 常见陷阱
 
-- **A nil pointer in an interface is not a nil interface.** The classic
-  `err != nil` bug.
-- **Pointer-receiver methods mean `*T` satisfies the interface, not `T`.** See
-  the `methods` chapter's table.
-- **A plain type assertion panics**; use comma-ok unless you have just checked.
-- **Big interfaces are hard to satisfy and hard to fake.** Prefer several small
-  ones.
-- **Don't define an interface with only one implementation "for testing"** —
-  define it in the consumer when a second implementation (a fake) actually
-  appears.
-- **Interface dispatch is not free**: an indirect call, and often a heap
-  allocation to store the value. Irrelevant in normal code, measurable in a hot
-  loop.
+- **接口中的 nil 指针不是 nil 接口。** 经典的 `err != nil` 缺陷。
+- **指针接收者方法意味着由 `*T` 满足接口，而非 `T`。** 参见 `methods`
+  章节中的表格。
+- **普通类型断言会 panic**；除非刚刚检查过，否则使用逗号 ok。
+- **大接口难以满足，也难以伪造。** 宁可使用多个小接口。
+- **不要为了“测试”而定义只有一个实现的接口** —— 等第二个实现（伪造实现）
+  真正出现时，再在使用方定义它。
+- **接口分派并非免费**：一次间接调用，而且通常需要在堆上分配以存储值。在
+  普通代码中无关紧要，在热循环中则可测量到。
 
-## The exercises
+## 练习列表
 
-- **interfaces1** — give two structs an `Area` method and sum them through
-  `[]Shape`.
-- **interfaces2** — implement `fmt.Stringer`, with a compile-time satisfaction
-  check.
-- **interfaces3** — recover the concrete type with a type switch.
-- **interfaces4** — satisfy an interface built by embedding two others.
+- **interfaces1** —— 为两个结构体添加 `Area` 方法，并通过 `[]Shape` 求和。
+- **interfaces2** —— 实现 `fmt.Stringer`，并带有编译期满足性检查。
+- **interfaces3** —— 用类型 switch 恢复具体类型。
+- **interfaces4** —— 满足由嵌入两个其他接口构建的接口。
 
-## Source references
+## 来源参考
 
-- [Go spec: Interface types](https://go.dev/ref/spec#Interface_types) ·
-  [Type assertions](https://go.dev/ref/spec#Type_assertions) ·
-  [Type switches](https://go.dev/ref/spec#Type_switches)
-- [Go FAQ: Why is my nil error value not equal to nil?](https://go.dev/doc/faq#nil_error)
-- [Effective Go: Interfaces and methods](https://go.dev/doc/effective_go#interfaces_and_types)
-- [Go Code Review Comments: interfaces](https://go.dev/wiki/CodeReviewComments#interfaces)
+- [Go 规范：接口类型](https://go.dev/ref/spec#Interface_types) ·
+  [类型断言](https://go.dev/ref/spec#Type_assertions) ·
+  [类型 switch](https://go.dev/ref/spec#Type_switches)
+- [Go FAQ：为什么我的 nil error 值不等于 nil？](https://go.dev/doc/faq#nil_error)
+- [Effective Go：接口与方法](https://go.dev/doc/effective_go#interfaces_and_types)
+- [Go 代码评审意见：接口](https://go.dev/wiki/CodeReviewComments#interfaces)
 - [pkg.go.dev: fmt.Stringer](https://pkg.go.dev/fmt#Stringer) ·
   [io.Reader](https://pkg.go.dev/io#Reader)
 
-**Next: [enums](../enums/) →** — building a small closed set of named values out
-of a defined type and `iota`.
+**下一章：[enums](../enums/) →** —— 基于定义类型和 `iota` 构建一个小型的
+封闭命名值集合。

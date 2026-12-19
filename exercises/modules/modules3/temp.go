@@ -1,17 +1,16 @@
 // modules3
-// Only names that start with an upper-case letter are visible outside their
-// package. The tests are in a separate package, temp_test, so they see exactly
-// what any other importer would. Export what they use.
+// 只有以大写字母开头的名字在包外可见。测试位于独立的包 temp_test 中，
+// 所以它们看到的正是任何其他导入者会看到的内容。导出它们使用的东西。
 
 // I AM NOT DONE
 package temp
 
-// Reading is one thermometer sample.
+// Reading 是一次温度计采样。
 type Reading struct {
 	celsius float64
 }
 
-// fahrenheit converts a reading for display.
+// fahrenheit 为显示而转换一次读数。
 func fahrenheit(r Reading) float64 {
 	return r.celsius*9/5 + 32
 }

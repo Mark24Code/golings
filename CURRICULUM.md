@@ -1,156 +1,154 @@
-# Golings Curriculum — Beginner → Advanced
+# Golings 课程 — 从入门到进阶
 
-Exercises ordered as a progressive track; `mise run list` shows the live set.
-Run them in order with `mise run watch` (or `./bin/golings watch`). Each topic folder has a
-`README.md` with links; each exercise gives a hint via `./bin/golings hint <name>`.
+练习按循序渐进的路线排序；`mise run list` 会显示当前实时的练习集合。
+用 `mise run watch`（或 `./bin/golings watch`）按顺序完成它们。每个主题文件夹都有
+一个包含链接的 `README.md`；每道练习都可以通过 `./bin/golings hint <name>` 获取提示。
 
-Toolchain: **Go 1.26** (mise-pinned). Covers language features through Go 1.26
-(generics, `any`, `min`/`max`/`clear`, range-over-int, range-over-func iterators).
-
----
-
-## 🟢 Beginner
-
-### 1. Fundamentals
-| Topic | Exercises | Concepts |
-|---|---|---|
-| variables | 6 | declaration, `:=`, zero values, constants |
-| primitive_types | 5 | numeric types, `byte`, conversions |
-| if | 2 | conditionals |
-| switch | 3 | `switch`, conditionless switch |
-| functions | 4 | params, multiple returns |
-| more_functions | 2 | recursion, variadic + slice spread |
-| strings | 2 | `strings` pkg, bytes vs runes (UTF-8) |
-
-### 2. Collections & Loops
-| Topic | Exercises | Concepts |
-|---|---|---|
-| arrays | 2 | fixed arrays, indexing |
-| slices | 4 | `make`, slicing, `append` |
-| loops | 3 | three-clause `for`, condition-only `for` (Go's while), `break` / `continue` |
-| maps | 3 | keys/values, comma-ok |
-| range | 3 | iterating slices & maps |
+工具链：**Go 1.26**（由 mise 固定）。涵盖到 Go 1.26 为止的语言特性
+（泛型、`any`、`min`/`max`/`clear`、range-over-int、range-over-func 迭代器）。
 
 ---
 
-## 🟡 Intermediate
+## 🟢 入门
 
-### 3. Types & Methods
-| Topic | Exercises | Concepts |
+### 1. 基础
+| 主题 | 练习 | 概念 |
 |---|---|---|
-| structs | 3 | fields, embedding, methods |
-| pointers | 3 | `&`/`*`, mutation, value vs pointer |
-| methods | 2 | value vs pointer receivers, named types |
-| interfaces | 4 | implicit satisfaction, Stringer, type switch, embedding |
-| enums | 2 | `iota`, `String()` |
+| variables | 6 | 声明、`:=`、零值、常量 |
+| primitive_types | 5 | 数值类型、`byte`、类型转换 |
+| if | 2 | 条件语句 |
+| switch | 3 | `switch`、无条件的 switch |
+| functions | 4 | 参数、多返回值 |
+| more_functions | 2 | 递归、可变参数 + 切片展开 |
+| strings | 2 | `strings` 包、字节与符文（UTF-8） |
 
-### 4. Functions & Errors
-| Topic | Exercises | Concepts |
+### 2. 集合与循环
+| 主题 | 练习 | 概念 |
 |---|---|---|
-| anonymous_functions | 3 | closures |
-| defer | 2 | LIFO, guaranteed cleanup |
-| errors | 6 | values, `%w`, `Is`/`As`, custom types, `panic`/`recover`, `Join` |
-| testing | 3 | `TestXxx(*testing.T)`, `Errorf` vs `Fatalf`, got/want messages, testing error paths |
-
-### 5. Generics & Modern Go
-| Topic | Exercises | Concepts |
-|---|---|---|
-| generics | 4 | type params, constraints, generic `Stack`, `Reduce` |
-| modern | 5 | `min`/`max`/`clear` (1.21), range-over-int (1.22), range-over-func iterators (1.23), loop variable scoping (1.22) |
-| type_aliases | 3 | alias vs defined type, generic type aliases (1.24) |
-| iterators | 4 | `iter.Seq`, `iter.Seq2`, `iter.Pull` |
-| maps_package | 2 | `maps.Keys`/`Values`, `maps.Collect` |
-
-### 6. Packages & Modules
-| Topic | Exercises | Concepts |
-|---|---|---|
-| modules | 11 | `go.mod`, import paths, exported names, `internal/`, `require`/`replace`, `/v2` major versions, `go` directive, blank import + `init`, `go.work`, `go mod tidy`, `go mod vendor` |
-
-### 7. Testable Design
-| Topic | Exercises | Concepts |
-|---|---|---|
-| dependency_injection | 3 | inject `io.Writer`, interface DI, constructor injection |
-| mocking | 2 | spies, stubs/fakes (test doubles) |
+| arrays | 2 | 定长数组、索引 |
+| slices | 4 | `make`、切片操作、`append` |
+| loops | 3 | 三段式 `for`、仅条件 `for`（Go 的 while）、`break` / `continue` |
+| maps | 3 | 键/值、comma-ok |
+| range | 3 | 遍历切片与映射 |
 
 ---
 
-## 🔴 Advanced
+## 🟡 中级
 
-### 8. Concurrency
-| Topic | Exercises | Concepts |
+### 3. 类型与方法
+| 主题 | 练习 | 概念 |
 |---|---|---|
-| concurrent | 3 | goroutines, `WaitGroup`, closing channels |
-| channels | 2 | buffered, directional |
-| select | 3 | multiplexing, timeouts, non-blocking |
-| sync | 3 | `Mutex`, `Once`, `atomic` |
-| context | 3 | cancellation, deadlines, values |
-| concurrency_patterns | 3 | worker pool, fan-in, pipeline |
-| goroutine_safety | 3 | leak-free goroutines, `errgroup`, cancellation discipline |
-| synctest | 2 | `testing/synctest` fake clock (1.25) |
+| structs | 3 | 字段、嵌入、方法 |
+| pointers | 3 | `&`/`*`、修改值、值语义与指针语义 |
+| methods | 2 | 值接收者与指针接收者、命名类型 |
+| interfaces | 4 | 隐式满足、Stringer、类型 switch、接口嵌入 |
+| enums | 2 | `iota`、`String()` |
 
-### 9. Standard Library & I/O
-| Topic | Exercises | Concepts |
+### 4. 函数与错误
+| 主题 | 练习 | 概念 |
 |---|---|---|
-| stdlib_essentials | 7 | JSON, `io`, `slices`, `time`, `strconv`, `regexp`, `omitzero` (1.24) |
-| reflection | 2 | `reflect.TypeOf`/`ValueOf`, `Kind`, walking struct fields |
-| files | 2 | `os.ReadFile`/`WriteFile`, `bufio.Scanner` |
-| http_client | 1 | `http.Get`, reading responses |
-| structured_logging | 3 | `log/slog`, handlers, attributes |
-| unsafe_pkg | 2 | `unsafe.Pointer`, `unsafe.Slice` — and when not to |
+| anonymous_functions | 3 | 闭包 |
+| defer | 2 | 后进先出（LIFO）、保证执行的清理 |
+| errors | 6 | 错误值、`%w`、`Is`/`As`、自定义类型、`panic`/`recover`、`Join` |
+| testing | 3 | `TestXxx(*testing.T)`、`Errorf` 与 `Fatalf`、got/want 消息、测试错误路径 |
 
-### 10. Building Applications
-| Topic | Exercises | Concepts |
+### 5. 泛型与现代 Go
+| 主题 | 练习 | 概念 |
 |---|---|---|
-| http_server | 4 | `HandlerFunc`, `ServeMux` routing (1.22), JSON, middleware |
-| http_server_advanced | 3 | method patterns, path wildcards, graceful shutdown |
-| cli | 2 | `flag` parsing, `FlagSet`, positional args |
-| profiling | 3 | `runtime/pprof`, `ReadMemStats`, `net/http/pprof` on a custom mux |
+| generics | 4 | 类型参数、约束、泛型 `Stack`、`Reduce` |
+| modern | 5 | `min`/`max`/`clear`（1.21）、range-over-int（1.22）、range-over-func 迭代器（1.23）、循环变量作用域（1.22） |
+| type_aliases | 3 | 别名与定义类型、泛型类型别名（1.24） |
+| iterators | 4 | `iter.Seq`、`iter.Seq2`、`iter.Pull` |
+| maps_package | 2 | `maps.Keys`/`Values`、`maps.Collect` |
 
-### 11. Testing & Applied
-| Topic | Exercises | Concepts |
+### 6. 包与模块
+| 主题 | 练习 | 概念 |
 |---|---|---|
-| testing_advanced | 4 | subtests, fuzzing, httptest, benchmarks (`b.Loop`) |
-| applied | 2 | `sort.Interface`, concurrency-safe store (integration) |
+| modules | 11 | `go.mod`、导入路径、导出名称、`internal/`、`require`/`replace`、`/v2` 主版本、`go` 指令、空白导入 + `init`、`go.work`、`go mod tidy`、`go mod vendor` |
 
-### 12. Capstone
-One program built across eight stages — a concurrent HTTP log-ingest service.
-These are the only **package-mode** exercises: each spans several files in a
-directory, and each ships with the earlier stages already solved.
-
-| Topic | Exercises | Concepts |
+### 7. 可测试的设计
+| 主题 | 练习 | 概念 |
 |---|---|---|
-| capstone | 8 | sentinel errors, `RWMutex`, method patterns, worker pool, graceful shutdown, `slog` middleware, fuzzing, `net/http/pprof` |
+| dependency_injection | 3 | 注入 `io.Writer`、接口依赖注入、构造函数注入 |
+| mocking | 2 | spy、stub/fake（测试替身） |
+
+---
+
+## 🔴 进阶
+
+### 8. 并发
+| 主题 | 练习 | 概念 |
+|---|---|---|
+| concurrent | 3 | goroutine、`WaitGroup`、关闭通道 |
+| channels | 2 | 缓冲通道、有向通道 |
+| select | 3 | 多路复用、超时、非阻塞 |
+| sync | 3 | `Mutex`、`Once`、`atomic` |
+| context | 3 | 取消、截止时间、值 |
+| concurrency_patterns | 3 | 工作池、扇入（fan-in）、流水线 |
+| goroutine_safety | 3 | 无泄漏的 goroutine、`errgroup`、取消纪律 |
+| synctest | 2 | `testing/synctest` 假时钟（1.25） |
+
+### 9. 标准库与 I/O
+| 主题 | 练习 | 概念 |
+|---|---|---|
+| stdlib_essentials | 7 | JSON、`io`、`slices`、`time`、`strconv`、`regexp`、`omitzero`（1.24） |
+| reflection | 2 | `reflect.TypeOf`/`ValueOf`、`Kind`、遍历结构体字段 |
+| files | 2 | `os.ReadFile`/`WriteFile`、`bufio.Scanner` |
+| http_client | 1 | `http.Get`、读取响应 |
+| structured_logging | 3 | `log/slog`、handler、属性 |
+| unsafe_pkg | 2 | `unsafe.Pointer`、`unsafe.Slice`——以及何时不该使用 |
+
+### 10. 构建应用
+| 主题 | 练习 | 概念 |
+|---|---|---|
+| http_server | 4 | `HandlerFunc`、`ServeMux` 路由（1.22）、JSON、中间件 |
+| http_server_advanced | 3 | 方法模式、路径通配符、优雅关闭 |
+| cli | 2 | `flag` 解析、`FlagSet`、位置参数 |
+| profiling | 3 | `runtime/pprof`、`ReadMemStats`、自定义 mux 上的 `net/http/pprof` |
+
+### 11. 测试与应用
+| 主题 | 练习 | 概念 |
+|---|---|---|
+| testing_advanced | 4 | 子测试、模糊测试、httptest、基准测试（`b.Loop`） |
+| applied | 2 | `sort.Interface`、并发安全的存储（集成） |
+
+### 12. 综合项目
+一个跨八个阶段逐步构建的程序——一个并发的 HTTP 日志摄取服务。
+这些是仅有的**包模式**练习：每道练习都跨越一个目录下的多个文件，并且每道练习都
+已附带之前阶段的解答。
+
+| 主题 | 练习 | 概念 |
+|---|---|---|
+| capstone | 8 | 哨兵错误、`RWMutex`、方法模式、工作池、优雅关闭、`slog` 中间件、模糊测试、`net/http/pprof` |
 
 ---
 
 ---
 
-## 🟤 On-ramp
+## 🟤 入门坡道（On-ramp）
 
-### 13. Systems & the byox on-ramp
-Three chapters past the language roadmap, and the reason they are here: the
-stdlib a systems project needs on day one. Skippable if you only want Go;
-required if the next thing you build is a server, a parser or a shell.
+### 13. 系统知识与 byox 入门坡道
+在语言路线图之外的三个章节，以及它们出现在这里的原因：系统项目第一天就需要
+的标准库。如果你只想学 Go，可以跳过；如果你接下来要构建的是服务器、解析器或
+shell，则是必修的。
 
-| Topic | Exercises | Concepts |
+| 主题 | 练习 | 概念 |
 |---|---|---|
-| net_tcp | 4 | `net.Listen`/`Accept`, stream framing, accept loop + `net.ErrClosed`, goroutine per connection |
-| binary_encoding | 4 | big-endian fixed headers, bitfields, length-prefixed frames, `io.ReaderAt` paging |
-| process_control | 4 | `os/exec` capture, stdin pipes, exit status vs start failure, `os/signal` |
+| net_tcp | 4 | `net.Listen`/`Accept`、流式分帧、accept 循环 + `net.ErrClosed`、每连接一个 goroutine |
+| binary_encoding | 4 | 大端定长报头、位域、长度前缀帧、`io.ReaderAt` 分页 |
+| process_control | 4 | `os/exec` 捕获输出、stdin 管道、退出状态与启动失败的区别、`os/signal` |
 
 ---
 
-## Coverage notes
+## 覆盖范围说明
 
-- **A Tour of Go** — fully covered.
-- **Go by Example** — all core language + common stdlib topics covered. Deliberately
-  omitted as out-of-scope for a language roadmap: XML, base64, SHA256, text/templates,
-  TCP, spawning/exec processes, signals, URL parsing.
-- **The on-ramp (§13)** — deliberately *not* language teaching. TCP, binary
-  formats, `os/exec` and signals are out of scope for a Go roadmap and are the
-  three gaps between finishing golings and starting a project like
-  [byox](https://github.com/madhank93/build-your-own-x). Terminal raw mode
-  (`golang.org/x/term`) stays out: it needs a dependency and a real terminal.
-- **Go releases** — language syntax current through 1.26. 1.24–1.26 niche features
-  (generic type aliases, `testing/synctest`, `new(expr)`, self-referential constraints)
-  are intentionally not drilled.
+- **A Tour of Go** — 已完全覆盖。
+- **Go by Example** — 所有核心语言 + 常见标准库主题均已覆盖。作为语言路线图，
+  以下内容被有意省略（不在范围内）：XML、base64、SHA256、text/templates、
+  TCP、启动/执行子进程、信号、URL 解析。
+- **入门坡道（§13）** — 有意*不*作为语言教学。TCP、二进制格式、`os/exec` 和
+  信号不在 Go 路线图的范围内，它们是从完成 golings 到开始一个像
+  [byox](https://github.com/madhank93/build-your-own-x) 这样的项目之间的三个缺口。
+  终端原始模式（`golang.org/x/term`）暂不包含：它需要额外依赖并且需要真实的终端。
+- **Go 版本** — 语言语法更新至 1.26。1.24–1.26 的小众特性（泛型类型别名、
+  `testing/synctest`、`new(expr)`、自引用约束）有意不深入练习。

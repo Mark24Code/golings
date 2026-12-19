@@ -1,6 +1,6 @@
 // errors1
-// In Go, errors are ordinary values returned alongside results.
-// Make divide return an error when the divisor is zero.
+// 在 Go 中，错误是与结果一起返回的普通值。
+// 让 divide 在除数为零时返回错误。
 
 // I AM NOT DONE
 package main_test
@@ -9,10 +9,10 @@ import (
 	"testing"
 )
 
-// divide should return (quotient, nil) normally, and (0, error) when b == 0.
+// divide 正常情况下应返回 (商, nil)，当 b == 0 时返回 (0, error)。
 func divide(a, b int) (int, error) {
 	if b == 0 {
-		// FIXME: a zero divisor is invalid — return a non-nil error (errors.New).
+		// FIXME：除数为零是无效的——返回一个非 nil 错误（errors.New）。
 		return 0, nil
 	}
 	return a / b, nil

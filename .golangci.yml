@@ -1,17 +1,17 @@
-# golangci-lint config (v1.x schema). Run via `mise run lint`.
-# Keeps idiomatic-Go pressure on while learning — clippy-style parity.
+# golangci-lint 配置（v1.x 模式）。通过 `mise run lint` 运行。
+# 在学习过程中保持对地道的 Go 写法的要求——类似 clippy 的风格检查。
 
 issues:
-  # golings ships intentionally-broken fixtures used by its own runner tests.
+  # golings 自带故意损坏的固定测试数据，供其自身的运行器测试使用。
   exclude-dirs:
     - golings/fixtures
 
 linters:
   enable:
-    - errcheck      # unchecked errors
-    - govet         # suspicious constructs
-    - staticcheck   # broad correctness/idiom checks
-    - ineffassign   # unused assignments
-    - unused        # unused code
-    - gofmt         # formatting
-    - goimports     # import grouping/ordering
+    - errcheck      # 未检查的错误
+    - govet         # 可疑构造
+    - staticcheck   # 广泛正确性/惯用法检查
+    - ineffassign   # 未使用的赋值
+    - unused        # 未使用的代码
+    - gofmt         # 格式化
+    - goimports     # import 分组/排序

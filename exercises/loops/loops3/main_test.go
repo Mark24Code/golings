@@ -1,8 +1,8 @@
 // loops3
-// Make the test pass!
+// 让测试通过！
 //
-// sumUntilNegative adds the numbers in order, skipping zeros, and stops at
-// the first negative number. Use continue and break.
+// sumUntilNegative 按顺序累加数字，跳过零，并在遇到
+// 第一个负数时停止。使用 continue 和 break。
 
 // I AM NOT DONE
 package main_test
@@ -12,7 +12,7 @@ import "testing"
 func sumUntilNegative(nums []int) int {
 	total := 0
 	for i := 0; i < len(nums); i++ {
-		// FIXME: skip zeros with continue, and stop at a negative with break.
+		// FIXME：用 continue 跳过零，用 break 在遇到负数时停止。
 		total += nums[i]
 	}
 	return total

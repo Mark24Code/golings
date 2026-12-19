@@ -1,8 +1,8 @@
 // testing1
-// Make the test run!
+// 让测试运行起来！
 //
-// `go test` only runs functions shaped exactly like TestXxx(t *testing.T).
-// This one has the right name but the wrong parameter type.
+// `go test` 只运行形如 TestXxx(t *testing.T) 的函数。
+// 这个函数名字正确，但参数类型不对。
 
 // I AM NOT DONE
 package main_test

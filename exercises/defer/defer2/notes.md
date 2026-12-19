@@ -1,44 +1,43 @@
-## defer2 — cleanup on every path
+## defer2 — 每条路径上的清理
 
 ```go
 func process(r *Resource, early bool) {
-    defer r.Close() // runs whichever way the function returns
+    defer r.Close() // 无论函数以哪种方式返回都会运行
 
     if early {
         return
     }
-    // ... more work ...
+    // ... 更多工作 ...
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- A deferred call runs when the **function** returns, not when the block ends —
-  so the early `return` and the normal one both release the resource. Without
-  the `defer`, the early path leaks it.
+- 被推迟的调用在**函数**返回时运行，而不是在代码块结束时——所以提前
+  的 `return` 和正常的返回都会释放资源。没有 `defer`，提前路径就会
+  泄漏它。
 
-**Under the hood**
+**底层原理**
 
-- Deferred calls also run while a **panic** unwinds the stack, which is what makes
-  `defer` the only reliable cleanup in Go: there is no `finally`, no destructor,
-  no RAII. Since Go 1.14 most defers are open-coded (inlined at each return), so
-  a straight-line `defer` costs a few nanoseconds.
+- 被推迟的调用也会在 **panic** 展开调用栈时运行，这正是 `defer` 成为
+  Go 中唯一可靠清理方式的原因：没有 `finally`、没有析构函数、没有
+  RAII。从 Go 1.14 起，大多数 defer 是开放编码的（内联到每条返回
+  路径上），所以直线代码中的 `defer` 只花费几纳秒。
 
-**Common mistake**
+**常见错误**
 
-- Deferring inside a loop. The stack unwinds at *function* return, not per
-  iteration, so `for … { f, _ := os.Open(…); defer f.Close() }` holds every
-  descriptor until the function ends. Move the body into its own function.
+- 在循环内部 defer。栈在*函数*返回时而非每次迭代时展开，所以
+  `for … { f, _ := os.Open(…); defer f.Close() }` 会一直持有所有文件
+  描述符直到函数结束。把循环体移到单独的函数中。
 
-**Key detail:** the idiom is acquire → check the error → `defer` the release, in
-that order. Deferring before the error check calls `Close` on a `nil` value. And
-a deferred `Close` on a *writer* discards its error — capture it into a named
-result when the write must be durable.
+**关键细节：** 惯用法是获取 → 检查错误 → `defer` 释放，顺序就是如此。
+在错误检查之前 defer 会在 `nil` 值上调用 `Close`。而且写入者上被推迟
+的 `Close` 会丢弃其错误——当写入必须持久化时，把它捕获到命名返回值中。
 
-**See also:** defer1 (LIFO and argument evaluation) · sync1 (`defer mu.Unlock()`) ·
-files1 · logingest6 (shutdown paths) · the [chapter](../README.md)
+**另见：** defer1（LIFO 与参数求值） · sync1（`defer mu.Unlock()`） ·
+files1 · logingest6（关闭路径） · [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Effective Go — Defer: https://go.dev/doc/effective_go#defer
-- Go 1.14 release notes — open-coded defers: https://go.dev/doc/go1.14#runtime
+- Effective Go —— Defer：https://go.dev/doc/effective_go#defer
+- Go 1.14 发行说明 —— 开放编码的 defer：https://go.dev/doc/go1.14#runtime

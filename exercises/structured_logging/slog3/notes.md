@@ -1,4 +1,4 @@
-## slog3 — implementing a Handler
+## slog3 — 实现 Handler
 
 ```go
 func (h MemHandler) Handle(_ context.Context, r slog.Record) error {
@@ -7,35 +7,33 @@ func (h MemHandler) Handle(_ context.Context, r slog.Record) error {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- A `slog.Handler` decides what happens to each record. `Handle` receives the
-  `slog.Record` — message, level, time, attributes — and this one appends the
-  message to a slice, so a test can assert on logs without parsing text.
+- `slog.Handler` 决定每条记录发生什么。`Handle` 接收 `slog.Record` ——
+  消息、级别、时间、属性 —— 而这个实现把消息追加到切片，所以测试可以
+  在日志上做断言而无需解析文本。
 
-**Under the hood**
+**底层原理**
 
-- The interface is four methods: `Enabled` (called first, so a disabled level
-  costs nothing), `Handle`, and `WithAttrs`/`WithGroup`, which must return a
-  handler carrying the added state. Returning `h` unchanged is fine for a test
-  capture and wrong for a real handler.
+- 该接口有四个方法：`Enabled`（最先调用，所以被禁用的级别零开销）、
+  `Handle`，以及必须返回携带新增状态的 handler 的 `WithAttrs`/`WithGroup`。
+  返回未改动的 `h` 对于测试捕获是可以的，对真实 handler 则是错误的。
 
-**Common mistake**
+**常见错误**
 
-- Holding the slice by value instead of by pointer. `MemHandler` is used as a
-  value, so a `msgs []string` field would append into a copy — the same trap as a
-  spy with a value receiver (`mock1`). The `*[]string` is what makes the recording
-  visible.
+- 按值而不是按指针持有切片。`MemHandler` 是按值使用的，所以
+  `msgs []string` 字段会追加到副本里 —— 和值接收者的 spy 是同一个陷阱
+  （`mock1`）。`*[]string` 才是让记录变得可见的原因。
 
-**Key detail:** a handler must be **safe for concurrent use** — several goroutines
-log through one handler. This test double is not, which is acceptable in a
-single-goroutine test and would need a mutex anywhere else. Attributes are walked
-with `r.Attrs(func(a slog.Attr) bool { ... })`.
+**关键细节：** handler 必须**并发安全** —— 多个 goroutine 会通过一个
+handler 记录日志。这个测试替身并不安全，在单 goroutine 测试中可以接受，
+在其他任何地方都需要互斥锁。属性通过
+`r.Attrs(func(a slog.Attr) bool { ... })` 遍历。
 
-**See also:** slog1 · slog2 · mock1 (the same capture idea) · safety1 ·
-the [chapter](../README.md)
+**另见：** slog1 · slog2 · mock1（相同的捕获思路）· safety1 ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — slog.Handler: https://pkg.go.dev/log/slog#Handler
-- A Guide to Writing slog Handlers: https://github.com/golang/example/blob/master/slog-handler-guide/README.md
+- 编写 slog Handler 指南: https://github.com/golang/example/blob/master/slog-handler-guide/README.md

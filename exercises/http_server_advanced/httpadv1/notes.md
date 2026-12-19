@@ -6,33 +6,33 @@ func protect(h http.Handler) http.Handler {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `http.CrossOriginProtection` (Go 1.25) wraps a handler and rejects **unsafe
-  methods** — POST, PUT, DELETE, PATCH — whose request originated cross-site.
-  The bare handler accepts them, which is what the test catches.
+- `http.CrossOriginProtection`（Go 1.25）包装处理器，并拒绝来源为跨站的
+  **不安全方法** —— POST、PUT、DELETE、PATCH。裸处理器会接受它们，
+  这正是测试要捕获的。
 
-**Under the hood**
+**底层原理**
 
-- The check reads the browser's **`Sec-Fetch-Site`** header, which describes
-  where the request came from. That means CSRF defence with no tokens, no session
-  storage, and no per-form plumbing. Safe methods (GET, HEAD, OPTIONS) pass
-  through untouched — a GET that changes state is the actual bug.
+- 该检查读取浏览器的 **`Sec-Fetch-Site`** 头，它描述请求来自何处。
+  这意味着 CSRF 防御无需令牌、无需会话存储，也无需为每个表单接线。
+  安全方法（GET、HEAD、OPTIONS）原样通过 —— 会改变状态的 GET 才是
+  真正的 bug。
 
-**Common mistake**
+**常见错误**
 
-- Treating it as authentication. It relies on a real browser sending truthful
-  metadata; any client that sets its own headers is unaffected. It defends
-  against a malicious *page*, which is exactly what CSRF is, and nothing else.
+- 把它当作认证。它依赖于真实浏览器发送真实的元数据；任何自行设置
+  请求头的客户端都不受影响。它防御的是恶意的*页面*，这正是 CSRF 的
+  定义，仅此而已。
 
-**Key detail:** the exceptions are explicit — `AddTrustedOrigin` for a known
-partner site, `AddInsecureBypassPattern` for endpoints called by non-browser
-clients (webhooks). Wrap the whole mux, once, rather than per handler.
+**关键细节：** 例外需要显式配置 —— `AddTrustedOrigin` 用于已知的合作方
+站点，`AddInsecureBypassPattern` 用于非浏览器客户端调用的端点（webhook）。
+只包装整个 mux 一次，而不是每个处理器各包一次。
 
-**See also:** httpsrv4 (middleware shape) · httpadv3 (proxy header handling) ·
-the [chapter](../README.md)
+**另见：** httpsrv4（中间件形态）· httpadv3（代理头处理）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — http.CrossOriginProtection: https://pkg.go.dev/net/http#CrossOriginProtection
 - MDN — Sec-Fetch-Site: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Sec-Fetch-Site

@@ -1,4 +1,4 @@
-## modules1 — the module directive
+## modules1 — module 指令
 
 ```text
 // go.mod
@@ -7,36 +7,32 @@ module example.com/hello
 go 1.26.0
 ```
 
-**Why it works**
+**为什么可行**
 
-- A module is a tree of packages with a `go.mod` at its root, and the `module`
-  line names it. That module path is the import prefix for every package in the
-  tree: the package in the root directory is imported as `example.com/hello`,
-  so the test's import now resolves to this directory.
+- 模块是一棵包树，根目录下有一个 `go.mod`，而 `module` 行给它命名。该
+  模块路径是树中每个包的导入前缀：根目录中的包被导入为
+  `example.com/hello`，所以测试里的导入现在能解析到这个目录。
 
-**Under the hood**
+**底层原理**
 
-- The go command finds the main module by walking up from the current
-  directory to the nearest `go.mod`. A `go.mod` with no `module` line is
-  rejected outright (`missing module declaration`) before any package loads,
-  because there is no path to map imports against.
+- go 命令从当前目录向上查找最近的 `go.mod` 来找到主模块。没有
+  `module` 行的 `go.mod` 会在加载任何包之前就被直接拒绝
+  （`missing module declaration`），因为没有路径可用于映射导入。
 
-**Common mistake**
+**常见错误**
 
-- Writing the file by hand when the toolchain will do it.
-  `go mod init example.com/hello` creates `go.mod` with the module line and a
-  `go` line for your toolchain; `go mod edit -module=...` renames an existing
-  one.
+- 在工具链可以代劳的情况下手写该文件。
+  `go mod init example.com/hello` 会创建带有 module 行和适用于你工具链的
+  `go` 行的 `go.mod`；`go mod edit -module=...` 可以重命名已有的模块。
 
-**Key detail:** for a module you will publish, the path is also where the go
-command downloads it from (`github.com/you/repo`), so pick it as the repository
-URL. `example.com` is reserved for examples and is never fetched, which makes it
-safe for local code like this.
+**关键细节：** 对于你会发布的模块，该路径也是 go 命令下载它的地址
+（`github.com/you/repo`），所以请将其选为仓库 URL。`example.com` 保留给
+示例使用，永远不会被拉取，因此对像这样的本地代码是安全的。
 
-**See also:** the [chapter](../README.md)
+**另见：** [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go Modules Reference — module directive: https://go.dev/ref/mod#go-mod-file-module
-- Go Modules Reference — go mod init: https://go.dev/ref/mod#go-mod-init
-- Tutorial — Create a Go module: https://go.dev/doc/tutorial/create-module
+- Go Modules Reference — module 指令：https://go.dev/ref/mod#go-mod-file-module
+- Go Modules Reference — go mod init：https://go.dev/ref/mod#go-mod-init
+- 教程 — 创建一个 Go 模块：https://go.dev/doc/tutorial/create-module

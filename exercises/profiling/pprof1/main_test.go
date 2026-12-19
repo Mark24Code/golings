@@ -1,7 +1,7 @@
 // pprof1
-// runtime/pprof writes a CPU profile you later inspect with `go tool pprof`.
-// StartCPUProfile(w) begins sampling; the profile is only flushed to w when you
-// call StopCPUProfile. Forget it and the output stays empty.
+// runtime/pprof 会写入 CPU profile，之后你用 `go tool pprof` 来查看。
+// StartCPUProfile(w) 开始采样；只有在你调用 StopCPUProfile 时，
+// profile 才会被刷新到 w。忘了它，输出就会一直是空的。
 
 // I AM NOT DONE
 package main_test
@@ -13,13 +13,13 @@ import (
 	"testing"
 )
 
-// captureCPUProfile profiles work and writes the profile to w.
+// captureCPUProfile 对 work 进行性能分析，并把 profile 写入 w。
 func captureCPUProfile(w io.Writer, work func()) error {
 	if err := pprof.StartCPUProfile(w); err != nil {
 		return err
 	}
-	// FIXME: without StopCPUProfile the profile is never flushed to w. Add
-	// `defer pprof.StopCPUProfile()` right here, before running work.
+	// FIXME：不调用 StopCPUProfile，profile 就永远不会刷新到 w。请在运行 work 之前，
+	// 就在这里添加 `defer pprof.StopCPUProfile()`。
 	work()
 	return nil
 }

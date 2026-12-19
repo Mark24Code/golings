@@ -1,5 +1,5 @@
 // httpsrv3
-// Decode a JSON request body and encode a JSON response with encoding/json.
+// 用 encoding/json 解码 JSON 请求体并编码 JSON 响应。
 
 // I AM NOT DONE
 package main_test
@@ -20,10 +20,10 @@ type echoResp struct {
 	Greeting string `json:"greeting"`
 }
 
-// echoHandler decodes {"name": "..."} and responds with
-// {"greeting": "Hello, <name>!"} and Content-Type application/json.
+// echoHandler 解码 {"name": "..."}，并响应
+// {"greeting": "Hello, <name>!"}，Content-Type 为 application/json。
 func echoHandler(w http.ResponseWriter, r *http.Request) {
-	// FIXME: decode the JSON body, set the JSON content-type, then encode the reply.
+	// FIXME：解码 JSON 请求体，设置 JSON 内容类型，然后编码回复。
 	_ = w
 	_ = r
 }

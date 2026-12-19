@@ -1,4 +1,4 @@
-## generics2 — constraints are type sets
+## generics2 — 约束就是类型集
 
 ```go
 type Number interface {
@@ -10,33 +10,32 @@ func addNumbers[T Number](n1, n2 T) T {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- A constraint is an interface used as a **set of types**. `~int | ~float64`
-  admits both, and `+` is legal in the body because every type in the set
-  supports it. Widen the constraint to `any` and the same body stops compiling.
+- 约束是用作**类型集**的接口。`~int | ~float64` 同时允许两者，而函数体中
+  `+` 合法，因为集合中的每个类型都支持它。把约束放宽到 `any`，同一个函数体
+  就不再能编译。
 
-**Under the hood**
+**底层原理**
 
-- `~int` means "any type whose **underlying type** is `int`", so a defined type
-  like `type Celsius float64` satisfies `~float64`. Without the tilde only the
-  exact predeclared type qualifies — and every domain type in the codebase is
-  quietly excluded.
+- `~int` 表示“**底层类型**为 `int` 的任何类型”，因此像
+  `type Celsius float64` 这样的定义类型满足 `~float64`。没有波浪号时只有
+  完全相同的预声明类型符合条件 —— 代码库中的所有领域类型都会被悄悄排除。
 
-**Common mistake**
+**常见错误**
 
-- Forgetting the return type. `func addNumbers[T Number](n1, n2 T)` promises
-  nothing, so `return n1 + n2` has nowhere to go — the same
-  `too many return values` as functions4, one abstraction level up.
+- 忘记返回类型。`func addNumbers[T Number](n1, n2 T)` 没有承诺任何返回值，
+  因此 `return n1 + n2` 无处可去 —— 与 functions4 相同的
+  `too many return values`，只是抽象层级高了一级。
 
-**Key detail:** three constraints ship with Go: `any` (everything),
-`comparable` (supports `==` — map keys), and `cmp.Ordered` (numbers and strings —
-`<`, sorting, `min`/`max`). Reach for those before writing your own.
+**关键细节：**Go 自带三种约束：`any`（一切类型）、`comparable`
+（支持 `==` —— 映射键）以及 `cmp.Ordered`（数字和字符串 ——
+`<`、排序、`min`/`max`）。先考虑使用它们，再考虑自己编写。
 
-**See also:** generics1 · generics4 (two parameters) · typealias1 (why `~`
-matters) · the [chapter](../README.md)
+**另见：**generics1 · generics4（两个参数）· typealias1（为何 `~`
+很重要）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — General interfaces (type sets): https://go.dev/ref/spec#General_interfaces
-- pkg.go.dev — cmp.Ordered: https://pkg.go.dev/cmp#Ordered
+- Go 规范 — 通用接口（类型集）：https://go.dev/ref/spec#General_interfaces
+- pkg.go.dev — cmp.Ordered：https://pkg.go.dev/cmp#Ordered

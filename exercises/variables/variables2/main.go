@@ -1,7 +1,7 @@
 // variables2
-// Make me compile!
+// 让我编译通过！
 //
-// Declare a variable before assigning to it.
+// 在赋值给变量之前先声明它。
 
 // I AM NOT DONE
 package main

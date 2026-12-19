@@ -1,7 +1,7 @@
 // if2
-// Make me compile!
+// 让我编译通过！
 //
-// Map each input string to an output with if/else.
+// 使用 if/else 将每个输入字符串映射到一个输出。
 
 // I AM NOT DONE
 package main_test
@@ -9,9 +9,9 @@ package main_test
 import "testing"
 
 func fooIfFizz(fizzish string) string {
-	// When the input is fizz return foo
-	// When the input is fuzz return bar
-	// When the input is neither fizz or fuzz return baz
+	// 当输入是 fizz 时返回 foo
+	// 当输入是 fuzz 时返回 bar
+	// 当输入既不是 fizz 也不是 fuzz 时返回 baz
 	if fizzish == "fizz" {
 		return "foo"
 	} else {

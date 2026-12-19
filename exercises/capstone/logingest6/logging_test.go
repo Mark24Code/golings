@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// record decodes the single JSON log line the middleware is expected to emit.
+// record 解码中间件预期输出的那条 JSON 日志行。
 func record(t *testing.T, buf *bytes.Buffer) map[string]any {
 	t.Helper()
 	line := strings.TrimSpace(buf.String())
@@ -27,8 +27,7 @@ func record(t *testing.T, buf *bytes.Buffer) map[string]any {
 	return rec
 }
 
-// serve runs one request through the logging middleware and returns the
-// recorder plus the captured log output.
+// serve 让一个请求通过日志中间件，并返回记录器以及捕获的日志输出。
 func serve(t *testing.T, h http.Handler, method, target string) (*httptest.ResponseRecorder, *bytes.Buffer) {
 	t.Helper()
 	var buf bytes.Buffer
@@ -65,8 +64,7 @@ func TestLoggerRespectsLevel(t *testing.T) {
 		t.Errorf("Info was logged at LevelWarn: %s", buf.String())
 	}
 
-	// Asserted so the test cannot pass simply because the logger writes
-	// nowhere near buf.
+	// 进行断言，这样测试就不会仅仅因为日志器根本没有写入 buf 而通过。
 	log.Warn("should be kept")
 	if buf.Len() == 0 {
 		t.Error("Warn was dropped at LevelWarn, or the logger is not writing to the given writer")
@@ -94,7 +92,7 @@ func TestMiddlewareLogsMethodPathAndStatus(t *testing.T) {
 	if got["path"] != "/events" {
 		t.Errorf("path = %v, want %q", got["path"], "/events")
 	}
-	// JSON numbers decode as float64.
+	// JSON 数字会解码为 float64。
 	if got["status"] != float64(http.StatusCreated) {
 		t.Errorf("status = %v, want %d", got["status"], http.StatusCreated)
 	}
@@ -103,8 +101,8 @@ func TestMiddlewareLogsMethodPathAndStatus(t *testing.T) {
 	}
 }
 
-// A handler that writes a body without calling WriteHeader still sends 200.
-// Recording 0 here is the bug this pins down.
+// 写入响应体但不调用 WriteHeader 的处理器仍然会发送 200。在这里记录 0
+// 正是这个测试要固定住的 bug。
 func TestMiddlewareDefaultsStatusTo200(t *testing.T) {
 	h := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		if _, err := w.Write([]byte("ok")); err != nil {
@@ -122,7 +120,7 @@ func TestMiddlewareDefaultsStatusTo200(t *testing.T) {
 	}
 }
 
-// The middleware must be transparent: the body still reaches the client.
+// 中间件必须是透明的：响应体仍然能到达客户端。
 func TestMiddlewarePassesTheBodyThrough(t *testing.T) {
 	h := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		if _, err := w.Write([]byte("payload")); err != nil {
@@ -136,13 +134,13 @@ func TestMiddlewarePassesTheBodyThrough(t *testing.T) {
 	}
 }
 
-// One request, one record — a middleware that logs on the way in and again on
-// the way out is twice the log volume for no extra information.
+// 一个请求，一条记录——在进入时记录一次、出去时又记录一次的中间件会带来
+// 双倍日志量，却没有提供任何额外信息。
 func TestMiddlewareLogsExactlyOneRecordPerRequest(t *testing.T) {
 	h := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {})
 	_, buf := serve(t, h, http.MethodGet, "/")
 
-	// record fatals when the buffer is empty, so "logged nothing at all"
-	// cannot pass this test by having no newlines in it.
+	// 缓冲区为空时 record 会致命失败，因此“什么都没记录”无法通过没有换行
+	// 来蒙混过这个测试。
 	record(t, buf)
 }

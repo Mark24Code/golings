@@ -1,5 +1,5 @@
 // next2
-// Make me compile!
+// 让我编译通过！
 
 // I AM NOT DONE
 package main

@@ -1,30 +1,30 @@
-## arrays1 — indexes start at zero
+## arrays1 — 索引从零开始
 
 ```go
 func first(colors [3]string) string { return colors[0] }
 func last(colors [3]string) string  { return colors[2] }
 ```
 
-**Why it works**
+**为什么可行**
 
-- A `[3]string` has valid indexes 0, 1 and 2. The first element is `[0]` and the
-  last is `len-1`, which is `[2]` — not `[3]`.
+- `[3]string` 的有效索引是 0、1 和 2。第一个元素是 `[0]`，
+  最后一个是 `len-1`，即 `[2]`——不是 `[3]`。
 
-**Common mistake**
+**常见错误**
 
-- Reaching for `colors[3]` as "the third". Go catches a constant index at
-  **compile time** (`invalid argument: index 3 out of bounds [0:3]`); a computed
-  index that goes out of range panics at run time instead. Either way there is
-  no silent read past the end.
+- 把 `colors[3]` 当作“第三个”。Go 在**编译期**捕获常量索引
+  （`invalid argument: index 3 out of bounds [0:3]`）；计算出的
+  索引越界则会在运行时 panic。无论哪种方式，都不会静默读取
+  越界之后的内容。
 
-**Key detail:** the length is part of the type — `[3]string` and `[4]string` are
-different types, so `len(colors)` is a compile-time constant here. A function
-that should accept any number of strings takes a slice, `[]string`.
+**关键细节：** 长度是类型的一部分——`[3]string` 和 `[4]string` 是
+不同类型，所以这里 `len(colors)` 是编译期常量。应当接受任意数量
+字符串的函数使用切片 `[]string`。
 
-**See also:** arrays2 (one element type) · slices2 (`[low:high]` bounds) ·
-slices4 (the panics) · the [chapter](../README.md)
+**另见：** arrays2（一种元素类型）· slices2（`[low:high]` 边界）·
+slices4（那些 panic）· [章节](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Array types: https://go.dev/ref/spec#Array_types
-- A Tour of Go — Arrays: https://go.dev/tour/moretypes/6
+- Go 语言规范 — 数组类型：https://go.dev/ref/spec#Array_types
+- Go 语言之旅 — 数组：https://go.dev/tour/moretypes/6

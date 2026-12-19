@@ -1,9 +1,9 @@
-// Package app welcomes visitors.
+// Package app 欢迎访客。
 package app
 
 import "example.com/greet"
 
-// Welcome is the line shown at the front desk.
+// Welcome 是前台显示的那行话。
 func Welcome(name string) string {
 	return greet.Formal(name)
 }

@@ -1,5 +1,5 @@
 // select2
-// Pairing a receive with time.After in a select implements a timeout.
+// 在 select 中把接收与 time.After 配对即可实现超时。
 
 // I AM NOT DONE
 package main_test
@@ -9,11 +9,11 @@ import (
 	"time"
 )
 
-// recvOrTimeout waits up to d for a value on ch.
-// Returns (value, true) if one arrives, or (0, false) on timeout.
+// recvOrTimeout 最多等待 d 时长，从 ch 接收一个值。
+// 如果值到达则返回 (value, true)，超时则返回 (0, false)。
 func recvOrTimeout(ch <-chan int, d time.Duration) (int, bool) {
-	// FIXME: select between `case v := <-ch:` (return v, true) and
-	// `case <-time.After(d):` (return 0, false).
+	// FIXME：在 `case v := <-ch:`（返回 v, true）和
+	// `case <-time.After(d):`（返回 0, false）之间 select。
 	v := <-ch
 	return v, true
 }
@@ -27,7 +27,7 @@ func TestRecvGetsValue(t *testing.T) {
 }
 
 func TestRecvTimesOut(t *testing.T) {
-	ch := make(chan int) // nothing is ever sent
+	ch := make(chan int) // 永远不会发送任何值
 	if _, ok := recvOrTimeout(ch, 10*time.Millisecond); ok {
 		t.Errorf("expected a timeout (ok=false)")
 	}

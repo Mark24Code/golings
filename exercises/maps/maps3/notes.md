@@ -1,42 +1,40 @@
-## maps3 — a missing key returns the zero value
+## maps3 — 缺失的键返回零值
 
 ```go
-phone := phoneBook["Ana"]        // was "Anna" — a typo, not an error
+phone := phoneBook["Ana"]        // 之前是 "Anna" —— 拼写错误，不是报错
 phoneBook["Laura"] = "+11 99 98 97"
 phone := phoneBook["Laura"]
 ```
 
-**Why it works**
+**为什么可行**
 
-- Reading a key that is not there never fails: it yields the value type's zero
-  value, so the mistyped `"Anna"` quietly produced `""` and only the test noticed.
-  Fixing the key — and inserting `"Laura"` before reading her — makes both
-  lookups return real numbers.
+- 读取不存在的键永远不会失败：它会产生值类型的零值，所以拼错的
+  `"Anna"` 静默产生了 `""`，只有测试发现了。修正键名——并在读取
+  `"Laura"` 之前插入她——就能让两次查找都返回真实的号码。
 
-**Under the hood**
+**底层原理**
 
-- The lookup hashes the key, finds the bucket, and compares keys with `==`. A
-  miss has no failure channel to report through, so the runtime returns the zero
-  value of `V` — the same value a stored zero would give. The two-result form
-  exists precisely to tell them apart.
+- 查找会对键做哈希，找到桶，并用 `==` 比较键。未命中没有失败通道
+  可供报告，所以运行时返回值 `V` 的零值——与存储的零值给出的结果
+  相同。双返回值形式的存在正是为了区分它们。
 
-**Common mistake**
+**常见错误**
 
-- Testing for absence with `if m[k] == ""`. That is also true for a key stored
-  with an empty value. The correct form is comma-ok:
+- 用 `if m[k] == ""` 来判断不存在。对于存储了空值的键，这个条件
+  同样为真。正确的形式是逗号-ok：
 
 ```go
 if phone, ok := phoneBook["Ana"]; ok { … }
 ```
 
-**Key detail:** the same asymmetry makes `map[string]bool` a clean set — absent
-and `false` mean the same thing there, so `if set[k]` reads correctly without
-comma-ok.
+**关键细节：** 同样的不对称性使 `map[string]bool` 成为一个干净的
+集合——那里不存在和 `false` 含义相同，所以 `if set[k]` 无需
+逗号-ok 就能正确读取。
 
-**See also:** maps1 · variables3 (zero values) · safety2 (`sync.Map`'s
-`Load` returns the same pair) · the [chapter](../README.md)
+**另见：** maps1 · variables3（零值） · safety2（`sync.Map` 的
+`Load` 返回同样的二元组） · [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go blog — Go maps in action: https://go.dev/blog/maps
-- Go spec — Index expressions: https://go.dev/ref/spec#Index_expressions
+- Go 博客 —— Go 映射实战：https://go.dev/blog/maps
+- Go 规范 —— 索引表达式：https://go.dev/ref/spec#Index_expressions

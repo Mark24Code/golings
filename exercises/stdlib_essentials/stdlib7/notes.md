@@ -1,40 +1,37 @@
-## stdlib7 — omitzero vs omitempty
+## stdlib7 — omitzero 与 omitempty
 
 ```go
 type Event struct {
     Name string    `json:"name"`
-    At   time.Time `json:"at,omitzero"` // was omitempty
+    At   time.Time `json:"at,omitzero"` // 以前是 omitempty
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `omitempty` cannot drop a struct — it has no notion of an "empty" struct — so a
-  zero `time.Time` marshals as `"0001-01-01T00:00:00Z"`. `omitzero` (Go 1.24)
-  asks the type whether it is the zero value, and a zero time disappears.
+- `omitempty` 无法省略结构体——它没有“空结构体”的概念——所以零值
+  `time.Time` 会被封送成 `"0001-01-01T00:00:00Z"`。`omitzero`（Go 1.24）
+  会询问类型本身是否为零值，零值时间就会消失。
 
-**Under the hood**
+**底层原理**
 
-- `omitempty` predates most of Go's type system: it drops `""`, `0`, `false`, and
-  nil/empty maps, slices and pointers — a fixed list. `omitzero` compares against
-  the type's zero value, using the type's own `IsZero() bool` method when it has
-  one (`time.Time` does).
+- `omitempty` 比 Go 类型系统的大部分历史都古老：它会省略 `""`、`0`、
+  `false` 以及 nil/空的 map、切片和指针——是一张固定清单。`omitzero` 则与
+  类型的零值比较，当类型有 `IsZero() bool` 方法时使用它（`time.Time` 有）。
 
-**Common mistake**
+**常见错误**
 
-- Reaching for `*time.Time` to get the same effect. A pointer does work with
-  `omitempty`, at the cost of a nil check at every use site — `omitzero` gets
-  there without changing the field's type.
+- 用 `*time.Time` 达到同样的效果。指针确实对 `omitempty` 有效，代价是每个
+  使用点都要做 nil 检查——`omitzero` 无需改变字段类型就能做到。
 
-**Key detail:** they answer different questions. `omitempty` is right for "drop
-the empty slice"; `omitzero` for "drop the unset value". An empty-but-non-nil
-slice is *empty* but not *zero*, so the two can disagree — use the one that
-matches your intent.
+**关键细节：** 它们回答的是不同的问题。`omitempty` 适合“省略空切片”；
+`omitzero` 适合“省略未设置的值”。一个空但非 nil 的切片是*空*的但不是
+*零值*，所以两者可能不一致——请选用符合你意图的那一个。
 
-**See also:** stdlib1 (tags) · variables3 (zero values) · logingest1 (event
-model with tags) · the [chapter](../README.md)
+**另见：** stdlib1（标签）· variables3（零值）· logingest1（带标签的
+事件模型）· [本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go 1.24 release notes — encoding/json: https://go.dev/doc/go1.24#encoding-json
 - pkg.go.dev — encoding/json: https://pkg.go.dev/encoding/json

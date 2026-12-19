@@ -1,7 +1,7 @@
-// Package mathx is a small module of number helpers.
+// Package mathx 是一个包含数字辅助函数的小模块。
 package mathx
 
-// Mean returns the arithmetic mean of xs, or 0 for no values.
+// Mean 返回 xs 的算术平均值，没有值时返回 0。
 func Mean(xs ...float64) float64 {
 	if len(xs) == 0 {
 		return 0

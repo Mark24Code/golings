@@ -1,7 +1,7 @@
 // primitive_types4
-// Make me compile!
+// 让我编译通过！
 //
-// Store a character in a byte value.
+// 在一个字节值中存储一个字符。
 
 // I AM NOT DONE
 package main

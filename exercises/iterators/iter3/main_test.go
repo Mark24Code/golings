@@ -1,7 +1,7 @@
 // iter3
-// slices.Collect(seq) drains an iter.Seq[V] into a []V. It does NOT accept an
-// iter.Seq2[K, V]; to collect the values of a pair-iterator you first project it
-// down to a single-value iterator. valuesOf is that adapter.
+// slices.Collect(seq) 把一个 iter.Seq[V] 排空到一个 []V。它不接收
+// iter.Seq2[K, V]；要收集成对迭代器的值，你首先要把它投影
+// 为一个单值迭代器。valuesOf 就是那个适配器。
 
 // I AM NOT DONE
 package main_test
@@ -13,12 +13,12 @@ import (
 	"testing"
 )
 
-// valuesOf adapts a key/value iterator into a values-only iterator so the
-// result can be passed to slices.Collect.
+// valuesOf 把键/值迭代器适配成只产出值的迭代器，以便
+// 结果可以传给 slices.Collect。
 func valuesOf[K, V any](seq iter.Seq2[K, V]) iter.Seq[V] {
 	return func(yield func(V) bool) {
-		// FIXME: range seq's (key, value) pairs and yield ONLY the value of
-		// each, so this returns an iter.Seq[V]. Right now it yields nothing.
+		// FIXME：遍历 seq 的 (key, value) 对，并且只 yield 每对的
+		// value，让这里返回 iter.Seq[V]。现在它什么都没 yield。
 		_ = seq
 	}
 }

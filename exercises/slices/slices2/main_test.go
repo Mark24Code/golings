@@ -1,8 +1,8 @@
 // slices2
-// Take a sub-slice using [low:high] bounds.
+// 使用 [low:high] 边界取一个子切片。
 //
-// A sub-slice includes low up to but NOT including high, so the last two of a
-// length-4 array are [2:4].
+// 子切片包含 low 直到但不包含 high，所以长度为 4 的数组的
+// 最后两个元素是 [2:4]。
 
 // I AM NOT DONE
 package main_test
@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-// FIXME: return the last two names using [low:high] bounds.
+// FIXME：使用 [low:high] 边界返回最后两个名字。
 func lastTwo(names [4]string) []string {
 	return names[]
 }

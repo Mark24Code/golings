@@ -12,11 +12,11 @@ import (
 	"github.com/madhank93/golings/golings/exercises"
 )
 
-// editorClosedMsg is sent when the external editor process exits.
+// editorClosedMsg 在外部编辑器进程退出时发送。
 type editorClosedMsg struct{}
 
-// editorCommand builds the command to open path in the user's editor,
-// honoring $VISUAL then $EDITOR, falling back to vi.
+// editorCommand 构建在用户编辑器中打开 path 的命令，
+// 优先使用 $VISUAL 再是 $EDITOR，最后回退到 vi。
 func editorCommand(path string) *exec.Cmd {
 	editor := os.Getenv("VISUAL")
 	if editor == "" {
@@ -25,7 +25,7 @@ func editorCommand(path string) *exec.Cmd {
 	if editor == "" {
 		editor = "vi"
 	}
-	fields := strings.Fields(editor) // editor may include flags, e.g. "code -w"
+	fields := strings.Fields(editor) // 编辑器可能包含参数，例如 "code -w"
 	args := append(fields[1:], path)
 	return exec.Command(fields[0], args...)
 }
@@ -59,22 +59,22 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case fileChangedMsg:
-		// re-verify the current exercise on any save; keep listening. The notice
-		// survives: reset rewrites the file itself, and clearing here wiped its
-		// own "reset X to original" before the learner could read it.
+		// 任何保存都重新验证当前练习；继续监听。notice
+		// 会保留：reset 自己会重写文件，而在这里清空会抹掉它
+		// 自己的“重置 X”提示，让学习者来不及看到。
 		m.verifying = true
 		m.verifyStart = time.Now()
 		return m, tea.Batch(waitForChange(m.watchCh), verifyCmd(m.cancel, m.current()), m.spinner.Tick)
 
 	case editorClosedMsg:
-		// returned from $EDITOR — re-verify the exercise just edited
+		// 从 $EDITOR 返回——重新验证刚刚编辑的练习
 		m.verifying = true
 		m.verifyStart = time.Now()
 		return m, tea.Batch(verifyCmd(m.cancel, m.current()), m.spinner.Tick)
 
 	case tea.MouseMsg:
-		// Wheel scrolls whichever pane the pointer is over: the left list moves
-		// the cursor, the right pane scrolls its detail viewport.
+		// 滚轮滚动指针所在的面板：左侧列表移动
+		// 光标，右侧面板滚动其详情 viewport。
 		isWheel := msg.Button == tea.MouseButtonWheelUp || msg.Button == tea.MouseButtonWheelDown
 		if isWheel && msg.X < m.leftPaneW {
 			if msg.Button == tea.MouseButtonWheelUp {
@@ -98,8 +98,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	// The help pop-up owns the keyboard: it scrolls, and every other key closes
-	// it. Anything else would fire an action hidden behind the box.
+	// 帮助弹窗接管键盘：它负责滚动，其他任何键
+	// 都会关闭它。否则会在盒子后面触发隐藏的操作。
 	if m.showHelp {
 		switch msg.String() {
 		case "up", "k":
@@ -114,8 +114,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 		default:
 			m.showHelp = false
-			// A pop-up rewrites the middle of the frame and nothing else, so the
-			// differential renderer can leave fragments behind when it closes.
+			// 弹窗只重写帧的中间部分而不改写其他内容，因此
+			// 差分渲染器在它关闭时可能留下碎片。
 			return m, tea.ClearScreen
 		}
 		return m, nil
@@ -134,8 +134,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.helpVP.GotoTop()
 		return m, tea.ClearScreen
 
-	// A run that has wedged — an infinite loop, a deadlocked test — used to be
-	// unescapable: the only way out was killing the terminal.
+	// 卡死的运行——无限循环、死锁的测试——以前
+	// 无法逃脱：唯一的办法是杀掉终端。
 	case key.Matches(msg, m.keys.Cancel):
 		if m.verifying {
 			m.cancel.cancel()
@@ -182,7 +182,7 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.showNotes = !m.showNotes
 		m.refreshOutput()
 		if m.showNotes {
-			m.output.SetYOffset(m.notesTop) // bring the Learn section into view
+			m.output.SetYOffset(m.notesTop) // 将 Learn 部分滚动到可见区域
 		}
 		return m, nil
 
@@ -197,12 +197,12 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case key.Matches(msg, m.keys.Reset):
 		cur := m.current()
 		if err := exercises.Reset(cur); err != nil {
-			m.notice = "reset failed: " + err.Error()
+			m.notice = "重置失败：" + err.Error()
 		} else {
 			m.tracker.Unmark(cur.Name)
 			_ = m.tracker.Save()
 			m.refreshHeaderCounts()
-			m.notice = "reset " + cur.Name + " to original"
+			m.notice = "已将 " + cur.Name + " 重置为初始状态"
 		}
 		m.hasResult = false
 		m.status = exercises.StatusPending
@@ -216,15 +216,15 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Batch(verifyCmd(m.cancel, m.current()), m.spinner.Tick)
 	}
 
-	// let the viewport scroll (pgup/pgdn etc.)
+	// 让 viewport 滚动（pgup/pgdn 等）
 	var cmd tea.Cmd
 	m.output, cmd = m.output.Update(msg)
 	return m, cmd
 }
 
-// handleFilterKey drives the incremental search overlay in the list pane:
-// type to narrow, ↑/↓ to move within matches, Enter to run the highlighted
-// exercise, Esc to cancel.
+// handleFilterKey 驱动列表面板中的增量搜索浮层：
+// 输入以缩小范围，↑/↓ 在匹配项间移动，Enter 运行高亮
+// 的练习，Esc 取消。
 func (m Model) handleFilterKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.Type {
 	case tea.KeyEsc:
@@ -273,9 +273,9 @@ func (m Model) handleFilterKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) handleVerified(msg verifiedMsg) (tea.Model, tea.Cmd) {
-	// ignore stale results: a run we've navigated away from, or one that a
-	// newer run has already superseded (saving and leaving the editor both
-	// start one, and the loser reports `cancelled.`)
+	// 忽略过期结果：我们已经导航离开的运行，或已被
+	// 更新运行取代的运行（保存和离开编辑器都会
+	// 启动一次运行，失败的一方会报告 `cancelled.`）
 	if msg.name != m.current().Name || msg.gen != m.cancel.current() {
 		return m, nil
 	}
@@ -284,31 +284,31 @@ func (m Model) handleVerified(msg verifiedMsg) (tea.Model, tea.Cmd) {
 	m.result = msg.result
 	m.hasResult = true
 
-	// On success, record it and update the glyph/progress, but stay on this
-	// exercise so the learner sees the result. They press `n` for the next one.
+	// 成功时记录它并更新图标/进度，但停留在当前
+	// 练习，让学习者看到结果。他们按 `n` 进入下一个。
 	if msg.status == exercises.StatusDone && !m.tracker.IsDone(msg.name) {
 		m.tracker.MarkDone(msg.name, now())
 		_ = m.tracker.Save()
 		m.refreshHeaderCounts()
 	}
 
-	// Whenever the exercise passes — first time or on a re-run — surface the
-	// teaching walk-through automatically (if the exercise has one).
+	// 每当练习通过——首次或重新运行——自动显示
+	// 教学讲解（如果该练习有的话）。
 	wasShowing := m.showNotes
 	if msg.status == exercises.StatusDone && m.current().Notes() != "" {
 		m.showNotes = true
 	}
 
 	m.refreshOutput()
-	// Only jump on the transition. Re-verifying on every save must not yank a
-	// reader back to the top of a section they have scrolled into.
+	// 只在状态转换时跳转。每次保存都重新验证绝不能把
+	// 已经滚动到某处的读者拉回章节顶部。
 	if m.showNotes && !wasShowing {
 		m.output.SetYOffset(m.notesTop)
 	}
 	return m, nil
 }
 
-// onSelectionChange resets per-exercise detail state when the cursor moves.
+// onSelectionChange 在光标移动时重置每个练习的详情状态。
 func (m *Model) onSelectionChange() {
 	m.hintLevel = 0
 	m.showNotes = false

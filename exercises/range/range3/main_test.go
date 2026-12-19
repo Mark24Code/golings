@@ -1,7 +1,7 @@
 // range3
-// Make me compile!
+// 让我编译通过！
 //
-// Use range to collect the even numbers.
+// 使用 range 收集偶数。
 //
 // I AM NOT DONE
 package main_test
@@ -14,7 +14,7 @@ import (
 func TestFilterEvenNumbers(t *testing.T) {
 	numbers := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
 
-	evenNumbers := []int{} // use range to filter even numbers
+	evenNumbers := []int{} // 使用 range 过滤偶数
 
 	for range numbers {
 	}

@@ -1,4 +1,4 @@
-## switch3 — map values to results
+## switch3 — 将值映射为结果
 
 ```go
 func weekDay(day int) string {
@@ -14,26 +14,25 @@ func weekDay(day int) string {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- One value, seven outcomes: each case compares `day` with `==` and returns. The
-  same logic as seven `if`s, with the branching structure visible at a glance.
+- 一个值，七种结果：每个 case 用 `==` 比较 `day` 并返回。这与七个 `if`
+  的逻辑相同，但分支结构一目了然。
 
-**Common mistake**
+**常见错误**
 
-- Leaving out `default` in a function that must return something. Every path
-  needs a `return`, and "the switch covers 0–6" is not something the compiler
-  can verify — it will reject the function as missing a return.
+- 在一个必须返回值的函数中漏掉 `default`。每条路径都需要一个 `return`，
+  而“switch 覆盖了 0–6”不是编译器能够验证的事情——它会以缺少返回语句
+  为由拒绝该函数。
 
-**Key detail:** for a dense integer-to-string mapping like this one, a package-level
-slice (`var days = [...]string{"Sunday", …}`) with a range check is often
-clearer and faster. Reach for `switch` when the cases are irregular, and for a
-table when they are an index.
+**关键细节：** 对于这种密集的整数到字符串映射，带范围检查的包级
+切片（`var days = [...]string{"Sunday", …}`）通常更清晰也更快。
+当 case 不规律时用 `switch`，当它们是索引时用表。
 
-**See also:** switch1 · enums2 (`iota` plus a `String()` method — the typed
-version of this) · if2 · the [chapter](../README.md)
+**另见：** switch1 · enums2（`iota` 加上 `String()` 方法——这种映射的
+类型化版本） · if2 · [本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go spec — Expression switches: https://go.dev/ref/spec#Expression_switches
 - Go by Example — Switch: https://gobyexample.com/switch

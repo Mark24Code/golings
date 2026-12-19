@@ -1,17 +1,17 @@
 // defer1
-// Deferred calls run when the surrounding function returns, in LIFO order
-// (last deferred runs first). Using a named return value, the defers can even
-// shape what is returned.
+// 被推迟的调用在周围函数返回时按 LIFO 顺序运行
+// （最后推迟的最先运行）。使用命名返回值时，defer 甚至可以
+// 塑造返回的结果。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// order records the sequence in which deferred calls run. Defer appends of
-// 1, then 2, then 3; because defers are LIFO, seq must end up [3, 2, 1].
+// order 记录被推迟的调用运行的顺序。依次推迟追加 1、2、3；
+// 因为 defer 是 LIFO 的，seq 最终必须是 [3, 2, 1]。
 func order() (seq []int) {
-	// FIXME: defer three appends of 1, 2, 3 — LIFO makes them run in reverse.
+	// FIXME：推迟三次 append，分别追加 1、2、3 —— LIFO 会让它们逆序运行。
 	return
 }
 

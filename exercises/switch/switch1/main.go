@@ -1,7 +1,7 @@
 // switch1
-// Make me compile!
+// 让我编译通过！
 //
-// Switch on a variable instead of bare values.
+// 对变量进行 switch，而不是使用裸值。
 
 // I AM NOT DONE
 package main

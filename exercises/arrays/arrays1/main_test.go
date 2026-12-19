@@ -1,14 +1,14 @@
 // arrays1
-// Arrays are zero-indexed — fix the out-of-range access.
+// 数组从零开始索引 — 修正越界访问。
 //
-// The first element is at index 0 and the last of a length-3 array is at index 2.
+// 第一个元素在索引 0，长度为 3 的数组的最后一个元素在索引 2。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// FIXME: return the first and last colors using the right indexes.
+// FIXME：使用正确的索引返回第一个和最后一个颜色。
 func first(colors [3]string) string { return colors[] }
 func last(colors [3]string) string  { return colors[] }
 

@@ -16,7 +16,7 @@ func wheelMsg(x int, btn tea.MouseButton) tea.MouseMsg {
 	return tea.MouseMsg{X: x, Y: 10, Button: btn, Action: tea.MouseActionPress}
 }
 
-// notesModel points at real exercises, so Notes() and Chapter() return content.
+// notesModel 指向真实的练习，因此 Notes() 和 Chapter() 会返回内容。
 func notesModel(t *testing.T) Model {
 	t.Helper()
 	tr, _ := exercises.LoadState(filepath.Join(t.TempDir(), "s.json"))
@@ -34,8 +34,8 @@ func notesModel(t *testing.T) Model {
 	return m
 }
 
-// The Learn section is long (note plus the whole topic chapter), so a re-verify
-// on every save must not throw a reader back to where the section starts.
+// Learn 部分很长（笔记加上整个主题的 chapter），因此每次保存触发的
+// 重新验证都不能把读者弹回该部分的开头。
 func TestReverifyKeepsScrollPosition(t *testing.T) {
 	m := notesModel(t)
 	nm, _ := m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
@@ -45,7 +45,7 @@ func TestReverifyKeepsScrollPosition(t *testing.T) {
 		t.Fatalf("test needs an exercise with notes and a chapter")
 	}
 
-	// Open the Learn section: this transition does scroll to it.
+	// 打开 Learn 部分：这次状态转换确实会滚动到它那里。
 	nm, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'x'}})
 	m = nm.(Model)
 	if m.output.YOffset != m.notesTop {

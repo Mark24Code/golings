@@ -1,38 +1,37 @@
-## httpadv2 — PathValue takes the exact wildcard name
+## httpadv2 — PathValue 接受完全一致的通配符名称
 
 ```go
 mux.HandleFunc("GET /users/{id}/posts/{postID}", func(w http.ResponseWriter, r *http.Request) {
-    postID := r.PathValue("postID") // matches the pattern exactly
+    postID := r.PathValue("postID") // 与模式完全匹配
     ...
 })
 ```
 
-**Why it works**
+**为什么可行**
 
-- `r.PathValue` looks up a wildcard **by the name written in the pattern**. The
-  pattern says `{postID}`, so `PathValue("post_id")` finds nothing.
+- `r.PathValue` 按**模式中写明的名称**查找通配符。模式写的是 `{postID}`，
+  所以 `PathValue("post_id")` 什么也找不到。
 
-**Under the hood**
+**底层原理**
 
-- A miss returns `""` — no error, no panic. The empty string then flows into the
-  handler as if the client had sent it, which is why a typo here produces a
-  puzzling 200 with an empty body rather than a failure.
+- 找不到时返回 `""` —— 没有错误，没有 panic。空字符串随后流入处理器，
+  就好像客户端发来了它一样，这就是为什么这里的拼写错误会产生一个
+  令人困惑的 200 和空响应体，而不是失败。
 
-**Common mistake**
+**常见错误**
 
-- Assuming snake_case works because the URL looks like that. Wildcard names are
-  case-sensitive identifiers in the pattern and nothing else; the path segment's
-  content is unrelated to the name.
+- 以为 snake_case 能用，因为 URL 看起来像那样。通配符名称是模式中
+  区分大小写的标识符，仅此而已；路径段的内容与名称无关。
 
-**Key detail:** `{name}` matches exactly one segment, `{name...}` (trailing) the
-rest of the path including slashes, and `{$}` anchors the end. Registering the
-**same wildcard name twice** in one pattern panics — the one mistake in this area
-that fails loudly. Treat an empty `PathValue` as a 400 rather than passing it on.
+**关键细节：** `{name}` 恰好匹配一个路径段，`{name...}`（在末尾）匹配
+路径剩余部分，包括斜杠，而 `{$}` 锚定末尾。在同一模式中注册
+**两次相同的通配符名称**会 panic —— 这是该领域唯一会大声失败的错误。
+把空的 `PathValue` 当作 400 处理，而不是传下去。
 
-**See also:** httpsrv2 (routing basics) · httpsrv3 (validating input) ·
-logingest3 · the [chapter](../README.md)
+**另见：** httpsrv2（路由基础）· httpsrv3（验证输入）·
+logingest3 · [本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — Request.PathValue: https://pkg.go.dev/net/http#Request.PathValue
-- pkg.go.dev — ServeMux patterns: https://pkg.go.dev/net/http#ServeMux
+- pkg.go.dev — ServeMux 模式: https://pkg.go.dev/net/http#ServeMux

@@ -1,4 +1,4 @@
-// Carried forward, already solved. Read it, do not edit it.
+// 从前面的阶段沿用，已经解答完成。请阅读，不要修改。
 package logingest
 
 import (
@@ -7,14 +7,14 @@ import (
 	"net/http"
 )
 
-// Server exposes a Store over HTTP. The mux is built once, in NewServer, and
-// kept — registering routes per request would be both slow and racy.
+// Server 通过 HTTP 暴露一个 Store。mux 在 NewServer 中构建一次并保存——
+// 在每个请求中注册路由既慢又有竞争问题。
 type Server struct {
 	store *Store
 	mux   *http.ServeMux
 }
 
-// NewServer returns a Server that serves store.
+// NewServer 返回一个为 store 提供服务的 Server。
 func NewServer(store *Store) *Server {
 	s := &Server{store: store, mux: http.NewServeMux()}
 	s.mux.HandleFunc("POST /events", s.handleIngest)
@@ -22,13 +22,13 @@ func NewServer(store *Store) *Server {
 	return s
 }
 
-// ServeHTTP delegates to the mux, which is what makes Server an http.Handler
-// without exposing the mux itself to callers.
+// ServeHTTP 委托给 mux，这正是让 Server 成为 http.Handler 而又不向调用方
+// 暴露 mux 本身的方式。
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mux.ServeHTTP(w, r)
 }
 
-// handleIngest accepts one JSON-encoded Event.
+// handleIngest 接受一个 JSON 编码的 Event。
 func (s *Server) handleIngest(w http.ResponseWriter, r *http.Request) {
 	var e Event
 	if err := json.NewDecoder(r.Body).Decode(&e); err != nil {
@@ -46,7 +46,7 @@ func (s *Server) handleIngest(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 }
 
-// handleBySource returns the stored events for one source as a JSON array.
+// handleBySource 以 JSON 数组的形式返回某个 source 的已存储事件。
 func (s *Server) handleBySource(w http.ResponseWriter, r *http.Request) {
 	events := s.store.BySource(r.PathValue("source"))
 	w.Header().Set("Content-Type", "application/json")

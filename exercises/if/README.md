@@ -1,53 +1,46 @@
 # If
 
-`if` is the plainest thing in Go, and it is worth one chapter anyway — because
-its *shape* is what most Go code looks like. There is no ternary operator, no
-pattern matching, no truthiness. What there is instead is a statement form that
-scopes a variable to the branch that needs it, and a convention (the early
-return) that keeps the happy path flat down the left-hand side of the function.
+`if` 是 Go 中最朴素的东西，但它仍然值得单独一章——因为它的*形态*正是
+大多数 Go 代码的样子。没有三元运算符，没有模式匹配，没有真值性。
+取而代之的是一种语句形式，它把变量限制在需要它的分支内，以及一种约定
+（提前返回），让正常路径保持平直地沿着函数左侧排列。
 
-Both exercises here are small: return the larger of two numbers, and map three
-inputs to three outputs. The interesting part is what the idiomatic solution
-looks like once the compiler's rules are taken seriously.
+这里两个练习都很小：返回两个数中较大的一个，把三个输入映射到三个输出。
+有趣的是，一旦认真对待编译器的规则，惯用解法会是什么样子。
 
-## 1. The condition is a `bool`, not a value
+## 1. 条件是 `bool`，不是值
 
 ```go
-if x { … }        // only if x is a bool
-if x != 0 { … }   // what you write for a number
-if s != "" { … }  // and for a string
+if x { … }        // 仅当 x 是 bool 时
+if x != 0 { … }   // 对数字要这样写
+if s != "" { … }  // 对字符串要这样写
 ```
 
-No implicit conversion, so an integer, a string, or a nil pointer is never
-"truthy". This removes a whole class of bugs (`if err` when you meant
-`if err != nil`) at the cost of a few extra characters.
+没有隐式转换，所以整数、字符串或 nil 指针永远不会是“真值”。这消除了一整类
+bug（当你本意是 `if err != nil` 却写了 `if err`），代价是多几个字符。
 
-The parentheses are gone, but the braces are mandatory — even for a one-line
-body. Combined with `gofmt`, that removes the dangling-else and
-misleading-indentation families of bug entirely.
+括号没有了，但花括号是强制的——即使循环体只有一行。再加上 `gofmt`，
+这彻底消除了悬空 else 和误导性缩进这两类 bug。
 
-## 2. The statement form scopes the variable
+## 2. 语句形式限制变量的作用域
 
 ```go
 if v, err := strconv.Atoi(s); err == nil {
     use(v)
 }
-// v and err do not exist here
+// 这里不存在 v 和 err
 ```
 
-An `if` may run a short statement before its condition, separated by a
-semicolon. Everything it declares lives only inside the `if` and its `else`
-branches. This is the most common `if` in real Go — it keeps `err` from leaking
-into the rest of the function, so the next call's `err` cannot be confused with
-this one's.
+`if` 可以在条件之前运行一条短语句，用分号分隔。它声明的一切只存在于 `if`
+及其 `else` 分支内部。这是真实 Go 中最常见的 `if`——它防止 `err` 泄漏到
+函数其余部分，这样下一次调用的 `err` 就不会与这一次混淆。
 
-## 3. Early return beats nesting
+## 3. 提前返回胜过嵌套
 
-The Go style is to handle the exceptional case and leave, so the main path never
-indents:
+Go 的风格是处理异常情况然后离开，这样主路径永不缩进：
 
 ```go
-// idiomatic
+// 惯用写法
 func process(s string) (int, error) {
     v, err := strconv.Atoi(s)
     if err != nil {
@@ -60,13 +53,12 @@ func process(s string) (int, error) {
 }
 ```
 
-Compare it with the `if/else` version, where the real work drifts right with
-every check. `if2` is written in that nested shape on purpose; the direct fix is
-an `else if` chain, and the version worth writing is a sequence of `if`s that
-each return.
+把它与 `if/else` 版本对比，后者的真正工作会随着每个检查不断向右漂移。
+`if2` 故意写成那种嵌套形态；直接的修法是 `else if` 链，而值得采用的写法
+是一系列各自返回的 `if`。
 
 ```ascii
-nested                        early return
+嵌套                          提前返回
 ------                        ------------
 if ok {                       if !ok {
     if ok2 {                      return err
@@ -79,45 +71,43 @@ if ok {                       if !ok {
 }
 ```
 
-`else` after a block that always returns is redundant, and linters say so.
+在一个总是返回的代码块之后写 `else` 是多余的，linter 也会这么说。
 
-## 4. What Go does not have
+## 4. Go 没有什么
 
-- **No ternary.** `max := a > b ? a : b` does not exist; write the `if`, or use
-  the built-in `max`/`min` (Go 1.21) for numbers, which is exactly `if1`'s job
-  in one call.
-- **No truthiness**, as above.
-- **No `unless`, no statement modifiers.** One conditional form, plus `switch`
-  for the multi-branch case — which the next chapter argues is the better tool
-  the moment you have three branches.
+- **没有三元运算符。** `max := a > b ? a : b` 不存在；请写 `if`，
+  或者对数字使用内置的 `max`/`min`（Go 1.21），这正好一次调用就能完成
+  `if1` 的工作。
+- **没有真值性**，如上所述。
+- **没有 `unless`，没有语句修饰符。** 一种条件形式，多分支时加上 `switch`
+  ——下一章会论证，一旦你有三个分支，它就是更好的工具。
 
-## Gotchas
+## 常见陷阱
 
-- **`:=` inside an `if` shadows** an outer variable of the same name. Usually
-  what you want for `err`; occasionally the reason an assignment "did nothing".
-- **A variable declared in the `if` statement is visible in `else`** too — the
-  scope is the whole `if/else` chain, not just the first block.
-- **Comparing floats with `==`** is a bug waiting for a rounding error; compare
-  against a tolerance.
-- **`if err != nil` is the check, not `if err`.** The latter does not compile,
-  which is the point.
-- **Empty branches** (`if cond {} else { … }`) mean the condition wants
-  inverting.
+- **`if` 内部的 `:=` 会遮蔽**同名的外层变量。对 `err` 来说通常正是你想要的；
+  偶尔也是赋值“毫无作用”的原因。
+- **在 `if` 语句中声明的变量在 `else` 中也可见**——作用域是整个
+  `if/else` 链，而不仅是第一个块。
+- **用 `==` 比较浮点数**是一个等待舍入误差的 bug；请与容差
+  比较。
+- **`if err != nil` 才是检查，而不是 `if err`。** 后者无法编译，
+  这正是重点。
+- **空分支**（`if cond {} else { … }`）意味着条件需要反过来写。
 
-## The exercises
+## 练习列表
 
-- **if1** — return the larger of two numbers using only `if`.
-- **if2** — map "fizz" → "foo", "fuzz" → "bar", anything else → "baz", and see
-  how an `if/else` chain reads next to early returns.
+- **if1** — 只用 `if` 返回两个数中较大的一个。
+- **if2** — 将 "fizz" → "foo"，"fuzz" → "bar"，其他所有 → "baz"，
+  看看 `if/else` 链与提前返回相比读起来如何。
 
-## Source references
+## 来源参考
 
-- [Go spec: If statements](https://go.dev/ref/spec#If_statements)
-- [Effective Go: If](https://go.dev/doc/effective_go#if) — the early-return
-  style, from the source
-- [Go Code Review Comments: indent error flow](https://go.dev/wiki/CodeReviewComments#indent-error-flow)
-- [pkg.go.dev: builtin.max](https://pkg.go.dev/builtin#max) (Go 1.21)
-- [A Tour of Go: If](https://go.dev/tour/flowcontrol/5)
+- [Go 语言规范：If 语句](https://go.dev/ref/spec#If_statements)
+- [Effective Go：If](https://go.dev/doc/effective_go#if) — 提前返回
+  风格，出自官方文档
+- [Go 代码审查意见：缩进错误流](https://go.dev/wiki/CodeReviewComments#indent-error-flow)
+- [pkg.go.dev：builtin.max](https://pkg.go.dev/builtin#max)（Go 1.21）
+- [Go 语言之旅：If](https://go.dev/tour/flowcontrol/5)
 
-**Next: [switch](../switch/) →** — the same decision with three or more
-branches, and Go's version of the fallthrough rules.
+**下一章：[switch](../switch/) →** — 三个或更多分支时的同样决策，
+以及 Go 版本的 fallthrough 规则。

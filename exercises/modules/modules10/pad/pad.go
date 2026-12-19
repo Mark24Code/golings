@@ -1,9 +1,9 @@
-// Package pad aligns text in fixed-width columns.
+// Package pad 将文本按固定宽度列对齐。
 package pad
 
 import "strings"
 
-// Right pads s with spaces to width.
+// Right 用空格把 s 右侧填充到 width。
 func Right(s string, width int) string {
 	if len(s) >= width {
 		return s

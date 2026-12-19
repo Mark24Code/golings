@@ -1,7 +1,7 @@
 // anonymous functions3
-// Make me compile!
+// 让我编译通过！
 //
-// Return a closure that remembers state across calls.
+// 返回一个在多次调用之间记住状态的闭包。
 
 // I AM NOT DONE
 package main

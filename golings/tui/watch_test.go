@@ -30,8 +30,8 @@ func TestWatchRelevant(t *testing.T) {
 	}
 }
 
-// A burst of writes — what an editor actually does on save — must collapse
-// into a single message, or every save re-runs the exercise several times.
+// 一连串写入——编辑器保存时实际做的事情——必须合并成单条消息，
+// 否则每次保存都会多次重新运行练习。
 func TestWatcherDebouncesBurst(t *testing.T) {
 	dir := t.TempDir()
 	ch := make(chan tea.Msg, 16)
@@ -54,7 +54,7 @@ func TestWatcherDebouncesBurst(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("no fileChangedMsg after writes")
 	}
-	// Nothing further should arrive: the burst was one logical save.
+	// 不应再有后续消息：这次突发写入是一次逻辑保存。
 	select {
 	case <-ch:
 		t.Fatal("burst produced more than one fileChangedMsg")
@@ -62,8 +62,8 @@ func TestWatcherDebouncesBurst(t *testing.T) {
 	}
 }
 
-// Directories created after startup must be watched too — fsnotify watches are
-// per-directory and do not recurse.
+// 启动后创建的目录也必须被监视——fsnotify 的监视是按目录的，
+// 不会递归。
 func TestWatcherPicksUpNewDirs(t *testing.T) {
 	dir := t.TempDir()
 	ch := make(chan tea.Msg, 16)
@@ -77,7 +77,7 @@ func TestWatcherPicksUpNewDirs(t *testing.T) {
 	if err := os.MkdirAll(sub, 0o755); err != nil {
 		t.Fatalf("mkdir: %v", err)
 	}
-	// Let the Create events land and register the new dirs.
+	// 等待 Create 事件落地并注册新目录。
 	time.Sleep(200 * time.Millisecond)
 	drain(ch)
 

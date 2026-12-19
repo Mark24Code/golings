@@ -38,25 +38,25 @@ func TestMarkDoneAndStreak(t *testing.T) {
 		t.Fatalf("after first: done=%v streak=%d", s.IsDone("variables1"), s.Streak())
 	}
 
-	// same day, another completion -> streak unchanged
+	// 同一天再完成一次 -> 连续天数不变
 	s.MarkDone("variables2", day1.Add(time.Hour))
 	if s.Streak() != 1 {
 		t.Errorf("same-day streak should stay 1, got %d", s.Streak())
 	}
 
-	// next day -> streak increments
+	// 第二天 -> 连续天数增加
 	s.MarkDone("functions1", mustTime(t, "2026-06-21T08:00:00Z"))
 	if s.Streak() != 2 {
 		t.Errorf("consecutive day streak should be 2, got %d", s.Streak())
 	}
 
-	// gap of a day then complete -> run ending at latest is just 1
+	// 间隔一天后再完成 -> 以最近一次为终点的连续段只有 1
 	s.MarkDone("functions2", mustTime(t, "2026-06-23T08:00:00Z"))
 	if s.Streak() != 1 {
 		t.Errorf("after a gap streak should be 1, got %d", s.Streak())
 	}
 
-	// removing the latest completion drops the streak back to the earlier run
+	// 移除最近一次完成记录会把连续天数降回之前的连续段
 	s.Unmark("functions2")
 	if s.Streak() != 2 {
 		t.Errorf("after unmark streak should be 2 (20th+21st), got %d", s.Streak())
@@ -69,7 +69,7 @@ func TestMarkDoneIdempotent(t *testing.T) {
 	s.MarkDone("x", first)
 	ts := s.Completed["x"]
 
-	// re-marking later must not change the recorded timestamp or streak
+	// 稍后再次标记不得改变已记录的时间戳或连续天数
 	s.MarkDone("x", mustTime(t, "2026-06-25T09:00:00Z"))
 	if s.Completed["x"] != ts {
 		t.Errorf("timestamp changed on re-mark: %q -> %q", ts, s.Completed["x"])

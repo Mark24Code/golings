@@ -1,43 +1,41 @@
-# Enums (iota)
+# 枚举（iota）
 
-Go has no `enum` keyword. What it has instead is a defined integer type plus a
-`const` block using `iota`, and the combination gets you most of what an enum
-provides: a distinct type the compiler will not confuse with a plain `int`, a
-set of named values, and — with a `String()` method — readable output.
+Go 没有 `enum` 关键字。它有的是一个已定义的整数类型，加上使用 `iota` 的
+`const` 块，这一组合能得到枚举提供的大部分能力：编译器不会与普通 `int`
+混淆的独立类型、一组具名值，以及——配合 `String()` 方法——可读的输出。
 
-What it does **not** get you is exhaustiveness. Nothing stops `Weekday(42)`, and
-nothing warns when a `switch` misses a case. Knowing where the guarantee stops
-is the point of this chapter.
+它**没有**的是穷尽性检查。没有任何东西阻止 `Weekday(42)`，`switch`
+漏掉某个分支时也不会有任何警告。了解这层保证的边界在哪里，正是本章的要点。
 
-## 1. `iota`, precisely
+## 1. 精确理解 `iota`
 
 ```go
 type Weekday int
 
 const (
     Sunday Weekday = iota   // 0
-    Monday                  // 1  — the expression repeats
+    Monday                  // 1  — 重复上一行的表达式
     Tuesday                 // 2
     // …
     Saturday                // 6
 )
 ```
 
-`iota` is the index of the **ConstSpec** (the line) within its `const` block,
-starting at 0. A line with no `= …` repeats the previous expression, so
-`Monday` is implicitly `Weekday = iota` evaluated at line index 1. That
-repetition is what makes `enums1` work with a single `= iota` at the top.
+`iota` 是 **ConstSpec**（即那一行）在所在 `const` 块中的索引，从 0 开始。
+没有 `= …` 的行会重复上一行的表达式，所以 `Monday` 隐含地是
+在行索引 1 处求值的 `Weekday = iota`。正是这种重复让 `enums1`
+只需在顶部写一个 `= iota` 就能工作。
 
-Two rules to keep straight:
+有两条规则需要记清楚：
 
-- **`iota` resets to 0 in every `const` block**, not every file or package.
-- **It counts lines, not constants.** `A, B = iota, iota` puts both on line 0.
+- **`iota` 会在每个 `const` 块中重置为 0**，而不是每个文件或每个包。
+- **它数的是行，不是常量。** `A, B = iota, iota` 把两者都放在第 0 行。
 
-Skipping and shifting fall out of the same rule:
+跳过和移位也由同一条规则自然推出：
 
 ```go
 const (
-    _  = iota             // skip 0 with the blank identifier
+    _  = iota             // 用空白标识符跳过 0
     KB = 1 << (10 * iota) // 1 << 10
     MB                    // 1 << 20
     GB                    // 1 << 30
@@ -46,28 +44,27 @@ const (
 const (
     Read Permission = 1 << iota   // 1
     Write                         // 2
-    Execute                       // 4  — a bit flag set
+    Execute                       // 4  — 位标志集合
 )
 ```
 
-## 2. Why the named type matters
+## 2. 为什么具名类型很重要
 
 ```go
 type Weekday int
 func schedule(d Weekday) { … }
 
-schedule(3)          // compiles — 3 is an untyped constant
-schedule(someInt)    // does NOT compile — int is not Weekday
+schedule(3)          // 可以编译 — 3 是无类型常量
+schedule(someInt)    // 无法编译 — int 不是 Weekday
 ```
 
-Declaring `type Weekday int` makes a **distinct type**: a plain `int` variable
-cannot be passed where a `Weekday` is expected, so unit mix-ups are caught at
-compile time. Untyped constants still convert freely, which is why the literal
-`3` slips through — a real limit, not a bug.
+声明 `type Weekday int` 会创建一个**独立类型**：普通的 `int` 变量不能传给
+期望 `Weekday` 的位置，因此单位混用会在编译期被捕获。无类型常量仍然可以
+自由转换，所以字面量 `3` 能通过——这是一个真实的限制，而不是 bug。
 
-The type also gives you somewhere to hang methods, which is the next step.
+这个类型还给你提供了挂载方法的位置，这正是下一步。
 
-## 3. `String()` for readable values
+## 3. 用 `String()` 输出可读的值
 
 ```go
 func (c Color) String() string {
@@ -80,60 +77,53 @@ func (c Color) String() string {
 }
 ```
 
-This satisfies `fmt.Stringer`, so `fmt.Println(Red)` prints `Red` instead of
-`0` — `enums2`. Two details worth copying: handle the **unknown** value rather
-than returning `""`, and convert the receiver (`int(c)`) inside the fallback,
-because formatting `c` itself with `%d`… is fine, but formatting it with `%v`
-would call `String()` again and recurse until the stack dies.
+这满足了 `fmt.Stringer`，因此 `fmt.Println(Red)` 会打印 `Red` 而不是
+`0`——这就是 `enums2`。有两个值得照搬的细节：处理**未知**值，而不是返回
+`""`；在兜底分支中转换接收者（`int(c)`），因为用 `%d` 格式化 `c` 本身……
+当然没问题，但用 `%v` 格式化它会再次调用 `String()`，不断递归直到栈溢出。
 
-Writing these by hand is fine for three values. For a long list, generate it:
+只有三个值时手写当然可以。列表一长，就用工具生成：
 
 ```sh
 go install golang.org/x/tools/cmd/stringer@latest
 //go:generate stringer -type=Color
 ```
 
-## 4. What the compiler will not do for you
+## 4. 编译器不会替你做的事
 
-- **No range checking.** `Color(99)` is a valid `Color`. Validate at the
-  boundary — when parsing input — with a `switch` or a lookup table.
-- **No exhaustiveness checking.** Adding `Yellow` will not make any existing
-  `switch` fail to compile. Linters such as `exhaustive` add that check if you
-  want it.
-- **The zero value is the first constant**, so whichever name you list first is
-  what an unset field means. Many codebases reserve index 0 for `Unknown`
-  precisely so an uninitialised value is not silently valid.
+- **没有范围检查。** `Color(99)` 是合法的 `Color`。要在边界处——解析输入时——用
+  `switch` 或查找表进行校验。
+- **没有穷尽性检查。** 添加 `Yellow` 不会让任何现有的 `switch` 编译失败。
+  如果需要，像 `exhaustive` 这样的 linter 可以加上这项检查。
+- **零值是第一个常量**，所以你把哪个名字列在第一位，未设置的字段就表示哪个值。
+  许多代码库特意把索引 0 留给 `Unknown`，正是为了避免未初始化的值被静默当作有效值。
 
-For values that cross a wire or a database, prefer explicit numbers over
-positional `iota` — reordering the block silently changes every stored value.
+对于要跨网络或进入数据库的值，优先使用显式的数字而不是按位置排的 `iota`——
+重排该块会悄无声息地改变所有已存储的值。
 
-## Gotchas
+## 常见陷阱
 
-- **`iota` counts ConstSpec lines**, so a blank line or a comment does not
-  advance it, but a line with two names still counts once.
-- **It resets in each `const` block.**
-- **The zero value is meaningful whether you meant it to be or not.**
-- **`String()` implemented with `%v` on the receiver recurses forever.**
-- **Reordering an `iota` block renumbers everything** — dangerous once values
-  are persisted.
-- **A `String()` method on the value type is not in `*T`'s way**, but a pointer
-  receiver here would mean `fmt.Println(Red)` does not use it. Use a value
-  receiver.
+- **`iota` 数的是 ConstSpec 行**，所以空行或注释不会让它前进，但一行写两个名字也只计一次。
+- **它在每个 `const` 块中重置。**
+- **无论你是否愿意，零值都是有意义的。**
+- **用 `%v` 格式化接收者来实现 `String()` 会无限递归。**
+- **重排 `iota` 块会重新编号所有值**——一旦这些值被持久化就很危险。
+- **值类型上的 `String()` 方法不会妨碍 `*T`**，但这里的指针接收者会导致
+  `fmt.Println(Red)` 不使用它。请使用值接收者。
 
-## The exercises
+## 练习列表
 
-- **enums1** — complete the weekday block; one `= iota` at the top numbers the
-  rest.
-- **enums2** — add `String()` so each colour prints its name.
+- **enums1** — 补全星期几的常量块；顶部的一个 `= iota` 会为其余项编号。
+- **enums2** — 添加 `String()`，让每种颜色打印出自己的名字。
 
-## Source references
+## 来源参考
 
-- [Go spec: Iota](https://go.dev/ref/spec#Iota) ·
-  [Constant declarations](https://go.dev/ref/spec#Constant_declarations)
-- [Effective Go: Constants](https://go.dev/doc/effective_go#constants)
-- [pkg.go.dev: stringer](https://pkg.go.dev/golang.org/x/tools/cmd/stringer) —
-  generating the `String()` method
-- [Go by Example: Enums](https://gobyexample.com/enums)
+- [Go 语言规范：Iota](https://go.dev/ref/spec#Iota) ·
+  [常量声明](https://go.dev/ref/spec#Constant_declarations)
+- [Effective Go：常量](https://go.dev/doc/effective_go#constants)
+- [pkg.go.dev：stringer](https://pkg.go.dev/golang.org/x/tools/cmd/stringer) —
+  生成 `String()` 方法
+- [Go by Example：枚举](https://gobyexample.com/enums)
 
-**Next: [type_aliases](../type_aliases/) →** — why `type Celsius float64` is a
-new type at all, and what the `=` form does instead.
+**下一章：[type_aliases](../type_aliases/) →** — 为什么 `type Celsius float64` 确实是一个
+新类型，以及 `=` 形式又有什么不同。

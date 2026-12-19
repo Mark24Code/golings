@@ -1,4 +1,4 @@
-// Carried forward, already solved. Read it, do not edit it.
+// 从前面的阶段沿用，已经解答完成。请阅读，不要修改。
 package logingest
 
 import (
@@ -6,20 +6,20 @@ import (
 	"sync"
 )
 
-// Store keeps events grouped by source. It is safe for concurrent use.
+// Store 按 source 分组保存事件。它可以安全地并发使用。
 //
-// The zero value is not usable; call NewStore.
+// 零值不可用；请调用 NewStore。
 type Store struct {
 	mu     sync.RWMutex
 	events map[string][]Event
 }
 
-// NewStore returns an empty, ready-to-use Store.
+// NewStore 返回一个空的、可直接使用的 Store。
 func NewStore() *Store {
 	return &Store{events: make(map[string][]Event)}
 }
 
-// Add validates e and appends it to the events for e.Source.
+// Add 校验 e 并将其追加到 e.Source 对应的事件中。
 func (s *Store) Add(e Event) error {
 	if err := e.Validate(); err != nil {
 		return err
@@ -30,7 +30,7 @@ func (s *Store) Add(e Event) error {
 	return nil
 }
 
-// BySource returns a copy of the events recorded for source, oldest first.
+// BySource 返回为 source 记录的事件副本，最早的在前。
 func (s *Store) BySource(source string) []Event {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -40,7 +40,7 @@ func (s *Store) BySource(source string) []Event {
 	return []Event{}
 }
 
-// Len reports the total number of events across every source.
+// Len 报告所有 source 中的事件总数。
 func (s *Store) Len() int {
 	s.mu.RLock()
 	defer s.mu.RUnlock()

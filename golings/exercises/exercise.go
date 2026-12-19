@@ -14,56 +14,52 @@ type Exercise struct {
 	Path string
 	Mode string
 	Hint string
-	// Nudge and Stronger are optional graded hints shown before Hint, which
-	// gives the answer away: Nudge explains the error, Stronger says where to
-	// change and why.
+	// Nudge 和 Stronger 是可选的分级提示，显示在会直接给出答案的
+	// Hint 之前：Nudge 解释错误，Stronger 指出在哪里修改以及为什么。
 	Nudge    string
 	Stronger string
 	Desc     string
-	// Pkg marks an exercise that spans several files in one directory. Path
-	// still names the primary editable file; the runner compiles the whole
-	// directory instead of that single file. Set with `pkg = true` in
-	// info.toml.
+	// Pkg 标记一个分布在同一目录多个文件中的练习。Path 仍指向主要的
+	// 可编辑文件；runner 会编译整个目录，而不是那单个文件。在
+	// info.toml 中用 `pkg = true` 设置。
 	Pkg bool
-	// Race marks an exercise the race detector is load-bearing for: it passes
-	// a plain `go test` and only fails under `-race`. The runner always passes
-	// -race, so this changes nothing locally — it is what lets the web catalog
-	// warn that the playground, which has no detector, will show it green.
-	// Set with `race = true` in info.toml.
+	// Race 标记一个 race detector 起关键作用的练习：它在普通 `go test`
+	// 下通过，只在 `-race` 下失败。runner 总是传入 -race，所以这在本地
+	// 不会改变什么——它让 Web 目录可以提醒：没有检测器的 playground
+	// 会把它显示为绿色。在 info.toml 中用 `race = true` 设置。
 	Race bool
-	// NoPlay keeps an exercise out of the playgrounds when its lesson needs
-	// something they lack, such as running the go command from a test. Set
-	// with `noplay = true` in info.toml.
+	// NoPlay 让练习不出现在 playground 中，当它的课程需要 playground
+	// 所缺少的东西时，例如在测试中运行 go 命令。在 info.toml 中用
+	// `noplay = true` 设置。
 	NoPlay bool
 }
 
-// HintLevel is one step of an exercise's graded hints.
+// HintLevel 是练习分级提示中的一级。
 type HintLevel struct {
 	Label string
 	Text  string
 }
 
-// HintLevels lists the hints from gentlest to the full answer, skipping
-// levels the exercise does not define.
+// HintLevels 从最温和到完整答案列出提示，跳过练习未定义的层级。
 func (e Exercise) HintLevels() []HintLevel {
 	var levels []HintLevel
 	if e.Nudge != "" {
-		levels = append(levels, HintLevel{"Nudge", e.Nudge})
+		levels = append(levels, HintLevel{"引导", e.Nudge})
 	}
 	if e.Stronger != "" {
-		levels = append(levels, HintLevel{"Stronger nudge", e.Stronger})
+		levels = append(levels, HintLevel{"更强引导", e.Stronger})
 	}
-	label := "Hint"
+	label := "提示"
 	if levels != nil {
-		label = "Answer"
+		label = "答案"
 	}
 	return append(levels, HintLevel{label, e.Hint})
 }
 
-// ModuleDir returns the exercise's directory when the exercise is its own Go
-// module or workspace (a go.mod or go.work beside the exercise file), else "".
-// Such an exercise cannot be built from the repo root: the root module does
-// not contain its packages, so the toolchain has to run inside it.
+// ModuleDir 在练习本身是一个独立 Go 模块或工作区时（练习文件旁边
+// 有 go.mod 或 go.work）返回练习所在目录，否则返回 ""。
+// 这种练习无法从仓库根目录构建：根模块不包含其包，因此工具链必须在
+// 其内部运行。
 func (e Exercise) ModuleDir() string {
 	dir := filepath.Dir(e.Path)
 	for _, f := range []string{"go.mod", "go.work"} {
@@ -74,10 +70,9 @@ func (e Exercise) ModuleDir() string {
 	return ""
 }
 
-// Notes returns the exercise's teaching walk-through: the contents of a
-// notes.md file sitting next to the exercise, or "" when absent. Shown once the
-// learner solves the exercise (or on demand via the Explain key) to explain the
-// language details the exercise exercised.
+// Notes 返回练习的教学讲解：练习旁边的 notes.md 文件内容，
+// 不存在时返回 ""。学习者解出练习后（或按需通过 Explain 键）显示，
+// 用来解释练习涉及的语言细节。
 func (e Exercise) Notes() string {
 	data, err := os.ReadFile(filepath.Join(filepath.Dir(e.Path), "notes.md"))
 	if err != nil {
@@ -86,9 +81,9 @@ func (e Exercise) Notes() string {
 	return strings.TrimRight(string(data), "\n")
 }
 
-// Chapter returns the topic's long-form walk-through — the README.md of the
-// directory holding the exercise — or "" when absent. Notes explain one
-// exercise; the chapter explains the mechanism behind the whole topic.
+// Chapter 返回主题的长篇讲解——包含练习的目录中的 README.md——
+// 不存在时返回 ""。Notes 解释单个练习；chapter 解释整个主题背后的
+// 机制。
 func (e Exercise) Chapter() string {
 	data, err := os.ReadFile(filepath.Join(filepath.Dir(filepath.Dir(e.Path)), "README.md"))
 	if err != nil {
@@ -117,5 +112,5 @@ const (
 )
 
 func (s State) String() string {
-	return [...]string{"Pending", "Done"}[s-1]
+	return [...]string{"待完成", "已完成"}[s-1]
 }

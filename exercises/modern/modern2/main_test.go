@@ -1,16 +1,16 @@
 // modern2
-// Go 1.22: a for-range loop can iterate over an integer directly —
-// `for i := range n` runs with i = 0, 1, ..., n-1.
+// Go 1.22：for-range 循环可以直接遍历一个整数——
+// `for i := range n` 会以 i = 0, 1, ..., n-1 运行。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// sumTo returns 0 + 1 + ... + (n-1) using range over an integer.
+// sumTo 用对整数 range 计算 0 + 1 + ... + (n-1)。
 func sumTo(n int) int {
 	total := 0
-	// FIXME: range over the integer n and accumulate.
+	// FIXME：对整数 n 进行 range 并累加。
 	return total
 }
 

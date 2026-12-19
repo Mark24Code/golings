@@ -1,6 +1,6 @@
 // stdlib1 — encoding/json
-// Struct field tags control the JSON key names used during (un)marshaling.
-// Add tags so the JSON keys map onto the struct fields.
+// 结构体字段标签控制（解）封送时使用的 JSON 键名。
+// 添加标签，让 JSON 键映射到结构体字段上。
 
 // I AM NOT DONE
 package main_test
@@ -10,11 +10,10 @@ import (
 	"testing"
 )
 
-// User should decode JSON like {"full_name":"alice","user_age":30}.
-// (json matching is case-insensitive, so tags are required here because the
-// keys differ by more than case.)
+// User 应能解码像 {"full_name":"alice","user_age":30} 这样的 JSON。
+// （JSON 匹配不区分大小写，所以这里需要标签，因为这些键的差异不止大小写。）
 type User struct {
-	// FIXME: add struct tags that map the JSON keys onto the fields.
+	// FIXME：添加结构体标签，把 JSON 键映射到字段上。
 	Name string
 	Age  int
 }

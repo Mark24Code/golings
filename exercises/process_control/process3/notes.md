@@ -1,4 +1,4 @@
-## process3 — "it failed" and "it never ran" are different
+## process3 — "它失败了"和"它从未运行"是两回事
 
 ```go
 err := exec.Command(name, args...).Run()
@@ -7,37 +7,35 @@ if err == nil {
 }
 var ee *exec.ExitError
 if errors.As(err, &ee) {
-    return ee.ExitCode(), nil   // ran, exited non-zero
+    return ee.ExitCode(), nil   // 运行了，并以非零状态退出
 }
-return -1, err                  // never started
+return -1, err                  // 从未启动
 ```
 
-**Why it works**
+**为什么可行**
 
-- `*exec.ExitError` is returned **exactly when the child ran and exited
-  non-zero**. Any other error — not on `PATH`, not executable, a bad working
-  directory — means no process was ever created. Collapsing the two makes a
-  shell that cannot tell "no match" from "grep is not installed".
+- `*exec.ExitError` **恰好在子进程运行并以非零状态退出时**返回。任何其他错误——
+  不在 `PATH` 上、不可执行、工作目录无效——都意味着从未创建进程。把两者混为一谈，
+  就会得到一个无法区分"没有匹配"和"grep 没有安装"的 shell。
 
-**Under the hood**
+**底层原理**
 
-- Exit codes are eight bits, 0–255. A process killed by a signal has no exit
-  code of its own; Unix shells report `128 + signal`, and Go's `ExitCode()`
-  returns **-1** for that case. `ee.ProcessState` carries the detail.
+- 退出码是八位，0–255。被信号杀死的进程没有自己的退出码；Unix shell 报告
+  `128 + signal`，而 Go 的 `ExitCode()` 在这种情况下返回 **-1**。
+  `ee.ProcessState` 携带具体细节。
 
-**Common mistake**
+**常见错误**
 
-- `err.(*exec.ExitError)` instead of `errors.As`. A direct type assertion fails
-  the moment anything wraps the error with `%w`, and wrapping is the norm.
+- 使用 `err.(*exec.ExitError)` 而不是 `errors.As`。一旦有任何东西用 `%w` 包装了
+  错误，直接类型断言就会失败，而包装是常态。
 
-**Key detail:** `exec.LookPath` performs the `PATH` search on its own and
-returns `exec.ErrNotFound` — useful when you want to fail before doing any work,
-rather than at the moment of `Run`.
+**关键细节：** `exec.LookPath` 自己执行 `PATH` 查找并返回 `exec.ErrNotFound`——
+当你想在开始任何工作之前就失败，而不是等到 `Run` 那一刻时，这很有用。
 
-**See also:** process1 (running it) · errors3 (`errors.Is`/`As`) · the
-[chapter](../README.md)
+**另见：** process1（运行它）· errors3（`errors.Is`/`As`）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — exec.ExitError: https://pkg.go.dev/os/exec#ExitError
 - pkg.go.dev — os.ProcessState.ExitCode: https://pkg.go.dev/os#ProcessState.ExitCode

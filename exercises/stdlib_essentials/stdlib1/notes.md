@@ -1,4 +1,4 @@
-## stdlib1 — JSON struct tags
+## stdlib1 — JSON 结构体标签
 
 ```go
 type User struct {
@@ -7,34 +7,30 @@ type User struct {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `encoding/json` uses the field name by default; a tag renames the key it maps
-  to. The incoming JSON uses `full_name`/`user_age`, so without tags neither
-  field is populated.
+- `encoding/json` 默认使用字段名；标签会重命名它映射到的键。传入的 JSON 使用
+  `full_name`/`user_age`，所以没有标签时两个字段都不会被填充。
 
-**Under the hood**
+**底层原理**
 
-- Marshaling walks the struct with reflection, which is why **only exported
-  fields are visible**. A lowercase field is silently skipped — no error, no key.
-  Matching on decode is case-*insensitive*, so `Name` would already accept
-  `"name"`; tags are needed here because the keys differ by more than case.
+- 封送会通过反射遍历结构体，所以**只有导出字段是可见的**。小写字段会被静默
+  跳过——不报错、没有键。解码时的匹配不区分大小写，所以 `Name` 本来就能
+  接受 `"name"`；这里需要标签是因为键的差异不止大小写。
 
-**Common mistake**
+**常见错误**
 
-- Passing a value to `Unmarshal`. It needs a pointer (`&u`) to write into, and
-  passing a value fails at run time with
-  `json: Unmarshal(non-pointer main.User)`.
+- 把值传给 `Unmarshal`。它需要一个指针（`&u`）来写入，传值会在运行时失败，
+  报错为 `json: Unmarshal(non-pointer main.User)`。
 
-**Key detail:** other tag options: `json:"-"` never encodes the field,
-`json:"name,omitempty"` drops it when empty, and `json:",string"` encodes a
-number as a JSON string. A malformed tag fails silently — `go vet`'s `structtag`
-check catches it.
+**关键细节：** 其他标签选项：`json:"-"` 从不编码该字段，
+`json:"name,omitempty"` 在为空时省略它，`json:",string"` 把数字编码为 JSON
+字符串。格式错误的标签会静默失效——`go vet` 的 `structtag` 检查能抓到它。
 
-**See also:** stdlib7 (`omitzero`) · structs1 (field basics) · reflect2 (how
-tags are read) · the [chapter](../README.md)
+**另见：** stdlib7（`omitzero`）· structs1（字段基础）· reflect2（如何读取
+标签）· [本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — encoding/json: https://pkg.go.dev/encoding/json
 - Go blog — JSON and Go: https://go.dev/blog/json

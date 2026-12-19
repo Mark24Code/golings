@@ -1,4 +1,4 @@
-// Carried forward, already solved. Read it, do not edit it.
+// 从前面的阶段沿用，已经解答完成。请阅读，不要修改。
 package logingest
 
 import (
@@ -9,16 +9,16 @@ import (
 	"time"
 )
 
-// Serve serves h on ln until ctx is cancelled, then shuts down gracefully,
-// giving in-flight requests up to grace to finish.
+// Serve 在 ln 上为 h 提供服务，直到 ctx 被取消，然后优雅停机，给正在处理
+// 中的请求最多 grace 的时间来完成。
 func Serve(ctx context.Context, ln net.Listener, h http.Handler, grace time.Duration) error {
 	srv := &http.Server{
 		Handler:           h,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	// Buffered by one so this goroutine can always send and exit, even when
-	// the select below has already moved on.
+	// 缓冲大小为 1，这样即使下面的 select 已经继续前进，这个 goroutine
+	// 也能始终发送并退出。
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- srv.Serve(ln) }()
 
@@ -29,9 +29,8 @@ func Serve(ctx context.Context, ln net.Listener, h http.Handler, grace time.Dura
 		}
 		return err
 	case <-ctx.Done():
-		// Derived from Background, not ctx: ctx is already cancelled, and a
-		// context born expired would make Shutdown kill in-flight requests
-		// immediately.
+		// 派生自 Background 而不是 ctx：ctx 已经被取消，一出生就过期的
+		// context 会让 Shutdown 立即杀死正在处理中的请求。
 		shutCtx, cancel := context.WithTimeout(context.Background(), grace)
 		defer cancel()
 		return srv.Shutdown(shutCtx)

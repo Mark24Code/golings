@@ -1,4 +1,4 @@
-## files1 — whole-file read and write
+## files1 — 整文件读写
 
 ```go
 func saveAndLoad(path, content string) (string, error) {
@@ -13,33 +13,31 @@ func saveAndLoad(path, content string) (string, error) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `os.WriteFile` and `os.ReadFile` open, do the I/O, and close in one call —
-  no `defer f.Close()` to forget, and no partial-write loop.
+- `os.WriteFile` 和 `os.ReadFile` 在单次调用中完成打开、I/O 和关闭——
+  不会忘记 `defer f.Close()`，也没有部分写入的循环。
 
-**Under the hood**
+**底层原理**
 
-- `0o644` is a Unix permission mode applied **only when the file is created**:
-  owner read/write, others read. Use `0o600` for anything sensitive. On Windows
-  only the read-only bit is honoured.
+- `0o644` 是 Unix 权限模式，**仅在文件被创建时**应用：属主可读写，其他人只读。
+  任何敏感内容请使用 `0o600`。在 Windows 上只认只读位。
 
-**Common mistake**
+**常见错误**
 
-- Using these for files of unknown size. `os.ReadFile` loads the whole thing into
-  memory, so a 2 GB log is a 2 GB allocation. Stream those with `bufio.Scanner`
-  (files2) or `io.Copy`.
+- 对未知大小的文件使用它们。`os.ReadFile` 会把整个文件载入内存，
+  所以 2 GB 的日志就是 2 GB 的内存分配。请用 `bufio.Scanner`（files2）
+  或 `io.Copy` 进行流式处理。
 
-**Key detail:** these are the `os` versions, not `ioutil` — `io/ioutil` was
-deprecated in Go 1.16 and its contents moved into `os` and `io`. The test uses
-`t.TempDir()`, which creates a directory and removes it with everything in it
-when the test ends.
+**关键细节：** 这些是 `os` 版本，而不是 `ioutil` —— `io/ioutil` 在 Go 1.16 中
+已弃用，其内容移入了 `os` 和 `io`。测试使用 `t.TempDir()`，它会创建一个目录，
+并在测试结束时连同其中所有内容一起删除。
 
-**See also:** files2 (streaming) · stdlib2 (`io.Copy`) · defer2 (the
-`Open`/`Close` form) · the [chapter](../README.md)
+**另见：** files2（流式）· stdlib2（`io.Copy`）· defer2（`Open`/`Close` 形式）·
+[章节](../README.md)
 
-**References**
+**参考资料**
 
-- pkg.go.dev — os.WriteFile: https://pkg.go.dev/os#WriteFile ·
-  os.ReadFile: https://pkg.go.dev/os#ReadFile
-- pkg.go.dev — testing.T.TempDir: https://pkg.go.dev/testing#T.TempDir
+- pkg.go.dev — os.WriteFile：https://pkg.go.dev/os#WriteFile ·
+  os.ReadFile：https://pkg.go.dev/os#ReadFile
+- pkg.go.dev — testing.T.TempDir：https://pkg.go.dev/testing#T.TempDir

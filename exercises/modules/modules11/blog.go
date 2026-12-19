@@ -1,15 +1,15 @@
 // modules11
-// This module vendors its dependencies: vendor/ holds a copy of every module
-// it needs, and the build reads from there instead of the module cache.
-// Someone added the slug dependency to go.mod without refreshing vendor/, and
-// the build now refuses to run. Bring vendor/ back in line with go.mod.
+// 该模块对其依赖进行了 vendoring：vendor/ 保存了它需要的每个模块的副本，
+// 构建从那里读取而不是从模块缓存读取。
+// 有人在 go.mod 中添加了 slug 依赖却没有刷新 vendor/，
+// 现在构建拒绝运行。让 vendor/ 重新与 go.mod 保持一致。
 
 // I AM NOT DONE
 package blog
 
 import "example.com/slug"
 
-// Permalink is the path a post is published under.
+// Permalink 是一篇文章发布时使用的路径。
 func Permalink(title string) string {
 	return "/posts/" + slug.Make(title)
 }

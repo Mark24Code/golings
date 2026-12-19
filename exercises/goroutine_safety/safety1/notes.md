@@ -1,43 +1,39 @@
-## safety1 — RWMutex for read-heavy state
+## safety1 — 用于读多写少状态的 RWMutex
 
 ```go
 func (c *Counter) Inc()      { c.mu.Lock();  defer c.mu.Unlock();  c.n++ }
 func (c *Counter) Value() int { c.mu.RLock(); defer c.mu.RUnlock(); return c.n }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `sync.RWMutex` has two locks: `Lock` (writer, exclusive) and `RLock` (reader,
-  shared). Many readers can hold `RLock` at once, but a writer's `Lock` waits for
-  all readers to finish. `Inc` writes, so it takes the write lock; `Value` reads,
-  so it takes the cheaper read lock.
+- `sync.RWMutex` 有两把锁：`Lock`（写者，独占）和 `RLock`（读者，共享）。多个
+  读者可以同时持有 `RLock`，但写者的 `Lock` 会等待所有读者结束。`Inc` 写，
+  所以它获取写锁；`Value` 读，所以它获取开销更小的读锁。
 
-**Under the hood**
+**底层原理**
 
-- The lock keeps a reader count and two semaphores. A waiting writer immediately
-  blocks *new* readers by driving the reader count negative, then waits only for
-  the readers already inside. That write-preference is what stops a steady stream
-  of readers from starving a writer forever.
+- 这把锁维护一个读者计数和两个信号量。等待中的写者会立即阻塞*新的*读者——通过
+  把读者计数压成负数，然后只等待已经在里面的读者。这种写者优先机制正是阻止
+  源源不断的读者让写者永远饿死的原因。
 
-**Common mistake**
+**常见错误**
 
-- Taking `RLock` recursively. If a reader holds `RLock`, a writer queues behind
-  it, and that reader takes `RLock` again, the second acquisition waits behind
-  the writer, which waits behind the first — a deadlock written as two harmless
-  reads. Neither `RLock` nor `Lock` is reentrant.
+- 递归地获取 `RLock`。如果一个读者持有 `RLock`，一个写者排在它后面，而这个
+  读者再次获取 `RLock`，第二次获取就会排在写者后面，写者又排在第一次获取后面
+  ——一段写成两次无害读取的死锁。`RLock` 和 `Lock` 都不可重入。
 
-**Key detail:** `RWMutex` pays off only when reads **greatly** outnumber writes and
-the critical section is long enough to matter — it tracks more state than a plain
-`Mutex`, so for short sections a `Mutex` is often faster. Measure with
-`go test -bench` instead of assuming. This exercise also uses `wg.Go` (Go 1.25),
-which folds `Add(1)`, `go`, and `defer Done()` into one call.
+**关键细节：** 只有当读操作**大幅**多于写操作、且临界区长到足以产生影响时，
+`RWMutex` 才划算——它跟踪的状态比普通 `Mutex` 更多，所以在短临界区里 `Mutex`
+往往更快。用 `go test -bench` 测量，而不是想当然。这个练习还使用了 `wg.Go`
+（Go 1.25），它把 `Add(1)`、`go` 和 `defer Done()` 合并成一次调用。
 
-**See also:** sync1 (plain mutex) · safety2 (`sync.Map` as the other answer) ·
-concurrent2 (the underlying race) · the [safety chapter](../README.md)
+**另见：** sync1（普通互斥锁）· safety2（另一种答案 `sync.Map`）·
+concurrent2（底层的竞态）· [safety 章节](../README.md)
 
-**References**
+**参考资料**
 
 - src/sync/rwmutex.go: https://github.com/golang/go/blob/master/src/sync/rwmutex.go
 - pkg.go.dev — sync.RWMutex: https://pkg.go.dev/sync#RWMutex ·
   WaitGroup.Go: https://pkg.go.dev/sync#WaitGroup.Go
-- Data Race Detector: https://go.dev/doc/articles/race_detector
+- 竞态检测器: https://go.dev/doc/articles/race_detector

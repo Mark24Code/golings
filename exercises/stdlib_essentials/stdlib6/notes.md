@@ -1,4 +1,4 @@
-## stdlib6 — regexp, compiled once
+## stdlib6 — regexp，只编译一次
 
 ```go
 var emailRe = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
@@ -6,34 +6,31 @@ var emailRe = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 func isEmail(s string) bool { return emailRe.MatchString(s) }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Compiling turns the pattern into a matcher; `MatchString` then runs it. The
-  anchors `^` and `$` are what make `"a@b"` fail — without them the pattern would
-  match anywhere inside the string.
+- 编译把模式变成匹配器；`MatchString` 随后运行它。锚点 `^` 和 `$` 让
+  `"a@b"` 匹配失败——没有它们，模式会在字符串内部任意位置匹配。
 
-**Under the hood**
+**底层原理**
 
-- Go's `regexp` implements **RE2**: matching is linear in the input length and
-  never backtracks, so a hostile pattern or input cannot cause the exponential
-  blowup that powers ReDoS attacks in other languages. The trade is no
-  backreferences and no lookahead.
+- Go 的 `regexp` 实现了 **RE2**：匹配时间与输入长度呈线性关系，从不回溯，
+  所以恶意的模式或输入无法造成在其他语言中驱动 ReDoS 攻击的指数级爆炸。
+  代价是不支持反向引用和前瞻。
 
-**Common mistake**
+**常见错误**
 
-- Calling `regexp.MustCompile` inside the function. Compilation is the expensive
-  part; putting it at package level does it once at init. `MustCompile` panics on
-  a bad pattern, which is correct for a literal — a pattern that does not compile
-  is a bug you want at startup, not at request time.
+- 在函数内调用 `regexp.MustCompile`。编译是昂贵的部分；放在包级别就只在
+  初始化时执行一次。`MustCompile` 在模式错误时会 panic，对于字面量来说是
+  正确的——无法编译的模式是应该在启动时发现的 bug，而不是等到处理请求时。
 
-**Key detail:** use backticks for patterns so `\s` and `\.` do not need double
-escaping. And for fixed substrings, `strings.Contains`/`HasPrefix` are far faster
-than any regexp — real email validation, meanwhile, is `net/mail.ParseAddress`.
+**关键细节：** 模式请使用反引号，这样 `\s` 和 `\.` 就不需要双重转义。对于
+固定子串，`strings.Contains`/`HasPrefix` 比任何正则表达式都快得多——而真正
+的邮箱验证是 `net/mail.ParseAddress`。
 
-**See also:** strings1 (the cheaper tools) · stdlib5 (parsing input) ·
-the [chapter](../README.md)
+**另见：** strings1（更廉价的工具）· stdlib5（解析输入）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — regexp: https://pkg.go.dev/regexp ·
   syntax: https://pkg.go.dev/regexp/syntax

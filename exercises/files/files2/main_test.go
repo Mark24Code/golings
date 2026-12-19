@@ -1,6 +1,6 @@
-// files2 — reading line by line with bufio.Scanner
-// bufio.Scanner reads any io.Reader one line at a time, without loading the
-// whole input into memory — the usual way to process files or stdin.
+// files2 — 使用 bufio.Scanner 逐行读取
+// bufio.Scanner 一次一行地读取任意 io.Reader，而不必将整个输入载入内存——
+// 这是处理文件或 stdin 的常见方式。
 
 // I AM NOT DONE
 package main_test
@@ -12,11 +12,11 @@ import (
 	"testing"
 )
 
-// countLines returns the number of lines read from r.
+// countLines 返回从 r 中读取的行数。
 func countLines(r io.Reader) int {
 	scanner := bufio.NewScanner(r)
 	n := 0
-	// FIXME: advance the scanner one line at a time, counting each.
+	// FIXME：让 scanner 一次前进一行，并逐行计数。
 	return n
 }
 

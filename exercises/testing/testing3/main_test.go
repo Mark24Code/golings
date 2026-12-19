@@ -1,8 +1,8 @@
 // testing3
-// Make the test pass!
+// 让测试通过！
 //
-// greet is correct. TestGreetEmpty checks the failure case, but it was copied
-// from a happy-path test and expects the opposite of what should happen.
+// greet 是正确的。TestGreetEmpty 检查失败情况，但它是从一个正常路径测试
+// 复制来的，期望的与应该发生的情况相反。
 
 // I AM NOT DONE
 package main_test
@@ -33,7 +33,7 @@ func TestGreet(t *testing.T) {
 
 func TestGreetEmpty(t *testing.T) {
 	_, err := greet("")
-	// FIXME: this test should fail unless greet returns ErrEmptyName.
+	// FIXME：除非 greet 返回 ErrEmptyName，否则这个测试应当失败。
 	if err != nil {
 		t.Fatalf("greet(%q) error: %v", "", err)
 	}

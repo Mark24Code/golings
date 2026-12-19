@@ -1,4 +1,4 @@
-## maps1 — a map type names both halves
+## maps1 — 映射类型要写明两部分
 
 ```go
 m := make(map[string]int)
@@ -7,31 +7,31 @@ m["Ana"] = 21
 fmt.Printf("John is %d and Ana is %d", m["John"], m["Ana"])
 ```
 
-**Why it works**
+**为什么可行**
 
-- `map` alone is not a type: it needs the key type and the value type,
-  `map[string]int`. `make` then allocates the hash table, and `m[k] = v` inserts.
+- 单独的 `map` 不是类型：它需要键类型和值类型，即 `map[string]int`。
+  `make` 随后分配哈希表，而 `m[k] = v` 负责插入。
 
-**Under the hood**
+**底层原理**
 
-- A map value is a **pointer to a runtime hash table**, so passing a map to a
-  function shares it — inserts and deletes made inside are visible to the
-  caller, unlike appends to a slice. The zero value is `nil`: readable, but
-  writing to it panics with `assignment to entry in nil map`.
+- 映射值是一个**指向运行时哈希表的指针**，所以把映射传给函数会共享
+  它——在函数内部做的插入和删除对调用方可见，这与向切片追加不同。
+  零值是 `nil`：可读，但写入会以 `assignment to entry in nil map`
+  触发 panic。
 
-**Common mistake**
+**常见错误**
 
-- `var m map[string]int` followed by `m["k"] = 1`. Declaring gives you a `nil`
-  map; `make` or a literal gives you a usable one.
+- 写了 `var m map[string]int` 之后又执行 `m["k"] = 1`。声明得到的是
+  `nil` 映射；`make` 或字面量才能得到可用的映射。
 
-**Key detail:** the key type must be **comparable** — strings, numbers, bools,
-pointers, and structs or arrays of comparable fields. Slices, maps and functions
-cannot be keys, because `==` is not defined for them.
+**关键细节：** 键类型必须是**可比较**的——字符串、数字、布尔值、
+指针，以及由可比较字段组成的结构体或数组。切片、映射和函数不能
+作为键，因为没有为它们定义 `==`。
 
-**See also:** maps2 (literals) · maps3 (missing keys) · safety2 (concurrent
-maps) · the [chapter](../README.md)
+**另见：** maps2（字面量） · maps3（缺失键） · safety2（并发映射） ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Map types: https://go.dev/ref/spec#Map_types
-- Go blog — Go maps in action: https://go.dev/blog/maps
+- Go 规范 —— 映射类型：https://go.dev/ref/spec#Map_types
+- Go 博客 —— Go 映射实战：https://go.dev/blog/maps

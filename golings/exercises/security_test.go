@@ -15,13 +15,13 @@ func TestValidatePath(t *testing.T) {
 	}
 
 	invalid := []string{
-		"",                           // empty
-		"/etc/passwd",                // absolute
-		"../secrets/main.go",         // traversal up
-		"exercises/../../etc/passwd", // traversal escaping root
-		"exercises/./variables1",     // non-canonical
-		"notexercises/main.go",       // outside root
-		"foo/exercises/main.go",      // root not a prefix
+		"",                           // 空
+		"/etc/passwd",                // 绝对路径
+		"../secrets/main.go",         // 向上遍历
+		"exercises/../../etc/passwd", // 逃出根目录的遍历
+		"exercises/./variables1",     // 非规范形式
+		"notexercises/main.go",       // 根目录之外
+		"foo/exercises/main.go",      // 根目录不是前缀
 	}
 	for _, p := range invalid {
 		if err := validatePath(p); err == nil {

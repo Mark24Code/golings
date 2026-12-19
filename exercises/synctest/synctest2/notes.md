@@ -1,47 +1,42 @@
-## synctest2 — virtual time
+## synctest2 — 虚拟时间
 
 ```go
 go func() {
     time.Sleep(time.Hour)
     close(done)
 }()
-<-done // block here, so the bubble advances its fake clock an hour
-// time.Since(start) == time.Hour, instantly
+<-done // 阻塞在这里，这样气泡会把假时钟推进一小时
+// time.Since(start) == time.Hour，瞬间完成
 ```
 
-**Why it works**
+**为什么可行**
 
-- Inside a synctest bubble, time is **virtual**: when *every* goroutine (including
-  the test's) is durably blocked, the fake clock jumps to the next pending timer.
-  The one-hour sleep then completes immediately — but only once the test
-  goroutine itself blocks.
+- 在 synctest 气泡内，时间是**虚拟的**：当*每个* goroutine（包括测试的）都持久
+  阻塞时，假时钟会跳到下一个待触发的定时器。一小时的休眠随后立即完成——但前提是
+  测试 goroutine 自己阻塞。
 
-**Under the hood**
+**底层原理**
 
-- The rule is precise: nothing can happen at the current instant if every bubbled
-  goroutine is waiting on something only another bubbled goroutine could deliver,
-  so the clock may safely skip ahead. `time.Now`, `time.Sleep`, `time.After`,
-  timers, tickers and `context` deadlines all read this bubble clock, which
-  starts at a fixed instant — so timestamps are reproducible too.
+- 规则很精确：如果每个气泡内 goroutine 都在等待只有另一个气泡内 goroutine 才能
+  送达的东西，那么在当前瞬间什么也不可能发生，所以时钟可以安全地向前跳过。
+  `time.Now`、`time.Sleep`、`time.After`、定时器、ticker 和 `context` 截止时间
+  都读取这个气泡时钟，它从一个固定时刻开始——所以时间戳也是可复现的。
 
-**Common mistake**
+**常见错误**
 
-- Asserting on elapsed time without blocking, which is the bug as written here.
-  The test goroutine is runnable, so the bubble is not fully blocked, the clock
-  never advances, and `time.Since(start)` is 0. Busy CPU work has the same
-  effect — the fake clock does not make computation instant.
+- 不阻塞就对经过时间做断言，这正是这里按现状的 bug。测试 goroutine 是可运行的，
+  所以气泡没有完全阻塞，时钟永不推进，`time.Since(start)` 是 0。繁忙的 CPU 工作
+  有同样的效果——假时钟不会让计算变成瞬间完成。
 
-**Key detail:** the elapsed time is **exactly** `time.Hour`, not approximately.
-That is what makes cache expiry, retry backoff, rate limiters, heartbeats and
-graceful-shutdown grace periods testable at all: microsecond runtime, zero
-flake, and a schedule that is identical on every machine.
+**关键细节：** 经过的时间**恰好**是 `time.Hour`，而不是近似值。这正是缓存过期、
+重试退避、限流器、心跳和优雅关闭宽限期终于可测的原因：微秒级运行时间、零偶发
+失败，以及在每台机器上都相同的调度。
 
-**See also:** synctest1 (`Wait` and the bubble) · context2 (deadlines you can now
-test) · select2 (`time.After` under a real clock) · the
-[synctest chapter](../README.md)
+**另见：** synctest1（`Wait` 与气泡）· context2（你现在可以测试的截止时间）·
+select2（真实时钟下的 `time.After`）· [synctest 章节](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — testing/synctest: https://pkg.go.dev/testing/synctest
-- Go blog — Testing concurrent code with synctest: https://go.dev/blog/synctest
-- Go issue #67434 — the proposal: https://github.com/golang/go/issues/67434
+- Go 博客 — 用 synctest 测试并发代码: https://go.dev/blog/synctest
+- Go issue #67434 — 提案: https://github.com/golang/go/issues/67434

@@ -1,7 +1,7 @@
-// applied2 — a concurrency-safe store
-// Integrate several ideas at once: a map for storage, a sync.Mutex for safety,
-// methods for the API, and a sentinel error for the missing-key case.
-// Implement Set.
+// applied2 — 并发安全的存储
+// 一次整合多个想法：用映射存储、用 sync.Mutex 保证安全、
+// 用方法提供 API，并用哨兵错误处理键缺失的情况。
+// 实现 Set。
 
 // I AM NOT DONE
 package main_test
@@ -12,10 +12,10 @@ import (
 	"testing"
 )
 
-// ErrNotFound is returned by Get when a key is absent.
+// ErrNotFound 在键不存在时由 Get 返回。
 var ErrNotFound = errors.New("key not found")
 
-// Store is a concurrency-safe string->int map.
+// Store 是一个并发安全的 string->int 映射。
 type Store struct {
 	mu sync.Mutex
 	m  map[string]int
@@ -25,12 +25,12 @@ func NewStore() *Store {
 	return &Store{m: make(map[string]int)}
 }
 
-// Set stores v under key, safely for concurrent callers.
+// Set 把 v 存到 key 下，对并发调用方是安全的。
 func (s *Store) Set(key string, v int) {
-	// FIXME: lock the mutex (defer unlock), then store the value.
+	// FIXME：锁定互斥锁（并 defer 解锁），然后存储值。
 }
 
-// Get returns the value for key, or ErrNotFound if it is absent.
+// Get 返回 key 对应的值，若不存在则返回 ErrNotFound。
 func (s *Store) Get(key string) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

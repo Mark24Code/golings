@@ -1,126 +1,123 @@
-# Arrays
+# 数组
 
-An array in Go is a fixed-length sequence whose **length is part of its type**.
-`[3]int` and `[4]int` are two different types: a function taking one will not
-accept the other, and there is no growing, appending, or resizing. Arrays are
-also **values** — assigning one or passing it to a function copies every element.
+Go 中的数组是固定长度的序列，其**长度是类型的一部分**。
+`[3]int` 和 `[4]int` 是两个不同的类型：接收其中一个的函数不会
+接受另一个，而且没有增长、追加或调整大小。数组也是
+**值**——赋值或传给函数会复制每一个元素。
 
-That combination makes arrays rare in everyday Go. Slices, the next chapter, are
-what you actually use. Arrays are worth understanding anyway, because every
-slice is a window onto one, and because the value semantics that make arrays
-awkward are exactly what make them useful in the few places they belong.
+这种组合让数组在日常 Go 中很罕见。下一章的切片才是
+你实际会用的东西。但还是值得理解数组，因为每个切片都是
+它的一个窗口，而且让数组显得笨拙的值语义，恰恰也是它们在
+少数适合的场合中有用之处。
 
-## 1. Declaring and indexing
+## 1. 声明与索引
 
 ```go
-var a [3]int                       // zero valued: [0 0 0]
+var a [3]int                       // 零值：[0 0 0]
 colors := [3]string{"red", "green", "blue"}
-auto := [...]int{1, 2, 3}          // length inferred: [3]int
-sparse := [5]int{2: 7}             // index 2 set, rest zero: [0 0 7 0 0]
+auto := [...]int{1, 2, 3}          // 长度推断：[3]int
+sparse := [5]int{2: 7}             // 设置索引 2，其余为零：[0 0 7 0 0]
 ```
 
-Indexing is zero-based, so a length-3 array runs `a[0]`, `a[1]`, `a[2]` — the
-last index is `len(a)-1`, which is `arrays1`'s whole point. Go checks bounds:
-an index the compiler can see is out of range fails the build, and one it cannot
-(a variable index) panics at run time with `index out of range [3] with length 3`
-rather than reading someone else's memory.
+索引从零开始，所以长度为 3 的数组有 `a[0]`、`a[1]`、`a[2]`——
+最后一个索引是 `len(a)-1`，这正是 `arrays1` 的全部要点。Go 检查边界：
+编译器能看出越界的索引会让构建失败，而它看不出的
+（变量索引）会在运行时 panic，消息为 `index out of range [3] with length 3`，
+而不是读取别人的内存。
 
-`len(a)` is a compile-time constant for an array, because the length is in the
-type.
+对数组来说 `len(a)` 是编译期常量，因为长度就在
+类型里。
 
-## 2. One type, all the way down
+## 2. 一种类型，贯穿始终
 
 ```go
-names := [4]string{"John", "Maria", "Carl", 10}   // does not compile
+names := [4]string{"John", "Maria", "Carl", 10}   // 无法编译
 ```
 
-Every element has the element type — `arrays2` puts an untyped `10` where a
-`string` belongs, and there is no coercion to save it. A collection of mixed
-types needs `[]any` (and then type assertions to get anything back out), or, far
-better, a struct with named fields.
+每个元素都是元素类型——`arrays2` 把无类型的 `10` 放在
+`string` 该在的地方，没有任何强制转换能救它。混合类型的集合
+需要 `[]any`（然后要取回任何东西都需要类型断言），或者远为
+更好的具名字段结构体。
 
-## 3. Arrays are values, and that changes everything
+## 3. 数组是值，这改变了一切
 
 ```go
 a := [3]int{1, 2, 3}
-b := a          // full copy
+b := a          // 完整复制
 b[0] = 99
-// a is still [1 2 3]
+// a 仍然是 [1 2 3]
 
-func scale(arr [3]int) { arr[0] *= 2 }   // mutates the copy, not the caller's
+func scale(arr [3]int) { arr[0] *= 2 }   // 修改副本，而非调用者的
 ```
 
 ```ascii
-a := [3]int{1,2,3}      b := a          <- copies all 3 elements
+a := [3]int{1,2,3}      b := a          <- 复制全部 3 个元素
 
   a: [ 1 ][ 2 ][ 3 ]      b: [ 1 ][ 2 ][ 3 ]
-        (independent storage)
+        (独立存储)
 
-s := []int{1,2,3}       t := s          <- copies the header only
+s := []int{1,2,3}       t := s          <- 只复制头部
 
   s: ptr,len,cap ─┐
-  t: ptr,len,cap ─┴─► [ 1 ][ 2 ][ 3 ]   <- shared backing array
+  t: ptr,len,cap ─┴─► [ 1 ][ 2 ][ 3 ]   <- 共享底层数组
 ```
 
 ```mermaid
 flowchart LR
-  subgraph Array["array: copy on assign"]
+  subgraph Array["array：赋值时复制"]
     A["a: 1 2 3"]
-    B["b: 1 2 3 (own storage)"]
+    B["b: 1 2 3（独立存储）"]
   end
-  subgraph Slice["slice: shares the backing array"]
+  subgraph Slice["slice：共享底层数组"]
     S["s: ptr len cap"] --> D["1 2 3"]
     T["t: ptr len cap"] --> D
   end
 ```
 
-This is the difference people trip over when they move on to slices, so it is
-worth meeting here first: **an array copies, a slice shares.** Passing a large
-array by value copies the whole thing on every call — pass `*[N]T` or use a
-slice when that matters.
+这正是人们转向切片时容易绊倒的差别，所以值得先在这里遇到：
+**数组复制，切片共享。** 按值传大数组会在每次调用时复制整个数组——
+当这有影响时，传 `*[N]T` 或使用切片。
 
-Two useful consequences of arrays being values: they are **comparable** with
-`==` when their element type is (slices are not, and need `slices.Equal`), and
-they can be **map keys** (slices cannot).
+数组是值的两个有用推论：当元素类型可比较时它们可以用 `==`
+**比较**（切片不行，需要 `slices.Equal`），而且它们可以作为
+**映射键**（切片不行）。
 
-## 4. When to use an array
+## 4. 何时使用数组
 
-- A fixed-size buffer whose size is part of the contract: `[16]byte` for a
-  digest, `[4]byte` for an IPv4 address.
-- A value you want copied on assignment, or compared with `==`.
-- A map key that groups several values.
-- The backing store you slice from: `arr[:]` produces a slice over the array.
+- 大小是契约一部分的固定大小缓冲区：摘要用 `[16]byte`，
+  IPv4 地址用 `[4]byte`。
+- 你希望在赋值时复制，或用 `==` 比较的值。
+- 分组多个值的映射键。
+- 你从中切片的底层存储：`arr[:]` 在数组之上产生一个切片。
 
-Everywhere else — anything that grows, anything read from input, anything
-returned in an unknown quantity — the answer is a slice.
+其他所有地方——任何会增长的、从输入读取的、以未知数量
+返回的——答案都是切片。
 
-## Gotchas
+## 常见陷阱
 
-- **`[3]int` and `[4]int` are different types.** A function cannot take "an
-  array of ints" generically; that is what `[]int` is for.
-- **The last index is `len-1`.** Off-by-one here is a compile error for constant
-  indexes and a panic for variable ones.
-- **Passing an array copies it.** Mutations inside the function are invisible
-  outside.
-- **`len` is fixed and known at compile time** — there is no `append` for
-  arrays.
-- **`arr[:]` shares**: the slice you take from an array points at that array's
-  storage, so writing through the slice changes the array.
+- **`[3]int` 和 `[4]int` 是不同类型。** 函数不能泛泛地接受“一个
+  int 数组”；那是 `[]int` 的用途。
+- **最后一个索引是 `len-1`。** 这里的差一错误对常量
+  索引是编译错误，对变量索引是 panic。
+- **传数组会复制它。** 函数内的修改在外部不可见。
+- **`len` 是固定的，编译期可知**——数组没有 `append`。
+- **`arr[:]` 会共享**：你从数组取的切片指向该数组的
+  存储，所以通过切片写入会改变数组。
 
-## The exercises
+## 练习列表
 
-- **arrays1** — return the first and last elements of a `[3]string`; the last
-  index is 2, not 3.
-- **arrays2** — an array holds one element type; `10` cannot sit among strings.
+- **arrays1** — 返回 `[3]string` 的第一个和最后一个元素；最后一个
+  索引是 2，不是 3。
+- **arrays2** — 数组只容纳一种元素类型；`10` 不能混在字符串中。
 
-## Source references
+## 来源参考
 
-- [Go spec: Array types](https://go.dev/ref/spec#Array_types) ·
-  [Index expressions](https://go.dev/ref/spec#Index_expressions)
-- [Go blog: Arrays, slices (and strings)](https://go.dev/blog/slices) — the
-  value-vs-view distinction, from the source
-- [pkg.go.dev: slices.Equal](https://pkg.go.dev/slices#Equal)
-- [A Tour of Go: Arrays](https://go.dev/tour/moretypes/6)
+- [Go 语言规范：数组类型](https://go.dev/ref/spec#Array_types) ·
+  [索引表达式](https://go.dev/ref/spec#Index_expressions)
+- [Go 博客：数组、切片（和字符串）](https://go.dev/blog/slices) —
+  值与视图的区别，出自官方文档
+- [pkg.go.dev：slices.Equal](https://pkg.go.dev/slices#Equal)
+- [Go 语言之旅：数组](https://go.dev/tour/moretypes/6)
 
-**Next: [slices](../slices/) →** — the growable view over an array, and the
-header that makes it behave so differently.
+**下一章：[slices](../slices/) →** — 数组之上可增长的视图，以及让
+它表现如此不同的那个头部。

@@ -1,6 +1,6 @@
 // pointers2
-// Passing a *struct lets a function mutate the caller's struct. Go
-// auto-dereferences, so you write a.Field even when a is a pointer.
+// 传递 *struct 可以让函数修改调用者的结构体。Go 会
+// 自动解引用，所以即使 a 是指针，你也可以直接写 a.Field。
 
 // I AM NOT DONE
 package main_test
@@ -11,9 +11,9 @@ type Account struct {
 	Balance int
 }
 
-// deposit adds amount to the account's balance, mutating the original.
+// deposit 将 amount 加到账户余额上，修改原始账户。
 func deposit(a *Account, amount int) {
-	// FIXME: add amount to the balance via the pointer.
+	// FIXME：通过指针将 amount 加到余额上。
 }
 
 func TestDeposit(t *testing.T) {

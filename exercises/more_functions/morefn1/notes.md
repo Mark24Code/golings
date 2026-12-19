@@ -1,40 +1,40 @@
-## morefn1 — recursion needs a base case
+## morefn1 — 递归需要基本情况
 
 ```go
 func factorial(n int) int {
     if n <= 1 {
-        return 1 // base case: stops the recursion
+        return 1 // 基本情况：停止递归
     }
     return n * factorial(n-1)
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Each call reduces `n` by one until it reaches the base case, which returns
-  without recursing. The stack then unwinds, multiplying on the way back out:
-  `4 * (3 * (2 * 1))`.
+- 每次调用都把 `n` 减一，直到到达基本情况，它不递归直接返回。
+  然后栈回溯展开，在返回途中相乘：
+  `4 * (3 * (2 * 1))`。
 
-**Under the hood**
+**底层原理**
 
-- Every call gets its own frame holding its own `n`. A goroutine starts with a
-  2 KB stack and the runtime grows it by allocating a larger one and copying, so
-  depth is bounded by a limit (1 GB on 64-bit), not a small fixed count. Go does
-  **not** do tail-call elimination: `return f(n-1)` still costs a frame.
+- 每次调用都有自己的帧，保存自己的 `n`。goroutine 以 2 KB 的栈开始，
+  运行时通过分配更大的栈并复制来增长它，所以深度受限于一个上限
+  （64 位为 1 GB），而不是很小的固定数量。Go **不做**尾调用消除：
+  `return f(n-1)` 仍然消耗一帧。
 
-**Common mistake**
+**常见错误**
 
-- A base case the argument never hits — recursing on `n-2` from an odd `n`, or
-  forgetting `n <= 1` and testing only `n == 1`. The result is not a hang but
-  `fatal error: stack overflow` after the stack limit is reached.
+- 参数永远达不到的基本情况——从奇数 `n` 递归 `n-2`，或者
+  忘记 `n <= 1` 只测试 `n == 1`。结果不是挂起，而是在达到栈上限后
+  `fatal error: stack overflow`。
 
-**Key detail:** use recursion for genuinely recursive shapes — trees, directory
-walks, parsers. A linear sequence is clearer and cheaper as a loop.
+**关键细节：** 把递归用于真正递归的结构——树、目录遍历、
+解析器。线性序列写成循环更清晰也更廉价。
 
-**See also:** morefn2 (variadic) · functions4 (return types) ·
-the [chapter](../README.md)
+**另见：** morefn2（可变参数）· functions4（返回类型）·
+[章节](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Function declarations: https://go.dev/ref/spec#Function_declarations
-- Go by Example — Recursion: https://gobyexample.com/recursion
+- Go 语言规范 — 函数声明：https://go.dev/ref/spec#Function_declarations
+- Go by Example — 递归：https://gobyexample.com/recursion

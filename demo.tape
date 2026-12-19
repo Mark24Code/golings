@@ -1,4 +1,4 @@
-# File used to generate the demo GIF
+# 用于生成演示 GIF 的文件
 
 Output misc/demo.gif
 

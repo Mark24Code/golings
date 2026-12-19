@@ -1,21 +1,21 @@
 // modern1
-// Go 1.21 added built-in min and max (any ordered type, two or more args) and
-// clear (empties a map or zeroes a slice). No import needed.
+// Go 1.21 新增了内置的 min 和 max（任意有序类型，两个或更多参数）以及
+// clear（清空映射或将切片置零）。无需 import。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// bounds returns the smallest and largest of three ints.
+// bounds 返回三个整数中的最小值和最大值。
 func bounds(a, b, c int) (lo, hi int) {
-	// FIXME: use the built-in min and max.
+	// FIXME：使用内置的 min 和 max。
 	return 0, 0
 }
 
-// wipe empties the map in place.
+// wipe 原地清空映射。
 func wipe(m map[string]int) {
-	// FIXME: use the built-in clear.
+	// FIXME：使用内置的 clear。
 }
 
 func TestBounds(t *testing.T) {

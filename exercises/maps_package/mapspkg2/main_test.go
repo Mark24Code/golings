@@ -1,16 +1,16 @@
 // mapspkg2
-// maps.DeleteFunc(m, pred) (Go 1.21) removes every entry for which pred(k, v) is
-// true, in a single pass — no collect-the-keys-then-delete two-step needed.
+// maps.DeleteFunc(m, pred)（Go 1.21）以单趟删除 pred(k, v) 为
+// 真的每个条目——不再需要先收集键再删除的两步做法。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// dropExpired removes every entry whose value (a TTL) is <= 0.
+// dropExpired 删除每个值（TTL）<= 0 的条目。
 func dropExpired(m map[string]int) {
-	// FIXME: this collects the keys to remove but never deletes them. Replace
-	// the whole loop with one call (add import "maps"):
+	// FIXME：这里收集了要删除的键但从未删除它们。用一个调用替换
+	// 整个循环（添加 import "maps"）：
 	//   maps.DeleteFunc(m, func(k string, v int) bool { return v <= 0 })
 	var expired []string
 	for k, v := range m {

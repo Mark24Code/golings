@@ -1,7 +1,7 @@
 // concurrent2
-// Make the tests pass!
+// 让测试通过！
 //
-// Safely increment a counter from many goroutines.
+// 从多个 goroutine 安全地递增计数器。
 
 // I AM NOT DONE
 package main_test
@@ -26,7 +26,7 @@ func updateCounter() int {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			counter++ // Many goroutines trying to update the counter? We need some protection here!
+			counter++ // 很多 goroutine 都试图更新计数器？我们需要在这里加点保护！
 		}()
 	}
 	wg.Wait()

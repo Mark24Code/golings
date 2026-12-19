@@ -1,22 +1,22 @@
 // mock1
-// A spy is a test double that records how it was called, so you can assert on it.
+// spy 是一种记录它如何被调用的测试替身，因此你可以对它进行断言。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// Notifier sends a message somewhere (email, Slack, …).
+// Notifier 把消息发送到某处（邮件、Slack 等）。
 type Notifier interface {
 	Notify(msg string)
 }
 
-// Alert notifies when temp exceeds threshold, and stays silent otherwise.
+// Alert 在 temp 超过 threshold 时发出通知，否则保持静默。
 func Alert(n Notifier, temp, threshold int) {
-	// FIXME: only notify when the temperature is above the threshold.
+	// FIXME：只在温度高于阈值时通知。
 }
 
-// spyNotifier records every message it is asked to send.
+// spyNotifier 记录每一次被要求发送的消息。
 type spyNotifier struct{ messages []string }
 
 func (s *spyNotifier) Notify(msg string) { s.messages = append(s.messages, msg) }

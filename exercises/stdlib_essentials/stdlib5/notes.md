@@ -10,33 +10,30 @@ func parseAndDouble(s string) (int, error) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `strconv.Atoi` parses a string as an `int` and returns `(int, error)`. Checking
-  the error is what separates "the user typed nonsense" from "the user typed 0" —
-  both would otherwise look like the zero value.
+- `strconv.Atoi` 把字符串解析为 `int` 并返回 `(int, error)`。检查错误才能
+  区分“用户输入了乱码”和“用户输入了 0”——否则两者看起来都像是零值。
 
-**Under the hood**
+**底层原理**
 
-- The failure is a `*strconv.NumError` carrying the function name, the input, and
-  the underlying cause (`ErrSyntax` or `ErrRange`), so
-  `errors.Is(err, strconv.ErrRange)` distinguishes "not a number" from "too big
-  for an int".
+- 失败时返回的是 `*strconv.NumError`，其中携带函数名、输入内容以及底层原因
+  （`ErrSyntax` 或 `ErrRange`），所以 `errors.Is(err, strconv.ErrRange)` 可以
+  区分“不是数字”和“对 int 来说太大”。
 
-**Common mistake**
+**常见错误**
 
-- Using `string(65)` to render a number. That is a **rune conversion** producing
-  `"A"`; `strconv.Itoa(65)` gives `"65"`. `go vet` flags the former.
+- 用 `string(65)` 渲染数字。那是 **rune 转换**，产生 `"A"`；
+  `strconv.Itoa(65)` 得到 `"65"`。`go vet` 会对前者报警。
 
-**Key detail:** `strconv.Itoa`/`Atoi` are several times faster than
-`fmt.Sprintf("%d", n)` / `fmt.Sscanf` and say exactly what they do. The package
-also has `ParseFloat`, `ParseBool`, `ParseInt` (with base and bit size), and
-`Quote`.
+**关键细节：** `strconv.Itoa`/`Atoi` 比 `fmt.Sprintf("%d", n)` / `fmt.Sscanf`
+快好几倍，而且准确表达其意图。该包还提供 `ParseFloat`、`ParseBool`、
+`ParseInt`（带进制和位宽）以及 `Quote`。
 
-**See also:** errors1 (returning errors) · primitive_types5 (numeric types) ·
-cli1 (parsing user input) · the [chapter](../README.md)
+**另见：** errors1（返回错误）· primitive_types5（数值类型）·
+cli1（解析用户输入）· [本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — strconv: https://pkg.go.dev/strconv
 - pkg.go.dev — strconv.NumError: https://pkg.go.dev/strconv#NumError

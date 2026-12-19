@@ -1,7 +1,7 @@
 // primitive_types3
-// Make me compile!
+// 让我编译通过！
 //
-// Declare the variables passed to Printf.
+// 声明传给 Printf 的变量。
 
 // I AM NOT DONE
 package main

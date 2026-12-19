@@ -16,8 +16,8 @@ func TestStatusString(t *testing.T) {
 	}
 }
 
-// A non-existent / non-compiling exercise must report StatusFailing (Verify
-// always runs the exercise rather than short-circuiting on the marker).
+// 不存在 / 无法编译的练习必须报告 StatusFailing（Verify 总是运行
+// 练习，而不是根据标记短路）。
 func TestVerifyMissingFails(t *testing.T) {
 	e := Exercise{Name: "ghost", Path: "does/not/exist/main.go", Mode: "compile"}
 	status, _ := e.Verify()

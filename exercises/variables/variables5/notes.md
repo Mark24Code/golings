@@ -1,36 +1,34 @@
-## variables5 — constants must be initialized
+## variables5 — 常量必须初始化
 
 ```go
 const Pi = 3.14
 ```
 
-**Why it works**
+**为什么可行**
 
-- `const Pi` with no value is illegal — unlike a `var`, a constant has **no zero
-  value** to fall back on. A constant's value must be known at declaration.
+- 没有值的 `const Pi` 是不合法的 —— 与 `var` 不同，常量**没有零值**可退而
+  求其次。常量的值必须在声明时已知。
 
-**Under the hood**
+**底层原理**
 
-- A constant is not stored anywhere; the compiler substitutes its value at every
-  use. An *untyped* constant like this one also carries far more precision than
-  any machine type while expressions are folded, and only takes a type when it
-  is assigned or passed somewhere — which is why `Pi` works as a `float32` and
-  a `float64` without conversion.
+- 常量不存储在任何地方；编译器在每次使用处替换它的值。像这样的*无类型*
+  常量在表达式折叠期间还携带远高于任何机器类型的精度，只有在被赋值或传递到
+  某处时才获得类型 —— 这就是 `Pi` 无需转换即可作为 `float32` 和 `float64`
+  使用的原因。
 
-**Common mistake**
+**常见错误**
 
-- `const start = time.Now()` — a function call is not a constant expression.
-  Constants come from literals, other constants, `iota`, and operators over
-  them. Anything computed at run time is a `var`.
+- `const start = time.Now()` —— 函数调用不是常量表达式。常量来自字面量、
+  其他常量、`iota` 以及作用于它们的运算符。任何在运行时计算的内容都是
+  `var`。
 
-**Key detail:** `const` is for values that are fixed **and** knowable at compile
-time. That is a narrower set than "never changes at run time" — a lookup table
-built at startup is still a `var`.
+**关键细节：**`const` 用于在编译期既固定**又**可知的值。这比“运行时永不改变”
+的范围更窄 —— 在启动时构建的查找表仍然是 `var`。
 
-**See also:** variables6 (immutability) · enums1 (`iota`) ·
-the [chapter](../README.md)
+**另见：**variables6（不可变性）· enums1（`iota`）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Constant declarations: https://go.dev/ref/spec#Constant_declarations
-- Go blog — Constants: https://go.dev/blog/constants
+- Go 规范 — 常量声明：https://go.dev/ref/spec#Constant_declarations
+- Go 博客 — 常量：https://go.dev/blog/constants

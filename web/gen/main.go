@@ -1,6 +1,6 @@
-// Command gen renders the golings catalog data (catalog.ts, per-exercise
-// detail markdown, redirects) from info.toml + exercise sources + per-topic
-// READMEs. Run from the repo root: `go run ./web/gen`.
+// Command gen 根据 info.toml + 练习源码 + 每个主题的
+// README 生成 golings 目录数据（catalog.ts、每个练习的详情
+// Markdown、重定向）。从仓库根目录运行：`go run ./web/gen`。
 package main
 
 import (
@@ -20,37 +20,37 @@ import (
 
 const (
 	infoFile    = "info.toml"
-	legacyDir   = "web/src/content/docs/curriculum" // retired pages, absorbed by /catalog — removed if present
-	dataDir     = "web/src/data"                    // catalog.ts + redirects for /catalog
-	detailsDir  = "web/src/data/lesson-details"     // per-exercise detail markdown
-	seriesDir   = "web/src/content/docs/series"     // retired chapter pages — removed if present
-	chaptersDir = "web/src/data/chapters"           // per-topic chapter markdown for the catalog
+	legacyDir   = "web/src/content/docs/curriculum" // 已退役页面，已并入 /catalog —— 存在则移除
+	dataDir     = "web/src/data"                    // catalog.ts + /catalog 的重定向
+	detailsDir  = "web/src/data/lesson-details"     // 每个练习的详情 Markdown
+	seriesDir   = "web/src/content/docs/series"     // 已退役章节页面 —— 存在则移除
+	chaptersDir = "web/src/data/chapters"           // 目录用的每个主题章节 Markdown
 	exerciseR   = "exercises"
 )
 
-// tier groups topics into a beginner→advanced section (mirrors CURRICULUM.md).
+// tier 将主题分组为从入门到高级的章节（镜像 CURRICULUM.md）。
 type tier struct {
 	name   string
 	topics []string
 }
 
 var tiers = []tier{
-	{"Beginner · Fundamentals", []string{"variables", "primitive_types", "if", "switch", "functions", "more_functions", "strings"}},
-	{"Beginner · Collections & Loops", []string{"arrays", "slices", "loops", "maps", "range"}},
-	{"Intermediate · Types & Methods", []string{"structs", "pointers", "methods", "interfaces", "enums", "type_aliases"}},
-	{"Intermediate · Functions & Errors", []string{"anonymous_functions", "defer", "errors", "testing"}},
-	{"Intermediate · Generics & Modern Go", []string{"generics", "modern", "iterators"}},
-	{"Intermediate · Packages & Modules", []string{"modules"}},
-	{"Intermediate · Testable Design", []string{"dependency_injection", "mocking"}},
-	{"Advanced · Concurrency", []string{"concurrent", "channels", "select", "sync", "context", "concurrency_patterns", "goroutine_safety", "synctest"}},
-	{"Advanced · Standard Library & I/O", []string{"stdlib_essentials", "maps_package", "structured_logging", "reflection", "unsafe_pkg", "files", "http_client"}},
-	{"Advanced · Building Applications", []string{"http_server", "http_server_advanced", "cli"}},
-	{"Advanced · Testing & Applied", []string{"testing_advanced", "profiling", "applied"}},
-	{"Capstone · Log-Ingest Service", []string{"capstone"}},
-	{"Systems · The byox On-Ramp", []string{"net_tcp", "binary_encoding", "process_control"}},
+	{"入门 · 基础", []string{"variables", "primitive_types", "if", "switch", "functions", "more_functions", "strings"}},
+	{"入门 · 集合与循环", []string{"arrays", "slices", "loops", "maps", "range"}},
+	{"中级 · 类型与方法", []string{"structs", "pointers", "methods", "interfaces", "enums", "type_aliases"}},
+	{"中级 · 函数与错误", []string{"anonymous_functions", "defer", "errors", "testing"}},
+	{"中级 · 泛型与现代 Go", []string{"generics", "modern", "iterators"}},
+	{"中级 · 包与模块", []string{"modules"}},
+	{"中级 · 可测试设计", []string{"dependency_injection", "mocking"}},
+	{"高级 · 并发", []string{"concurrent", "channels", "select", "sync", "context", "concurrency_patterns", "goroutine_safety", "synctest"}},
+	{"高级 · 标准库与 I/O", []string{"stdlib_essentials", "maps_package", "structured_logging", "reflection", "unsafe_pkg", "files", "http_client"}},
+	{"高级 · 构建应用", []string{"http_server", "http_server_advanced", "cli"}},
+	{"高级 · 测试与应用", []string{"testing_advanced", "profiling", "applied"}},
+	{"毕业项目 · 日志摄取服务", []string{"capstone"}},
+	{"系统 · byox 入门", []string{"net_tcp", "binary_encoding", "process_control"}},
 }
 
-// tierColors gives every topic in a tier the same chip color on /catalog.
+// tierColors 为同一 tier 中的每个主题在 /catalog 上提供相同的芯片颜色。
 var tierColors = []string{
 	"#4fa86d", "#3b9eff", "#7c6af5", "#d29922", "#9b5de5",
 	"#1f8a9c", "#c53030", "#e36f0e", "#db6d28", "#e85d9f",
@@ -74,14 +74,14 @@ func run() error {
 		byTopic[t] = append(byTopic[t], e)
 	}
 
-	// Every topic must be placed in a tier, or its exercises silently vanish
-	// from the site (this happened to the 9 Phase-5 topics).
+	// 每个主题都必须归入某个 tier，否则它的练习会从站点上
+	// 悄悄消失（9 个 Phase-5 主题曾发生过这种情况）。
 	if err := checkCoverage(byTopic); err != nil {
 		return err
 	}
 
-	// The old per-topic curriculum pages were absorbed by /catalog (see the
-	// redirects) — clear them out of stale checkouts so they don't build.
+	// 旧的按主题课程页面已并入 /catalog（见重定向）——
+	// 从过时的检出中清除它们，避免它们被构建。
 	if err := os.RemoveAll(legacyDir); err != nil {
 		return err
 	}
@@ -95,12 +95,12 @@ func run() error {
 	return writeRedirects()
 }
 
-// writeChapters renders each topic README as chapter markdown for the catalog
-// modal. The README stays the single source: the TUI and GitHub read it
-// directly, the site reads this rendering of it.
+// writeChapters 将每个主题 README 渲染为目录弹窗用的章节 Markdown。
+// README 仍是唯一来源：TUI 和 GitHub 直接读取它，
+// 站点读取的是它的这份渲染结果。
 func writeChapters() error {
-	// /series/* pages were folded into the catalog — drop them from stale
-	// checkouts so they don't build.
+	// /series/* 页面已并入目录 —— 从过时的检出中移除它们，
+	// 避免它们被构建。
 	if err := os.RemoveAll(seriesDir); err != nil {
 		return err
 	}
@@ -128,10 +128,10 @@ func writeChapters() error {
 	return nil
 }
 
-// chapterHTML prepares a chapter for the catalog modal: neighbour links become
-// catalog deep links, and mermaid fences become the <pre class="mermaid"> the
-// modal's lazy mermaid pass renders (a fence would stay a code block, since the
-// modal injects its HTML after the page has loaded).
+// chapterHTML 为目录弹窗准备章节内容：相邻链接变成
+// 目录深链接，mermaid 围栏变成 <pre class="mermaid">，由
+// 弹窗的惰性 mermaid 渲染过程渲染（围栏会保持为代码块，因为
+// 弹窗在页面加载后才注入 HTML）。
 func chapterHTML(md string) string {
 	md = topicLink.ReplaceAllString(md, "](/catalog/?chapter=$1)")
 	return mermaidFence.ReplaceAllStringFunc(md, func(block string) string {
@@ -140,22 +140,22 @@ func chapterHTML(md string) string {
 	})
 }
 
-// escapeHTML escapes the three characters that would otherwise end the <pre>
-// early or be read as markup. Mermaid parses the element's text content, so it
-// sees the original characters back.
+// escapeHTML 转义那三个字符，否则它们可能提前结束 <pre>
+// 或被当作标记解析。Mermaid 解析元素的文本内容，因此
+// 它能看到还原的原始字符。
 func escapeHTML(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(s)
 }
 
-// Link rewrites applied to chapters and notes on their way to the catalog.
+// 应用于章节和笔记、在进入目录前的链接重写。
 var (
 	topicLink    = regexp.MustCompile(`\]\(\.\./([a-z_]+)/\)`)
 	readmeLink   = regexp.MustCompile(`\]\(\.\./README\.md\)`)
 	mermaidFence = regexp.MustCompile("(?s)```mermaid\n(.*?)```")
 )
 
-// writeRedirects maps the retired curriculum URLs onto the catalog so old
-// links keep working: topic pages deep-link into the topic filter.
+// writeRedirects 将已退役的课程 URL 映射到目录，使旧链接
+// 继续可用：主题页面深链接到主题过滤器。
 func writeRedirects() error {
 	m := map[string]string{"/curriculum/": "/catalog/"}
 	for _, ti := range tiers {
@@ -170,7 +170,7 @@ func writeRedirects() error {
 	return os.WriteFile(filepath.Join(dataDir, "curriculum-redirects.json"), append(out, '\n'), 0o644)
 }
 
-// checkCoverage fails when info.toml has a topic the tiers table doesn't place.
+// checkCoverage 在 info.toml 有 tiers 表未归类的主题时失败。
 func checkCoverage(byTopic map[string][]exercises.Exercise) error {
 	placed := map[string]bool{}
 	for _, ti := range tiers {
@@ -191,10 +191,10 @@ func checkCoverage(byTopic map[string][]exercises.Exercise) error {
 	return nil
 }
 
-// writeCatalog emits the /catalog data: src/data/catalog.ts (typed entries the
-// page renders at build time) and src/data/lesson-details/<name>.md (source,
-// hint and solution, fetched into the modal on demand so spoilers never load
-// with the table).
+// writeCatalog 生成 /catalog 数据：src/data/catalog.ts（页面在
+// 构建时渲染的类型化条目）和 src/data/lesson-details/<name>.md
+// （源码、提示和解答，按需获取到弹窗中，使剧透永远不会随表格
+// 加载）。
 func writeCatalog(byTopic map[string][]exercises.Exercise) error {
 	if err := os.RemoveAll(detailsDir); err != nil {
 		return err
@@ -204,7 +204,7 @@ func writeCatalog(byTopic map[string][]exercises.Exercise) error {
 	}
 
 	var b strings.Builder
-	b.WriteString("// AUTO-GENERATED by `go run ./web/gen` from info.toml — do not hand-edit.\n\n")
+	b.WriteString("// 由 `go run ./web/gen` 根据 info.toml 自动生成——请勿手动编辑。\n\n")
 	b.WriteString("export type CatalogEntry = {\n")
 	b.WriteString("  topic: string;\n  slug: string;\n  mode: 'compile' | 'test';\n")
 	b.WriteString("  description: string;\n  path: string;\n  play?: string;\n  playWasm?: true;\n  race?: true;\n};\n\n")
@@ -219,10 +219,10 @@ func writeCatalog(byTopic map[string][]exercises.Exercise) error {
 	}
 	b.WriteString("};\n\n")
 
-	// Playground snippets are refreshed out of band (`mise run playground-links`)
-	// because sharing needs the network and this generator must run offline in
-	// CI. An exercise edited since its last share has no current snippet, so it
-	// simply gets no link.
+	// playground 片段在带外刷新（`mise run playground-links`），
+	// 因为分享需要网络，而此生成器必须在 CI 中离线运行。
+	// 自上次分享后被编辑的练习没有当前片段，因此
+	// 它就不会获得链接。
 	links, err := play.LoadLinks()
 	if err != nil {
 		return err
@@ -253,9 +253,9 @@ func writeCatalog(byTopic map[string][]exercises.Exercise) error {
 	return os.WriteFile(filepath.Join(dataDir, "catalog.ts"), []byte(b.String()), 0o644)
 }
 
-// raceField marks an entry the race detector is load-bearing for. The
-// playground has no detector, so the catalog says so rather than letting a
-// green run in the browser read as a solved exercise.
+// raceField 标记一个 race detector 起关键作用的条目。
+// playground 没有检测器，所以目录会注明这一点，而不是
+// 让浏览器中的绿色运行被当成已解决的练习。
 func raceField(e exercises.Exercise) string {
 	if !e.Race {
 		return ""
@@ -263,9 +263,9 @@ func raceField(e exercises.Exercise) string {
 	return ", race: true"
 }
 
-// playFields renders the optional playground properties of a catalog entry.
-// playWasm marks the multi-file snippets only goplay.tools can run. A blocked
-// link renders nothing: the snippet exists but the playground cannot run it.
+// playFields 渲染目录条目可选的 playground 属性。
+// playWasm 标记只有 goplay.tools 能运行的多文件片段。被阻止的
+// 链接不渲染任何内容：片段存在但 playground 无法运行它。
 func playFields(l play.Link, linked bool) string {
 	if !linked || l.Blocked {
 		return ""
@@ -277,11 +277,11 @@ func playFields(l play.Link, linked bool) string {
 	return out
 }
 
-// writeDetail renders one exercise's modal content as markdown: the
-// broken-on-purpose source, then the hint and the worked solution (read from
-// the solution branch), each behind a <details> so opening the modal doesn't
-// spoil anything. All of it is generated here — nothing is maintained by hand
-// in the frontend.
+// writeDetail 将一个练习的弹窗内容渲染为 Markdown：
+// 故意损坏的源码，然后是提示和完整解答（从 solution 分支
+// 读取），每一项都放在 <details> 后面，因此打开弹窗不会
+// 剧透任何内容。所有内容都在这里生成——前端没有任何手工
+// 维护的内容。
 func writeDetail(e exercises.Exercise) error {
 	files, err := sourceFiles(e)
 	if err != nil {
@@ -291,8 +291,8 @@ func writeDetail(e exercises.Exercise) error {
 	var b strings.Builder
 	fmt.Fprintf(&b, "---\ntitle: %s\n---\n\n", e.Name)
 
-	// One accordion per part, in the order a learner meets them: the broken
-	// source is open, everything that gives the answer away starts closed.
+	// 每部分一个手风琴，按学习者遇到它们的顺序排列：
+	// 损坏的源码是打开的，所有会泄露答案的内容初始都是关闭的。
 	var src strings.Builder
 	for _, f := range files {
 		data, err := os.ReadFile(f)
@@ -301,11 +301,11 @@ func writeDetail(e exercises.Exercise) error {
 		}
 		fmt.Fprintf(&src, "```%s title=%q\n%s\n```\n\n", fence(f), title(e, f), strings.TrimRight(string(data), "\n"))
 	}
-	b.WriteString(section("What you start with", src.String(), true))
+	b.WriteString(section("初始代码", src.String(), true))
 
-	// Graded hints, gentlest first. Nudges are prose with `code` spans; the
-	// last level gives the answer away, often as a snippet, so it stays fenced
-	// and keeps the "Hint" title to read apart from the Solution card.
+	// 分级提示，先温和后直接。Nudge 是带 `code` 片段的散文；
+	// 最后一级会给出答案，通常是一个代码片段，因此它保持围栏形式，
+	// 并保留“提示”标题，以便与“解答”卡片区分开。
 	levels := e.HintLevels()
 	for i, l := range levels {
 		h := strings.TrimSpace(l.Text)
@@ -314,7 +314,7 @@ func writeDetail(e exercises.Exercise) error {
 		case i < len(levels)-1:
 			b.WriteString(section(l.Label, h+"\n", false))
 		default:
-			b.WriteString(section("Hint", "```text\n"+h+"\n```\n", false))
+			b.WriteString(section("提示", "```text\n"+h+"\n```\n", false))
 		}
 	}
 
@@ -327,22 +327,22 @@ func writeDetail(e exercises.Exercise) error {
 		fmt.Fprintf(&sol, "```%s title=%q\n%s\n```\n\n", fence(f), title(e, f), strings.TrimRight(data, "\n"))
 	}
 	if sol.Len() > 0 {
-		b.WriteString(section("Solution", sol.String(), false))
+		b.WriteString(section("解答", sol.String(), false))
 	}
 
-	// Teaching notes: annotated walk-through, gotchas and references. Closed by
-	// default like the solution, since they contain the answer.
+	// 教学笔记：带注释的讲解、常见陷阱和参考资料。默认
+	// 像解答一样关闭，因为它们包含答案。
 	if n := strings.TrimSpace(e.Notes()); n != "" {
 		n = readmeLink.ReplaceAllString(n, "](/catalog/?chapter="+topicOf(e.Path)+")")
-		b.WriteString(section("Explanation", exercises.StripFences(n, "ascii"), false))
+		b.WriteString(section("讲解", exercises.StripFences(n, "ascii"), false))
 	}
 
 	return os.WriteFile(filepath.Join(detailsDir, e.Name+".md"), []byte(b.String()), 0o644)
 }
 
-// sourceFiles lists what the modal shows: the exercise directory's Go files,
-// or for a module exercise every Go, go.mod and go.work file in its tree,
-// since the lesson is in the layout as much as in the code.
+// sourceFiles 列出弹窗显示的内容：练习目录中的 Go 文件，
+// 或者对于模块练习，其目录树中的每个 Go、go.mod 和 go.work
+// 文件，因为课程既在代码中也在布局中。
 func sourceFiles(e exercises.Exercise) ([]string, error) {
 	dir := filepath.Dir(e.Path)
 	if e.ModuleDir() == "" {
@@ -367,8 +367,8 @@ func sourceFiles(e exercises.Exercise) ([]string, error) {
 	return files, err
 }
 
-// title names a file relative to its exercise, so ledger/ledger.go and
-// go.mod read as the tree a learner sees.
+// title 命名相对于其练习的文件，使 ledger/ledger.go 和
+// go.mod 读起来像学习者看到的目录树。
 func title(e exercises.Exercise, f string) string {
 	rel, err := filepath.Rel(filepath.Dir(e.Path), f)
 	if err != nil {
@@ -384,8 +384,8 @@ func fence(f string) string {
 	return "text"
 }
 
-// section wraps one part of an exercise in a <details> the catalog styles as an
-// accordion card. Spoilers (hint, solution, explanation) stay closed.
+// section 将练习的一部分包裹在目录样式化为手风琴卡片的
+// <details> 中。剧透内容（提示、解答、讲解）保持关闭。
 func section(title, body string, open bool) string {
 	attr := ""
 	if open {
@@ -394,8 +394,8 @@ func section(title, body string, open bool) string {
 	return fmt.Sprintf("<details%s>\n<summary>%s</summary>\n\n%s\n</details>\n\n", attr, title, strings.TrimRight(body, "\n")+"\n")
 }
 
-// solutionRef is the first git ref that resolves to the solution branch, or
-// "" when none does (then the modal simply has no solution section).
+// solutionRef 是第一个能解析到 solution 分支的 git ref，
+// 如果没有则返回 ""（此时弹窗就没有解答部分）。
 var solutionRef = func() string {
 	for _, ref := range []string{"origin/solution", "solution"} {
 		if err := exec.Command("git", "rev-parse", "--verify", "--quiet", ref).Run(); err == nil {
@@ -406,7 +406,7 @@ var solutionRef = func() string {
 	return ""
 }()
 
-// solutionFile returns the worked version of path from the solution branch.
+// solutionFile 返回 path 在 solution 分支中的完成版本。
 func solutionFile(path string) (string, bool) {
 	if solutionRef == "" {
 		return "", false
@@ -418,7 +418,7 @@ func solutionFile(path string) (string, bool) {
 	return string(out), true
 }
 
-// js renders s as a JavaScript string literal.
+// js 将 s 渲染为 JavaScript 字符串字面量。
 func js(s string) string {
 	out, _ := json.Marshal(s)
 	return string(out)
@@ -426,9 +426,9 @@ func js(s string) string {
 
 var mdLink = regexp.MustCompile(`\[([^\]]+)\]\([^)]+\)`)
 
-// learnText returns the topic's opening prose as popover-ready plain text:
-// links unwrapped, paragraphs kept as blank-line breaks. Only the intro — the
-// rest of the chapter has its own page at /series/<topic>.
+// learnText 返回主题的开头说明文字，作为适合弹出层的纯文本：
+// 链接展开，段落保留为空行分隔。只取引言——
+// 章节的其余部分在 /series/<topic> 有自己的页面。
 func learnText(topic string) string {
 	var paras []string
 	for _, para := range strings.Split(intro(readme(topic)), "\n\n") {
@@ -442,8 +442,8 @@ func learnText(topic string) string {
 	return strings.Join(paras, "\n\n")
 }
 
-// intro returns a chapter's opening prose: everything before its first section
-// heading. It has to stand on its own — the catalog popover shows only this.
+// intro 返回章节的开头说明文字：第一个章节标题之前的
+// 所有内容。它必须能独立成立——目录弹窗只显示这些。
 func intro(body string) string {
 	if i := strings.Index(body, "\n## "); i >= 0 {
 		body = body[:i]
@@ -451,8 +451,8 @@ func intro(body string) string {
 	return strings.TrimSpace(body)
 }
 
-// readme returns the topic README with its leading H1 stripped (the popover
-// has a title already), or "" if there is no README.
+// readme 返回主题 README 并去掉开头的 H1（弹窗已有
+// 标题），没有 README 时返回 ""。
 func readme(topic string) string {
 	data, err := os.ReadFile(filepath.Join(exerciseR, topic, "README.md"))
 	if err != nil {
@@ -473,7 +473,67 @@ func topicOf(path string) string {
 	return path
 }
 
+// topicLabels 将主题 slug 映射到目录站点上显示的中文名称。
+var topicLabels = map[string]string{
+	"variables":            "变量",
+	"primitive_types":      "基本类型",
+	"if":                   "if 条件",
+	"switch":               "switch 分支",
+	"functions":            "函数",
+	"more_functions":       "更多函数",
+	"strings":              "字符串",
+	"arrays":               "数组",
+	"slices":               "切片",
+	"loops":                "循环",
+	"maps":                 "映射",
+	"range":                "range 遍历",
+	"structs":              "结构体",
+	"pointers":             "指针",
+	"methods":              "方法",
+	"interfaces":           "接口",
+	"enums":                "枚举",
+	"type_aliases":         "类型别名",
+	"anonymous_functions":  "匿名函数",
+	"defer":                "defer",
+	"errors":               "错误",
+	"testing":              "测试",
+	"generics":             "泛型",
+	"modern":               "现代 Go",
+	"iterators":            "迭代器",
+	"modules":              "模块与包",
+	"dependency_injection": "依赖注入",
+	"mocking":              "测试替身（Mock）",
+	"concurrent":           "并发（goroutine）",
+	"channels":             "通道",
+	"select":               "select",
+	"sync":                 "同步原语",
+	"context":              "Context",
+	"concurrency_patterns": "并发模式",
+	"goroutine_safety":     "goroutine 安全性",
+	"synctest":             "确定性时间（synctest）",
+	"stdlib_essentials":    "标准库要点",
+	"maps_package":         "maps 包",
+	"structured_logging":   "结构化日志（slog）",
+	"reflection":           "反射",
+	"unsafe_pkg":           "unsafe 包",
+	"files":                "文件",
+	"http_client":          "HTTP 客户端",
+	"http_server":          "HTTP 服务器",
+	"http_server_advanced": "高级 HTTP 服务器",
+	"cli":                  "CLI（flag）",
+	"testing_advanced":     "高级测试",
+	"profiling":            "性能分析",
+	"applied":              "综合应用",
+	"capstone":             "毕业项目",
+	"net_tcp":              "网络（TCP）",
+	"binary_encoding":      "二进制编码",
+	"process_control":      "进程控制",
+}
+
 func pretty(topic string) string {
+	if label, ok := topicLabels[topic]; ok {
+		return label
+	}
 	words := strings.Split(topic, "_")
 	for i, w := range words {
 		if w != "" {

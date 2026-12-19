@@ -1,61 +1,61 @@
-# HTTP client
+# HTTP 客户端
 
-`net/http` is a production HTTP client in the standard library — connection
-pooling, keep-alives, HTTP/2, redirects, and proxy support included. One
-exercise covers the shape; this chapter covers what a service needs beyond it.
+`net/http` 是标准库中生产级的 HTTP 客户端——包含连接池、keep-alive、
+HTTP/2、重定向和代理支持。一个练习涵盖了基本形态；本章涵盖服务在
+此之外还需要什么。
 
-## 1. The basic request
+## 1. 基本请求
 
 ```go
 resp, err := http.Get(url)
 if err != nil {
     return "", err
 }
-defer resp.Body.Close()          // ALWAYS
+defer resp.Body.Close()          // 始终如此
 
 body, err := io.ReadAll(resp.Body)
 ```
 
-`http1`. Three things are load-bearing here:
+`http1`。这里有三个关键点：
 
-- **`err != nil` covers transport failures only** — DNS, connection refused,
-  timeout. A 404 or a 500 is a *successful* request; you have to check
-  `resp.StatusCode` yourself. This is the most common HTTP bug in Go.
-- **Always close the body**, even when you do not read it. An unclosed body
-  holds its connection out of the pool forever — a leak that looks like
-  "eventually the service stops making requests".
-- **Drain before closing** if you want the connection reused:
-  `io.Copy(io.Discard, resp.Body)`. A body closed unread cannot be kept alive.
+- **`err != nil` 只覆盖传输失败** —— DNS、连接被拒绝、
+  超时。404 或 500 是*成功*的请求；你必须自己检查
+  `resp.StatusCode`。这是 Go 中最常见的 HTTP bug。
+- **始终关闭 body**，即使你不读取它。未关闭的 body
+  会让它的连接永远无法回到连接池——这种泄漏看起来像
+  “服务最终停止发请求了”。
+- **关闭前先排干**，如果你想复用连接：
+  `io.Copy(io.Discard, resp.Body)`。未读完就关闭的 body 无法保持连接存活。
 
-## 2. Do not use `http.DefaultClient` in production
+## 2. 不要在生产环境使用 `http.DefaultClient`
 
-`http.Get` uses `http.DefaultClient`, which has **no timeout**. A server that
-accepts your connection and never answers will hang that goroutine forever.
+`http.Get` 使用 `http.DefaultClient`，它**没有超时**。一个服务器
+接受你的连接却从不回应，会让那个 goroutine 永远挂起。
 
 ```go
 var client = &http.Client{
-    Timeout: 10 * time.Second,     // whole request: dial + write + read body
+    Timeout: 10 * time.Second,     // 整个请求：拨号 + 写入 + 读取 body
 }
 ```
 
-Build one client and **share it** — `http.Client` is safe for concurrent use and
-its transport is where the connection pool lives. Creating a client per request
-throws the pool away and, in a loop, exhausts file descriptors.
+构建一个客户端并**共享它**——`http.Client` 可安全并发使用，
+它的 transport 正是连接池所在。每个请求创建一个客户端
+会扔掉连接池，而在循环中会耗尽文件描述符。
 
-When tuning matters, the knobs are on the transport:
+当调优很重要时，旋钮在 transport 上：
 
 ```go
 &http.Transport{
-    MaxIdleConnsPerHost: 100,      // default 2 — often the real bottleneck
+    MaxIdleConnsPerHost: 100,      // 默认 2 — 往往是真正的瓶颈
     IdleConnTimeout:     90 * time.Second,
 }
 ```
 
-## 3. Context beats `Timeout` for real work
+## 3. 对真实工作而言，context 胜过 `Timeout`
 
-`Client.Timeout` is a blunt per-request cap. A request built with a context
-participates in the caller's cancellation, so an abandoned HTTP handler tears
-down the upstream call it was waiting on:
+`Client.Timeout` 是一个生硬的逐请求上限。用 context 构建的请求
+参与调用者的取消，因此被放弃的 HTTP handler 会拆除
+它正在等待的上游调用：
 
 ```go
 req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
@@ -65,10 +65,10 @@ if err != nil {
 resp, err := client.Do(req)
 ```
 
-That is the form to default to. `errors.Is(err, context.DeadlineExceeded)`
-distinguishes "we ran out of time" from "the server refused".
+这是应当默认采用的形式。`errors.Is(err, context.DeadlineExceeded)`
+区分“我们超时了”与“服务器拒绝了”。
 
-## 4. Sending and receiving JSON
+## 4. 发送和接收 JSON
 
 ```go
 buf, _ := json.Marshal(payload)
@@ -87,11 +87,11 @@ if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 }
 ```
 
-`json.NewDecoder(resp.Body).Decode` streams; `io.ReadAll` then `json.Unmarshal`
-buffers the whole response first. Prefer the decoder, and cap untrusted
-responses with `io.LimitReader` or `http.MaxBytesReader`.
+`json.NewDecoder(resp.Body).Decode` 是流式的；`io.ReadAll` 再 `json.Unmarshal`
+会先把整个响应缓冲下来。优先使用解码器，并用 `io.LimitReader` 或
+`http.MaxBytesReader` 限制不可信响应的大小。
 
-## 5. Testing without the network
+## 5. 不联网的测试
 
 ```go
 srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -102,42 +102,41 @@ defer srv.Close()
 body, err := fetch(srv.URL)
 ```
 
-This is what `http1`'s test does, and it is the right pattern: a **real** server
-on a real loopback port, so the request you send is the request that gets
-parsed. Faking `http.Client` with an interface tests your mock instead of your
-HTTP.
+这正是 `http1` 的测试所做的，也是正确的模式：一个监听真实回环端口的
+**真实**服务器，所以你发出的请求就是被解析的那个请求。用接口伪造
+`http.Client` 测试的是你的 mock，而不是你的 HTTP。
 
-The corollary for testable code: take the URL (and ideally the `*http.Client`) as
-a parameter rather than baking in a constant — the `dependency_injection`
-chapter, applied.
+对可测试代码的推论：把 URL（最好还有 `*http.Client`）作为
+参数传入，而不是写死为常量——这就是 `dependency_injection`
+章节的应用。
 
-## Gotchas
+## 常见陷阱
 
-- **`http.DefaultClient` has no timeout.** Set one.
-- **`err == nil` does not mean success.** Check `resp.StatusCode`.
-- **Always `defer resp.Body.Close()`**, and drain it if you want the connection
-  back.
-- **Reuse one client**; do not construct one per call.
-- **`MaxIdleConnsPerHost` defaults to 2**, which throttles high-concurrency
-  clients into constant reconnects.
-- **`io.ReadAll` on an untrusted response** is unbounded memory.
-- **A request body is an `io.Reader` and can only be read once** — retries need
-  `bytes.NewReader`, not a consumed stream.
-- **Retry only idempotent requests**, and only with backoff and a cap.
+- **`http.DefaultClient` 没有超时。** 请设置一个。
+- **`err == nil` 不意味着成功。** 检查 `resp.StatusCode`。
+- **始终 `defer resp.Body.Close()`**，并排干 body 如果你想让连接
+  回来。
+- **复用一个客户端**；不要每次调用都构造一个。
+- **`MaxIdleConnsPerHost` 默认为 2**，会把高并发客户端
+  限制成不断重连。
+- **对不可信响应调用 `io.ReadAll`** 是无界内存。
+- **请求体是一个 `io.Reader`，只能读取一次**——重试需要
+  `bytes.NewReader`，而不是已被消费的流。
+- **只重试幂等请求**，并且只带退避和上限。
 
-## The exercises
+## 练习列表
 
-- **http1** — GET a URL, close the body, and read the response, against an
-  `httptest` server.
+- **http1** — 对一个 `httptest` 服务器 GET 一个 URL，关闭 body，
+  并读取响应。
 
-## Source references
+## 来源参考
 
-- [pkg.go.dev: net/http](https://pkg.go.dev/net/http) ·
+- [pkg.go.dev：net/http](https://pkg.go.dev/net/http) ·
   [http.Client](https://pkg.go.dev/net/http#Client) ·
   [http.Transport](https://pkg.go.dev/net/http#Transport)
-- [pkg.go.dev: net/http/httptest](https://pkg.go.dev/net/http/httptest)
-- [Go blog: Contexts](https://go.dev/blog/context) — cancellation across the
-  request boundary
+- [pkg.go.dev：net/http/httptest](https://pkg.go.dev/net/http/httptest)
+- [Go 博客：Context](https://go.dev/blog/context) — 跨请求边界的
+  取消
 
-**End of the Stdlib & I/O tier.** Next: [http_server](../http_server/) — the
-other end of the same connection.
+**标准库与 I/O 层级的结尾。** 下一章：[http_server](../http_server/)——
+同一条连接的另一端。

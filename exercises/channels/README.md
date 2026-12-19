@@ -1,34 +1,34 @@
-# Channels
+# 通道
 
-A channel is a typed pipe with a lock and a queue inside it. `chan int` carries
-ints and nothing else; one goroutine puts values in with `ch <- v`, another takes
-them out with `<-ch`, and the runtime makes that exchange safe without you
-writing a mutex. The arrow always points the way the value moves.
+通道是一个带类型的管道，内部带有一把锁和一个队列。`chan int` 只传递
+int，不传别的；一个 goroutine 用 `ch <- v` 放入值，另一个用 `<-ch`
+取出值，运行时保证这种交换是安全的，不需要你手写互斥锁。箭头的方向
+始终指向值的流动方向。
 
-The part worth internalising is that a channel is not only a container — it is a
-**synchronization point**. A send on an unbuffered channel does not finish until
-a receiver takes the value, so the two goroutines meet at that line. Buffering
-loosens the meeting; direction (`chan<- T`, `<-chan T`) documents who is allowed
-to do which half. These two exercises drill both.
+真正值得深入理解的是：通道不仅仅是一个容器——它还是一个**同步点**。
+向无缓冲通道发送时，直到有接收者取走该值，发送才算完成，因此两个
+goroutine 会在这行代码处会合。缓冲会放宽这种会合；方向（`chan<- T`、
+`<-chan T`）则记录了哪一方允许执行哪一半操作。这两个练习分别演练了
+这两点。
 
-## 1. What is inside a channel
+## 1. 通道内部是什么
 
-`make(chan T, n)` allocates an `hchan`: a ring buffer of `n` slots, a send index
-and a receive index, a queue of goroutines parked on send, a queue parked on
-receive, and a mutex guarding all of it. Channel operations are not lock-free —
-they take that mutex, do a few pointer moves, and release it.
+`make(chan T, n)` 会分配一个 `hchan`：一个含 `n` 个槽位的环形缓冲区，
+一个发送索引和一个接收索引，一个停在发送上的 goroutine 队列，一个
+停在接收上的队列，以及一把保护所有这些内容的互斥锁。通道操作并非
+无锁——它们会获取这把互斥锁，做几次指针移动，然后释放它。
 
 ```mermaid
 flowchart LR
-  S["sender G"] -- "ch <- v" --> H
+  S["发送方 G"] -- "ch <- v" --> H
   subgraph H["hchan, cap 4"]
     direction TB
     BUF["buf: [ _ ][ 7 ][ 3 ][ _ ]"]
-    SQ["sendq: goroutines blocked sending"]
-    RQ["recvq: goroutines blocked receiving"]
-    LK["lock: guards all of it"]
+    SQ["sendq: 阻塞在发送上的 goroutine"]
+    RQ["recvq: 阻塞在接收上的 goroutine"]
+    LK["lock: 保护以上全部内容"]
   end
-  H -- "<-ch" --> R["receiver G"]
+  H -- "<-ch" --> R["接收方 G"]
 ```
 
 ```ascii
@@ -36,140 +36,130 @@ hchan, cap 4
 
   buf    [ _ ][ 7 ][ 3 ][ _ ]
                 ^recvx    ^sendx
-  sendq  G5 -> G9    blocked senders (buffer full)
-  recvq  (empty)     blocked receivers
-  lock               guards all of the above
+  sendq  G5 -> G9    被阻塞的发送方（缓冲区已满）
+  recvq  (空)        被阻塞的接收方
+  lock               保护以上全部内容
 ```
 
-The unbuffered case is the interesting one: with no buffer there is nothing to
-copy *into*, so the runtime copies the value **straight from the sender's stack
-to the receiver's stack** and wakes it. No intermediate storage, one copy, and
-both goroutines know the other reached the meeting point.
+无缓冲的情况最有意思：没有缓冲区就没有可供拷入的地方，因此运行时会
+把值**直接从发送方的栈复制到接收方的栈**并唤醒它。没有中间存储，
+只有一次复制，并且两个 goroutine 都知道对方已经到达会合点。
 
-## 2. Unbuffered: a rendezvous
+## 2. 无缓冲：一次会合
 
 ```go
-ch := make(chan int)   // capacity 0
-ch <- 42               // blocks until someone receives
+ch := make(chan int)   // 容量为 0
+ch <- 42               // 阻塞直到有人接收
 ```
 
-A send blocks until a receiver arrives; a receive blocks until a sender arrives.
-Whoever gets there first parks in `sendq`/`recvq`, and the second one hands the
-value over directly.
+发送会阻塞，直到有接收者到来；接收会阻塞，直到有发送者到来。谁先到达
+谁就停在 `sendq`/`recvq` 中，后到的一方直接把值交过去。
 
-This is why `channels1` deadlocks as written: a single goroutine sends into an
-unbuffered channel with no receiver anywhere, so it parks forever and the runtime
-notices that *every* goroutine is asleep:
+这就是 `channels1` 按原样会死锁的原因：单个 goroutine 向一个没有任何
+接收者的无缓冲通道发送，于是它会永远停住，运行时注意到*每个*
+goroutine 都睡着了：
 
 ```
 fatal error: all goroutines are asleep - deadlock!
 ```
 
-That message is the runtime's deadlock detector, and it only fires when nothing
-at all can run. A subset of stuck goroutines while `main` keeps working is a
-silent leak, not a fatal error.
+这条消息是运行时的死锁检测器发出的，只有当完全没有东西可以运行时才会
+触发。一部分 goroutine 卡住而 `main` 仍在继续工作，这是一种静默泄漏，
+而不是致命错误。
 
-## 3. Buffered: a queue with a ceiling
+## 3. 缓冲：有上限的队列
 
 ```go
 ch := make(chan int, 3)
 ```
 
-Now a send succeeds immediately while the buffer has room, and only blocks when
-it is full. A receive succeeds while the buffer has values, and only blocks when
-it is empty. `channels1` fixes its deadlock by sizing the buffer to hold every
-value the loop sends.
+现在只要缓冲区还有空间，发送就会立即成功，只有满了才阻塞。只要缓冲区
+中还有值，接收就会立即成功，只有空了才阻塞。`channels1` 通过把缓冲区
+调到足以容纳循环发送的全部值，修复了它的死锁。
 
-Buffer capacity is a **backpressure knob**, not a performance dial. Ask what
-should happen when the consumer falls behind:
+缓冲区容量是一个**背压旋钮**，而不是性能调节钮。先想一想当消费者
+跟不上时会发生什么：
 
-| Capacity | Behaviour | Use when |
+| 容量 | 行为 | 适用场景 |
 |---|---|---|
-| `0` | sender waits for receiver | you want lock-step handoff, or a signal |
-| small `n` | absorbs bursts, then pushes back | producer and consumer are roughly matched |
-| huge `n` | producer never waits | almost never — it hides the imbalance and buys latency with memory |
+| `0` | 发送方等待接收方 | 需要步调一致的交接，或者信号 |
+| 较小的 `n` | 吸收突发流量，然后施加反压 | 生产者与消费者大致匹配 |
+| 很大的 `n` | 生产者从不等待 | 几乎从不——它会掩盖失衡，并用内存换延迟 |
 
-A too-large buffer does not make a slow consumer fast; it just delays the moment
-you find out.
+缓冲区过大会让慢消费者变快吗？不会，它只是推迟了你发现问题的那一刻。
 
-## 4. Closing, and the three special states
+## 4. 关闭，以及三种特殊状态
 
-`close(ch)` means *no more values will ever be sent*. It is not cleanup — a
-channel nobody references is garbage-collected whether or not it was closed.
-Close only when receivers need to know the stream ended:
-
-```go
-for v := range ch { … }   // ends when ch is closed
-v, ok := <-ch             // ok == false once drained and closed
-```
-
-Three states catch people out:
-
-- **Closed channel**: receives drain the buffer, then return the zero value with
-  `ok == false`, forever. A send **panics**. A second `close` **panics**.
-- **`nil` channel** (declared, never `make`d): every send and receive blocks
-  forever. Not a bug in itself — it is the idiom for switching a `select` case
-  off, which the next chapter uses.
-- **Zero value, `ok == false`**: a receive that returns `0` may mean "someone
-  sent 0" or "the channel is closed". Only the comma-ok form tells them apart.
-
-Because a close is a promise about sends, the rule that follows is ownership:
-**the sender closes, exactly once, and receivers never do.** `safety3` in the
-`goroutine_safety` chapter is that rule as a crash.
-
-## 5. Direction: `chan<- T` and `<-chan T`
-
-A bidirectional `chan T` converts implicitly to either restricted form, and never
-back:
+`close(ch)` 表示*再也不会发送任何值*。它不是清理——一个没人引用的
+通道无论是否关闭都会被垃圾回收。只有当接收者需要知道流已结束时，
+才应该关闭通道：
 
 ```go
-func produce(out chan<- int, n int) { … ; close(out) }  // send-only
-func consume(in <-chan int) []int   { for v := range in … } // receive-only
+for v := range ch { … }   // ch 关闭时结束
+v, ok := <-ch             // 排空并关闭后 ok == false
 ```
 
-The compiler now enforces the roles: `consume` cannot send and cannot `close`,
-`produce` cannot receive. This is free documentation — the signature says which
-end of the pipe you are holding — and it turns the "only the owner closes" rule
-from a convention into a build error. Take channel parameters in their
-directional form by default; return `<-chan T` from a function that spawns a
-producer, as the pipeline stages in `concurrency_patterns` do.
+有三种状态容易让人出错：
 
-## Gotchas
+- **已关闭的通道**：接收会先排空缓冲区，然后永远返回零值且
+  `ok == false`。发送会 **panic**。第二次 `close` 也会 **panic**。
+- **`nil` 通道**（声明了却从未 `make`）：每次发送和接收都会永远阻塞。
+  这本身不算 bug——它是用来关掉 `select` 某个分支的惯用法，下一章会用到。
+- **零值，`ok == false`**：接收返回 `0` 可能意味着"有人发送了 0"，也
+  可能意味着"通道已关闭"。只有逗号-ok 形式能区分二者。
 
-- **`range ch` never ends unless someone closes `ch`.** The loop is not "until
-  empty", it is "until closed".
-- **Closing does not cancel.** Values already buffered are still delivered.
-  Use `context` to stop work early, not `close`.
-- **`len(ch)` and `cap(ch)`** report buffered values and capacity, and are stale
-  the moment they return. Never branch on `len(ch)`; use a `select` with
-  `default`.
-- **A send on a full channel with no live receiver is a leak**, and one of the
-  most common goroutine leaks in production Go: the consumer returned early,
-  the producer is parked in `sendq` forever.
-- **Struct-typed channels copy the value**, like everything else in Go. Sending
-  a large struct copies it twice (in and out); send a pointer if that matters —
-  and then remember the receiver, not the sender, owns what it points at.
+因为关闭是关于发送的承诺，由此得出的规则就是所有权：
+**由发送方关闭，且恰好关闭一次；接收方永远不关闭。** `goroutine_safety`
+章节中的 `safety3` 就是把这条规则写成了崩溃场景。
 
-## The exercises
+## 5. 方向：`chan<- T` 与 `<-chan T`
 
-- **channels1** — a single goroutine sends three values before draining them.
-  Size the buffer so the sends do not deadlock, and see why `close` is required
-  before `range`.
-- **channels2** — split a producer and a consumer across directional types, and
-  let the compiler prove that only the producer can close.
+双向的 `chan T` 可以隐式转换为任一限制形式，但永远不能反向转换：
 
-## Source references
+```go
+func produce(out chan<- int, n int) { … ; close(out) }  // 只发送
+func consume(in <-chan int) []int   { for v := range in … } // 只接收
+```
 
-- [Go spec: Channel types](https://go.dev/ref/spec#Channel_types) ·
-  [Send statements](https://go.dev/ref/spec#Send_statements) ·
-  [Receive operator](https://go.dev/ref/spec#Receive_operator)
-- [The Go Memory Model: channel communication](https://go.dev/ref/mem#chan) —
-  the send *happens before* the receive completes; the close *happens before* a
-  receive that returns zero
+现在编译器会强制角色：`consume` 不能发送也不能 `close`，
+`produce` 不能接收。这是免费的文档——函数签名说明了你在持有管道的
+哪一端——并且它把"只有所有者才能关闭"的规则从约定变成了编译错误。
+默认把通道参数写成带方向的形式；从启动生产者的函数返回 `<-chan T`，
+就像 `concurrency_patterns` 中的流水线阶段那样。
+
+## 常见陷阱
+
+- **除非有人关闭 `ch`，否则 `range ch` 永远不会结束。** 这个循环不是
+  "直到为空"，而是"直到关闭"。
+- **关闭不等于取消。** 已经缓冲的值仍会被送达。要提前停止工作请用
+  `context`，而不是 `close`。
+- **`len(ch)` 和 `cap(ch)`** 报告已缓冲的值数量和容量，且一返回就过时
+  了。绝不要根据 `len(ch)` 分支；请使用带 `default` 的 `select`。
+- **向已满且没有活跃接收者的通道发送会造成泄漏**，这是生产环境 Go
+  中最常见的 goroutine 泄漏之一：消费者提前返回了，生产者永远停在
+  `sendq` 中。
+- **结构体类型的通道会复制值**，和 Go 中其他东西一样。发送大结构体会
+  复制两次（进去一次、出来一次）；如果这有影响，就发送指针——然后
+  记住是指针指向内容归接收者所有，而不是发送者。
+
+## 练习列表
+
+- **channels1** —— 单个 goroutine 在排空通道之前发送三个值。
+  调整缓冲区大小使发送不会死锁，并理解为什么在 `range` 之前需要 `close`。
+- **channels2** —— 用方向类型把生产者和消费者分开，让编译器证明
+  只有生产者才能关闭。
+
+## 来源参考
+
+- [Go 规范：通道类型](https://go.dev/ref/spec#Channel_types) ·
+  [发送语句](https://go.dev/ref/spec#Send_statements) ·
+  [接收操作符](https://go.dev/ref/spec#Receive_operator)
+- [Go 内存模型：通道通信](https://go.dev/ref/mem#chan) ——
+  发送*先于*接收完成；关闭*先于*返回零值的接收
 - [`src/runtime/chan.go`](https://github.com/golang/go/blob/master/src/runtime/chan.go)
-  — `hchan`, `chansend`, `chanrecv`, and the direct sender→receiver copy
-- [Go blog: Share Memory By Communicating](https://go.dev/blog/codelab-share)
-- [A Tour of Go: Buffered Channels](https://go.dev/tour/concurrency/3)
+  —— `hchan`、`chansend`、`chanrecv`，以及从发送方到接收方的直接复制
+- [Go 博客：通过通信共享内存](https://go.dev/blog/codelab-share)
+- [Go 之旅：缓冲通道](https://go.dev/tour/concurrency/3)
 
-**Next: [select](../select/) →** — waiting on several channels at once, adding a
-timeout, and refusing to wait at all.
+**下一章：[select](../select/) →** —— 同时等待多个通道、添加超时，
+以及拒绝等待。

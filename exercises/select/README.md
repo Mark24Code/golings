@@ -1,49 +1,46 @@
 # Select
 
-A channel operation on its own commits you to one channel: `<-ch` waits for
-`ch` and nothing else. `select` removes that commitment. It lists several channel
-operations, blocks until **one** of them can proceed, runs that case, and
-abandons the rest.
+单独一个通道操作会让你只对一条通道做出承诺：`<-ch` 只等待 `ch`，
+别无其他。`select` 解除了这个承诺。它列出多个通道操作，阻塞直到
+其中**一个**可以继续，运行该分支，并放弃其余。
 
-That one primitive covers most of what real concurrent code needs: take whichever
-answer arrives first, give up after a deadline, poll without blocking, and stop
-when someone cancels. The three exercises here are those shapes; `context` and
-`concurrency_patterns` are them combined.
+这一个原语涵盖了真实并发代码所需的大部分内容：取最先到达的答案，
+在截止时间后放弃，非阻塞地轮询，以及在有人取消时停止。这里的三个
+练习就是这些形态；`context` 和 `concurrency_patterns` 则是它们的组合。
 
-## 1. How `select` chooses
+## 1. `select` 如何选择
 
-The compiler turns a `select` into a call to `runtime.selectgo`, which does two
-passes:
+编译器把 `select` 编译成对 `runtime.selectgo` 的调用，后者做两遍：
 
-1. **Poll.** It walks the cases in a *randomly permuted* order and takes the
-   first one that can proceed right now.
-2. **Park.** If none can, it enqueues the goroutine on every channel's wait
-   queue at once and parks. The first channel to become ready wakes it, and the
-   runtime dequeues it from all the others.
+1. **轮询。** 它以*随机排列*的顺序遍历各分支，并取当前可以继续的
+   第一个。
+2. **停靠。** 如果没有分支可以继续，它把 goroutine 同时加入每条通道的
+   等待队列并停靠。第一条就绪的通道会唤醒它，运行时再将其从其他
+   队列中移除。
 
-Two consequences worth keeping:
+两个值得记住的后果：
 
-- **Ready cases are chosen uniformly at random, never top to bottom.** Case
-  order carries no priority. If you need priority, nest: try the urgent channel
-  in a `select` with `default`, then fall back to the full `select`.
-- **A parked `select` costs nothing while it waits.** It is not a poll loop;
-  the goroutine is off the run queue until a sender or the timer wakes it.
+- **就绪的分支按均匀随机选择，绝不是从上到下。** 分支顺序不携带
+  优先级。如果需要优先级，就嵌套：先在带 `default` 的 `select` 中
+  尝试紧急通道，然后再回退到完整的 `select`。
+- **停靠的 `select` 在等待时不花费任何东西。** 它不是轮询循环；
+  在发送者或计时器唤醒它之前，goroutine 不在运行队列中。
 
 ```mermaid
 flowchart LR
   A(["chan a"]) --> S{"select"}
   B(["chan b"]) --> S
   T(["time.After(d)"]) --> S
-  S --> W["first ready wins<br/>(random if several)"]
+  S --> W["最先就绪者胜出<br/>(多个就绪时随机选择)"]
 ```
 
 ```ascii
 chan a         -+
-chan b         -+-> select -> first ready wins
-time.After(d)  -+             (random if several)
+chan b         -+-> select -> 最先就绪者胜出
+time.After(d)  -+             （多个就绪时随机选择）
 ```
 
-## 2. Timeouts: race the work against a clock
+## 2. 超时：让工作与时钟赛跑
 
 ```go
 select {
@@ -54,57 +51,56 @@ case <-time.After(d):
 }
 ```
 
-`time.After(d)` returns a channel that receives one value after `d`. Putting it
-in a `select` next to the real work means: whichever happens first wins, and the
-loser is simply never selected.
+`time.After(d)` 返回一个通道，它在 `d` 之后收到一个值。把它放在
+`select` 中与真正的工作并排，意味着：先发生者胜出，而落败者只是
+永远不会被选中。
 
-An old caveat has expired. Before Go 1.23 the timer created by `time.After` was
-retained until it fired, so a timeout inside a hot loop piled up timers — the
-reason style guides said to use `time.NewTimer` and `Stop` it. Since Go 1.23
-timers are collectable as soon as they become unreachable, so `time.After` in a
-loop no longer leaks. A reusable `time.NewTimer` is still cheaper in a very hot
-loop, but it is now an optimisation, not a correctness fix.
+一个旧的注意事项已经过期。在 Go 1.23 之前，`time.After` 创建的计时器
+会保留到触发为止，所以热循环中的超时会堆积计时器 —— 这就是风格指南
+建议使用 `time.NewTimer` 并调用 `Stop` 的原因。从 Go 1.23 起，只要计时器
+变得不可达就可以被回收，所以在循环中使用 `time.After` 不再泄漏。
+在非常热的循环中，可复用的 `time.NewTimer` 仍然更便宜，但它现在是一种
+优化，而不是正确性修复。
 
-The real limitation of `time.After` is scope: it times out *this one wait*. It
-cannot tell the code on the other side of the channel to stop working, and it
-does not propagate across function or process boundaries. That is what `context`
-is for — and `ctx.Done()` is just another channel you put in the same `select`.
+`time.After` 真正的局限是作用范围：它只让*这一次等待*超时。它无法
+告诉通道另一侧的代码停止工作，也不会跨函数或进程边界传播。那正是
+`context` 的用途 —— 而 `ctx.Done()` 只是你放进同一个 `select` 的
+另一个通道。
 
-## 3. `default`: refusing to wait
+## 3. `default`：拒绝等待
 
-Adding `default` makes a `select` non-blocking. It runs pass 1 only: if no case
-is ready, `default` executes immediately.
+加入 `default` 会让 `select` 变为非阻塞。它只运行第 1 遍：如果没有
+分支就绪，`default` 立即执行。
 
 ```go
 select {
 case v := <-ch:
     return v, true
 default:
-    return 0, false   // nothing ready — don't block
+    return 0, false   // 没有就绪 —— 不要阻塞
 }
 ```
 
-This is the *try* form — a single attempt, `TryLock` for channels. Two shapes
-use it well: draining a channel opportunistically, and a send that must not
-block on a full buffer (dropping metrics rather than stalling the request path).
+这是*尝试*形式 —— 单次尝试，通道版的 `TryLock`。有两种形态能很好地
+使用它：机会性地排空通道，以及不得在缓冲区满时阻塞的发送（丢弃指标，
+而不是阻塞请求路径）。
 
-One shape uses it badly: `for { select { …; default: } }` with nothing in the
-default branch. That is a spin loop burning a core to ask "anything yet?"
-thousands of times a millisecond. If you want to wait, drop the `default` and
-let the runtime park the goroutine — that is the whole point of `select`.
+有一种形态用得很糟：`for { select { …; default: } }` 且 default 分支
+里什么也没有。那是一个自旋循环，烧掉一个核心，每秒成千上万次地问
+“有东西了吗？”。如果你想等待，去掉 `default`，让运行时停靠 goroutine
+—— 这正是 `select` 的全部意义。
 
-## 4. `nil` channels turn cases off
+## 4. `nil` 通道关闭分支
 
-A `nil` channel blocks forever, so a `select` case reading from one can never be
-chosen. Assigning `nil` to a channel variable is therefore how you *disable* a
-case, and it is the idiomatic way to drain two streams that end at different
-times:
+`nil` 通道会永远阻塞，所以读取它的 `select` 分支永远不会被选中。
+因此，给通道变量赋 `nil` 就是*禁用一个分支*的方法，也是排空两条
+结束时间不同的流的惯用方式：
 
 ```go
 for a != nil || b != nil {
     select {
     case v, ok := <-a:
-        if !ok { a = nil; continue }   // a is done; stop selecting on it
+        if !ok { a = nil; continue }   // a 已结束；停止在它上面 select
         use(v)
     case v, ok := <-b:
         if !ok { b = nil; continue }
@@ -113,44 +109,42 @@ for a != nil || b != nil {
 }
 ```
 
-Without the `a = nil`, a closed channel is *always* ready and returns zero values
-as fast as the loop can spin — a busy loop that looks like a working program.
+没有 `a = nil`，关闭的通道就*总是*就绪，并以循环能自旋的速度返回
+零值 —— 一个看起来像正常程序的忙循环。
 
-## Gotchas
+## 常见陷阱
 
-- **`select {}` with no cases blocks forever.** Occasionally deliberate in a
-  server's `main`; usually a mistake.
-- **A closed channel is always ready.** In a loop, a case on a closed channel
-  starves the others and spins. Detect the close with comma-ok and `nil` the
-  channel out.
-- **Only the chosen case's expression takes effect**, but *every* case's channel
-  expression is evaluated once, before the wait — including `time.After(d)`, so
-  the timer starts when the `select` is reached, not when the case is taken.
-- **`select` with `default` does not "check" the channel** so much as sample it;
-  the answer is stale immediately. Never build logic on repeated sampling.
-- **A `break` inside a case breaks the `select`, not the enclosing `for`.** Use
-  a labelled break or a `return`.
+- **没有分支的 `select {}` 会永远阻塞。** 在服务器的 `main` 中偶尔
+  是有意为之；通常是错误。
+- **关闭的通道总是就绪。** 在循环中，作用于已关闭通道的分支会饿死
+  其他分支并自旋。用 comma-ok 检测关闭，并把通道置 `nil`。
+- **只有被选中分支的表达式会生效**，但*每个*分支的通道表达式都会在
+  等待之前求值一次 —— 包括 `time.After(d)`，所以计时器在到达 `select`
+  时就启动了，而不是在选中分支时。
+- **带 `default` 的 `select` 与其说是“检查”通道，不如说是采样它；
+  答案立刻就是过时的。永远不要基于反复采样构建逻辑。
+- **分支内的 `break` 只跳出 `select`，而不是外层的 `for`。** 使用带
+  标签的 break 或 `return`。
 
-## The exercises
+## 练习列表
 
-- **select1** — return whichever of two channels has a value first, and see the
-  random choice when both are ready.
-- **select2** — add a deadline by racing the receive against `time.After`.
-- **select3** — add `default` for a non-blocking try, and reason about when
-  polling is legitimate.
+- **select1** —— 返回两条通道中先有值的那一个，并观察两者都就绪时的
+  随机选择。
+- **select2** —— 让接收与 `time.After` 赛跑，添加截止时间。
+- **select3** —— 添加 `default` 实现非阻塞尝试，并思考何时轮询是
+  合理的。
 
-## Source references
+## 来源参考
 
-- [Go spec: Select statements](https://go.dev/ref/spec#Select_statements) — the
-  uniform-random choice is specified, not an implementation accident
+- [Go 规范：Select 语句](https://go.dev/ref/spec#Select_statements) ——
+  均匀随机选择是规范规定的，不是实现的偶然
 - [`src/runtime/select.go`](https://github.com/golang/go/blob/master/src/runtime/select.go)
-  — `selectgo`, the permuted poll order and the lock-ordering that prevents
-  deadlock while enqueuing on every channel
-- [Go 1.23 release notes: timers](https://go.dev/doc/go1.23#timer-changes) — why
-  the `time.After` leak advice is obsolete
-- [Go by Example: Select](https://gobyexample.com/select) ·
-  [Timeouts](https://gobyexample.com/timeouts) ·
-  [Non-Blocking Channel Operations](https://gobyexample.com/non-blocking-channel-operations)
+  —— `selectgo`，置换后的轮询顺序，以及避免在每个通道入队时发生
+  死锁的加锁顺序
+- [Go 1.23 发布说明：计时器](https://go.dev/doc/go1.23#timer-changes) ——
+  为什么 `time.After` 泄漏的建议已过时
+- [Go by Example：Select](https://gobyexample.com/select) ·
+  [超时](https://gobyexample.com/timeouts) ·
+  [非阻塞通道操作](https://gobyexample.com/non-blocking-channel-operations)
 
-**Next: [sync](../sync/) →** — when the state really is shared and a channel is
-the wrong tool.
+**下一篇：[sync](../sync/) →** —— 当状态确实共享、通道是错误工具的时候。

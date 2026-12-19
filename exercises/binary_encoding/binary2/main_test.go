@@ -1,55 +1,55 @@
 // binary2
-// Pack and unpack a bitfield.
+// 打包和解包位域。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// The sixteen flag bits of a message header, most significant bit first:
+// 消息头部的十六个标志位，从最高有效位开始排列：
 //
 //	 0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
 //	┌──┬────────────┬──┬──┬──┬──┬────────┬──────────┐
 //	│QR│   opcode   │AA│TC│RD│RA│ zero   │  rcode   │
 //	└──┴────────────┴──┴──┴──┴──┴────────┴──────────┘
-//	 1       4        1  1  1  1     3         4      bits
+//	 1       4        1  1  1  1     3         4      位
 //
-// A field is a width and a shift. Reading one is "shift it down to bit 0, then
-// mask off everything wider than the field"; writing one is the reverse. The
-// mask is what stops a 5-bit value from corrupting its neighbour.
+// 一个字段由一个宽度和一个移位组成。读取一个字段是"把它右移到第 0 位，
+// 然后掩掉比该字段更宽的所有位"；写入一个字段则是反过来。掩码正是阻止
+// 一个 5 位的值破坏其相邻字段的东西。
 type Flags struct {
 	Response    bool  // QR
-	Opcode      uint8 // 4 bits
+	Opcode      uint8 // 4 位
 	Authorative bool  // AA
 	Truncated   bool  // TC
 	Recursion   bool  // RD
 	Available   bool  // RA
-	Rcode       uint8 // 4 bits
+	Rcode       uint8 // 4 位
 }
 
-// ParseFlags unpacks the sixteen-bit flags word.
+// ParseFlags 解包这个十六位的标志字。
 func ParseFlags(w uint16) Flags {
-	// FIXME: shift each field down to bit 0 and mask it to its own width.
-	// Response is done; the other six follow the same two steps.
+	// FIXME：把每个字段右移到第 0 位，并掩码到它自己的宽度。
+	// Response 已经完成；其余六个遵循相同的两个步骤。
 	return Flags{
 		Response: w>>15&1 == 1,
 	}
 }
 
-// PackFlags is the inverse. The three reserved bits stay zero.
+// PackFlags 是逆操作。三个保留位保持为零。
 func PackFlags(f Flags) uint16 {
 	var w uint16
 	if f.Response {
 		w |= 1 << 15
 	}
-	// FIXME: OR in the rest. Mask the multi-bit fields before shifting them:
-	// an Opcode of 0xff must not spill into the bits either side of it.
+	// FIXME：用 OR 合入其余字段。在移位之前先把多位的字段掩码：
+	// 一个值为 0xff 的 Opcode 绝不能溢出到它两侧的位。
 	return w
 }
 
 func TestParseFlags(t *testing.T) {
-	// 0x8180 = 1000 0001 1000 0000: a response, recursion desired and
-	// available, no error.
+	// 0x8180 = 1000 0001 1000 0000：这是一个响应，期望递归且递归可用，
+	// 没有错误。
 	got := ParseFlags(0x8180)
 	want := Flags{Response: true, Recursion: true, Available: true}
 	if got != want {
@@ -58,7 +58,7 @@ func TestParseFlags(t *testing.T) {
 }
 
 func TestParseFlagsWideFields(t *testing.T) {
-	// 0x7803 = 0111 1000 0000 0011: opcode 15, rcode 3, nothing else set.
+	// 0x7803 = 0111 1000 0000 0011：opcode 为 15，rcode 为 3，没有其他位被置位。
 	got := ParseFlags(0x7803)
 	if got.Opcode != 15 {
 		t.Errorf("Opcode = %d, want 15", got.Opcode)
@@ -79,7 +79,7 @@ func TestPackFlagsRoundTrips(t *testing.T) {
 	}
 }
 
-// A field wider than its slot must not bleed into the next one.
+// 比其槽位更宽的字段绝不能渗入下一个字段。
 func TestPackFlagsMasksOverwideValues(t *testing.T) {
 	got := PackFlags(Flags{Opcode: 0xff, Rcode: 0xff})
 	if want := uint16(0x780f); got != want {

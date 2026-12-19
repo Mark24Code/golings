@@ -1,42 +1,39 @@
-## binary2 — bitfields: shift, then mask
+## binary2 — 位域：先移位，再掩码
 
 ```go
-// read
+// 读
 Opcode: uint8(w >> 11 & 0xf),
 
-// write
+// 写
 w |= uint16(f.Opcode&0xf) << 11
 ```
 
-**Why it works**
+**为什么可行**
 
-- A bitfield is a **shift** (which bit does the field start at) and a **width**
-  (how many bits it owns). Reading: shift the field down to bit 0, mask off
-  everything above it. Writing: mask the value to its width, shift it into
-  place, OR it in. Getting the mask wrong is silent — one field's overflow
-  becomes another field's value.
+- 位域由一个**移位**（这个字段从哪一位开始）和一个**宽度**（它占多少位）组成。
+  读取时：把字段右移到第 0 位，再掩掉它上面的所有位。写入时：把值掩码到它的宽度，
+  移到对应位置，再用 OR 合进去。掩码弄错是静默的——一个字段的溢出会变成另一个
+  字段的值。
 
-**Under the hood**
+**底层原理**
 
-- Go has no C-style bitfield syntax, deliberately: C leaves the layout
-  implementation-defined, so the same struct packs differently across compilers.
-  Explicit shifts are portable and the reader can see the wire format.
+- Go 有意不提供 C 风格的位域语法：C 把布局留给实现定义，所以同一个结构体在不同
+  编译器下的打包方式不同。显式移位既可移植，又能让读者看到线上格式。
 
-**Common mistake**
+**常见错误**
 
-- `w >> 11` without `& 0xf`. It works for every value you happen to test with
-  because the bits above are zero, and breaks the moment they are not.
-- Precedence: in Go `>>` and `&` bind tighter than `==`, so `w>>15&1 == 1`
-  parses as `((w>>15)&1) == 1`. Correct, and worth parenthesising anyway.
+- 只有 `w >> 11` 而没有 `& 0xf`。它对你碰巧测试的每个值都有效，因为上面的位是零，
+  但一旦不是零就会出错。
+- 优先级：在 Go 中 `>>` 和 `&` 比 `==` 结合得更紧，所以 `w>>15&1 == 1` 解析为
+  `((w>>15)&1) == 1`。这是正确的，不过加上括号仍然值得。
 
-**Key detail:** reserved bits ("must be zero") are reserved for a *future*
-version. Preserving them on a round trip is safer than zeroing them, and both
-are better than assuming they are yours.
+**关键细节：** 保留位（"必须为零"）是为*未来*版本保留的。在往返编解码中保留它们
+比清零更安全，而两者都比假定它们属于你更好。
 
-**See also:** binary1 (the header holding this word) · primitive_types3
-(conversions) · the [chapter](../README.md)
+**另见：** binary1（持有这个字的头部）· primitive_types3（类型转换）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — arithmetic operators: https://go.dev/ref/spec#Arithmetic_operators
-- RFC 1035 §4.1.1 (these exact bits): https://www.rfc-editor.org/rfc/rfc1035#section-4.1.1
+- Go 规范 — 算术运算符: https://go.dev/ref/spec#Arithmetic_operators
+- RFC 1035 §4.1.1（这些确切的位）: https://www.rfc-editor.org/rfc/rfc1035#section-4.1.1

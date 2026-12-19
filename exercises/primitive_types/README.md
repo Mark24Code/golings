@@ -1,135 +1,127 @@
-# Primitive types
+# 基本类型
 
-Go's built-in types are deliberately boring: booleans, sized integers, two
-floats, two complex types, and strings. What is not boring is the rule around
-them — **Go never converts numeric types for you**. Adding an `int` to an
-`int64` does not compile. That looks pedantic next to C or Python until the
-first time it stops a silent truncation in code handling money or byte offsets.
+Go 的内置类型刻意保持朴素：布尔、定长整数、两种浮点、两种复数
+类型以及字符串。不朴素的是围绕它们的规则 —— **Go 从不替你转换
+数值类型**。把 `int` 加到 `int64` 上无法编译。在 C 或 Python 旁边
+这看起来有些学究气，直到它第一次阻止了处理金额或字节偏移的代码中一次
+静默截断。
 
-These five exercises are all compile errors: a type that does not exist, a
-variable used before it is declared, a byte literal with nothing in it. The
-lesson underneath them is that in Go the type is part of the variable, chosen
-once, and the compiler will not quietly bend it.
+这五个练习全是编译错误：一个不存在的类型、在声明之前使用变量、
+一个没有任何内容的字节字面量。它们底下的课程是：在 Go 中，类型是
+变量的一部分，一经选定，编译器不会悄悄改变它。
 
-## 1. The type list
+## 1. 类型列表
 
-| Group | Types | Notes |
+| 组 | 类型 | 说明 |
 |---|---|---|
-| Boolean | `bool` | `true` / `false`; no truthiness, no `0 == false` |
-| Signed | `int8` `int16` `int32` `int64` `int` | `int` is 64-bit on modern platforms, but that is *implementation defined* |
-| Unsigned | `uint8` `uint16` `uint32` `uint64` `uint` `uintptr` | wraps around on overflow rather than trapping |
-| Float | `float32` `float64` | IEEE-754; `float64` is the default for an untyped float constant |
-| Complex | `complex64` `complex128` | rarely used outside numerics |
-| Text | `string` | immutable bytes, covered in its own chapter |
+| 布尔 | `bool` | `true` / `false`；没有真值判断，没有 `0 == false` |
+| 有符号 | `int8` `int16` `int32` `int64` `int` | 在现代平台上 `int` 是 64 位，但那是*实现定义的* |
+| 无符号 | `uint8` `uint16` `uint32` `uint64` `uint` `uintptr` | 溢出时回绕而非陷入 |
+| 浮点 | `float32` `float64` | IEEE-754；无类型浮点常量的默认类型是 `float64` |
+| 复数 | `complex64` `complex128` | 数值计算之外很少使用 |
+| 文本 | `string` | 不可变的字节序列，在专门的章节中讲解 |
 
-Two aliases matter constantly: **`byte` is `uint8`** and **`rune` is `int32`**.
-They are the same types under different names, chosen to say what the value
-means — a byte of data versus a Unicode code point.
+两个别名至关重要：**`byte` 就是 `uint8`**，**`rune` 就是 `int32`**。
+它们是同一类型的不同名字，用来表达值的含义 —— 一个数据字节还是一个
+Unicode 码点。
 
-There is no `integer` and no `float` (primitive_types5). Names come from the
-table above, and a "big enough, machine-natural" integer is spelled `int`.
+没有 `integer`，也没有 `float`（primitive_types5）。名字来自上表，
+而一个“足够大、与机器自然匹配”的整数写作 `int`。
 
-## 2. Conversion is explicit, always
+## 2. 转换总是显式的
 
 ```go
 var i int = 42
-var f float64 = float64(i)   // required — `= i` does not compile
+var f float64 = float64(i)   // 必须如此 —— `= i` 无法编译
 var u uint8 = uint8(i)
 ```
 
-The conversion syntax `T(v)` is the only way across. What it does *not* do is
-check that the value fits:
+转换语法 `T(v)` 是跨类型转换的唯一途径。它*不会*做的是检查值
+是否放得下：
 
 ```go
 var big int = 300
-var b byte = byte(big)   // compiles; b is 44 — the low 8 bits
+var b byte = byte(big)   // 能编译；b 是 44 —— 低 8 位
 ```
 
-Conversion truncates silently, so a range check is yours to write when the input
-is not already known-good. Float → int truncates toward zero (`int(2.9)` is 2,
-not 3); use `math.Round` first if you wanted rounding.
+转换会静默截断，所以当输入不是已知合法时，范围检查需要你自己写。
+浮点 → 整数向零截断（`int(2.9)` 是 2，不是 3）；如果你想要四舍五入，
+先用 `math.Round`。
 
-## 3. Untyped constants bend, variables do not
+## 3. 无类型常量可以变通，变量不行
 
-This compiles, and looks like it breaks the rule above:
+下面的代码能编译，看起来违反了上面的规则：
 
 ```go
-var f float64 = 3        // 3 is an untyped constant, becomes float64
-var r rune = 'A'         // 'A' is an untyped rune constant
-const big = 1 << 40      // no type; fits wherever it is used
+var f float64 = 3        // 3 是无类型常量，变成 float64
+var r rune = 'A'         // 'A' 是无类型 rune 常量
+const big = 1 << 40      // 无类型；用在任何地方都放得下
 ```
 
-An untyped constant has no type until context gives it one, and the compiler
-evaluates it at arbitrary precision. The restriction only applies to *typed*
-values — once something is stored in a variable, its type is fixed and
-conversion becomes mandatory. That asymmetry is why `x * 2` is fine for any
-numeric `x` while `x * y` across two different numeric types is not.
+无类型常量在被上下文赋予类型之前没有类型，编译器会以任意精度求值它。
+限制只适用于*有类型的*值 —— 一旦某个值存入变量，它的类型就固定了，
+转换变得必须。正是这种不对称性使得 `x * 2` 对任意数值 `x` 都没问题，
+而两个不同数值类型的 `x * y` 不行。
 
-## 4. Bytes, characters, and `''`
+## 4. 字节、字符与 `''`
 
 ```go
-var b1 byte = 110   // the number 110
-var b2 byte = 'n'   // the character 'n' — also 110
+var b1 byte = 110   // 数字 110
+var b2 byte = 'n'   // 字符 'n' —— 也是 110
 ```
 
-Single quotes make a **rune literal**: a single Unicode code point, whose value
-is a number. `'n'` is `110`, `'A'` is `65`, `'世'` is `19990`. Empty quotes
-(primitive_types4) hold no code point at all, so there is nothing for the
-compiler to evaluate.
+单引号构成一个 **rune 字面量**：单个 Unicode 码点，其值是一个数字。
+`'n'` 是 `110`，`'A'` 是 `65`，`'世'` 是 `19990`。空引号
+（primitive_types4）不包含任何码点，所以编译器没有可求值的东西。
 
-Double quotes make a string; backticks make a raw string that ignores escapes
-and spans lines. A `byte` can hold `'n'` because it fits in 8 bits — `'世'`
-would not, and needs a `rune`.
+双引号构成字符串；反引号构成忽略转义且可跨行的原始字符串。`byte`
+可以容纳 `'n'`，因为它放得进 8 位 —— `'世'` 放不下，需要 `rune`。
 
-## 5. Formatting verbs, since every exercise here prints
+## 5. 格式化动词，因为这里的每个练习都会打印
 
-`fmt.Printf` verbs are typed, and a mismatch is caught by `go vet` (which this
-repo's lint step runs):
+`fmt.Printf` 的动词是有类型的，不匹配会被 `go vet` 捕获（本仓库的
+lint 步骤会运行它）：
 
-| Verb | For |
+| 动词 | 用于 |
 |---|---|
-| `%d` | integers |
-| `%s` | strings (and anything with a `String()` method) |
-| `%f` / `%.2f` | floats, optionally with precision |
-| `%t` | booleans |
-| `%q` | quoted string — shows the empty string and whitespace clearly |
-| `%v` / `%+v` | any value / with struct field names |
-| `%T` | the value's *type*, the quickest way to answer "what is this?" |
+| `%d` | 整数 |
+| `%s` | 字符串（以及任何带有 `String()` 方法的对象） |
+| `%f` / `%.2f` | 浮点数，可选精度 |
+| `%t` | 布尔值 |
+| `%q` | 带引号的字符串 —— 能清楚显示空字符串和空白 |
+| `%v` / `%+v` | 任意值 / 带结构体字段名 |
+| `%T` | 值的*类型*，回答“这是什么”的最快方式 |
 
-## Gotchas
+## 常见陷阱
 
-- **Sized types are for wire formats and memory layout**, not everyday code.
-  Default to `int` for loop counters, lengths, and IDs; reach for `int64` when
-  you need a guaranteed width.
-- **Unsigned arithmetic wraps.** `var u uint8 = 0; u--` gives 255, with no
-  panic. Loop counters that count down are safer as `int`.
-- **`int` is not `int64`** even where both are 64 bits — passing one where the
-  other is expected still needs a conversion.
-- **Float equality is unreliable.** `0.1 + 0.2 != 0.3`. Compare with a
-  tolerance, or use integers scaled by 100 for money.
-- **Integer division truncates**: `3 / 2` is `1`. Convert first if you wanted
-  `1.5`.
-- **Overflow is silent in Go.** No panic, no trap — the value wraps.
+- **定长类型用于线格式和内存布局**，而不是日常代码。
+  循环计数器、长度和 ID 默认用 `int`；需要保证宽度时用 `int64`。
+- **无符号运算会回绕。** `var u uint8 = 0; u--` 得到 255，没有
+  panic。倒计数的循环计数器用 `int` 更安全。
+- **`int` 不是 `int64`**，即使两者都是 64 位 —— 在一个需要另一个的地方
+  传值仍然需要转换。
+- **浮点相等不可靠。** `0.1 + 0.2 != 0.3`。用容差比较，或者对于金额
+  使用乘以 100 的整数。
+- **整数除法会截断**：`3 / 2` 是 `1`。如果想要 `1.5`，先转换。
+- **Go 中的溢出是静默的。** 没有 panic，没有陷入 —— 值会回绕。
 
-## The exercises
+## 练习列表
 
-- **primitive_types1** — reassign a `bool` between two checks.
-- **primitive_types2** — declare the string before formatting it with `%s`.
-- **primitive_types3** — same, for two variables at once.
-- **primitive_types4** — put a character in the rune literal so the `byte` has
-  a value.
-- **primitive_types5** — `integer` and `float` are not Go type names; use the
-  real ones.
+- **primitive_types1** —— 在两次检查之间重新赋值一个 `bool`。
+- **primitive_types2** —— 在用 `%s` 格式化字符串之前先声明它。
+- **primitive_types3** —— 类似，同时涉及两个变量。
+- **primitive_types4** —— 在 rune 字面量中放一个字符，让 `byte` 有值。
+- **primitive_types5** —— `integer` 和 `float` 不是 Go 的类型名；使用
+  真实的类型名。
 
-## Source references
+## 来源参考
 
-- [Go spec: Types](https://go.dev/ref/spec#Types) ·
-  [Numeric types](https://go.dev/ref/spec#Numeric_types) ·
-  [Conversions](https://go.dev/ref/spec#Conversions)
-- [Go blog: Constants](https://go.dev/blog/constants) — the untyped-constant
-  rules in full
-- [pkg.go.dev: fmt](https://pkg.go.dev/fmt) — the verb table
-- [A Tour of Go: Basic types](https://go.dev/tour/basics/11)
+- [Go 规范：类型](https://go.dev/ref/spec#Types) ·
+  [数值类型](https://go.dev/ref/spec#Numeric_types) ·
+  [转换](https://go.dev/ref/spec#Conversions)
+- [Go 博客：常量](https://go.dev/blog/constants) —— 完整的无类型常量规则
+- [pkg.go.dev：fmt](https://pkg.go.dev/fmt) —— 动词表
+- [A Tour of Go：基本类型](https://go.dev/tour/basics/11)
 
-**Next: [if](../if/) →** — the first control flow, and the statement form that
-keeps error variables tightly scoped.
+**下一篇：[if](../if/) →** —— 第一个控制流，以及让错误变量保持紧致
+作用域的语句形式。

@@ -1,8 +1,7 @@
 // errors6
-// errors.Is walks the ENTIRE wrap chain: fmt.Errorf("...: %w", err) links a new
-// message onto an existing error, and errors.Is finds a sentinel no matter how
-// many layers deep it sits. Using %v instead of %w flattens the error to plain
-// text and severs the chain.
+// errors.Is 会遍历整个包装链：fmt.Errorf("...: %w", err) 把新消息链接到已有
+// 错误上，而 errors.Is 无论哨兵位于多少层深处都能找到它。使用 %v 代替 %w 会
+// 把错误压平成纯文本并切断链条。
 
 // I AM NOT DONE
 package main_test
@@ -15,12 +14,12 @@ import (
 
 var ErrNotFound = errors.New("not found")
 
-// openConfig wraps ErrNotFound three layers deep. Every layer must keep the
-// original reachable via errors.Is.
+// openConfig 把 ErrNotFound 包装了三层深。每一层都必须保持原始错误可通过
+// errors.Is 触及。
 func openConfig() error {
 	level1 := fmt.Errorf("read file: %w", ErrNotFound)
-	// FIXME: the middle layer uses %v, which flattens level1 to text and breaks
-	// the chain — errors.Is can no longer reach ErrNotFound. Wrap with %w.
+	// FIXME：中间层使用了 %v，它把 level1 压平成文本并切断了链条——
+	// errors.Is 再也无法触及 ErrNotFound。请用 %w 包装。
 	level2 := fmt.Errorf("load config: %v", level1)
 	level3 := fmt.Errorf("startup: %w", level2)
 	return level3

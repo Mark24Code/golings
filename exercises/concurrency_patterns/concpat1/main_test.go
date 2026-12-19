@@ -1,6 +1,6 @@
-// concpat1 — worker pool
-// A fixed set of worker goroutines pulls jobs from one channel and pushes
-// results to another. Implement the worker so the pool produces every result.
+// concpat1 — worker 池
+// 固定数量的一组 worker goroutine 从一个通道拉取任务，并把结果推到另一个通道。
+// 实现 worker，让池产出每一个结果。
 
 // I AM NOT DONE
 package main_test
@@ -11,14 +11,14 @@ import (
 	"testing"
 )
 
-// square is a worker: it reads jobs and sends each job's square to results.
+// square 是一个 worker：它读取任务，并把每个任务的平方发送到 results。
 func square(jobs <-chan int, results chan<- int, wg *sync.WaitGroup) {
 	defer wg.Done()
-	// FIXME: range the jobs channel and send each square to results.
+	// FIXME：遍历 jobs 通道，并把每个平方发送到 results。
 	_ = jobs
 }
 
-// runPool runs `workers` squarers over inputs and returns the sorted results.
+// runPool 让 `workers` 个求平方者处理 inputs，并返回排序后的结果。
 func runPool(workers int, inputs []int) []int {
 	jobs := make(chan int)
 	results := make(chan int, len(inputs))

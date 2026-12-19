@@ -1,7 +1,7 @@
 // switch2
-// Make me compile!
+// 让我编译通过！
 //
-// A conditionless switch needs a boolean case or default.
+// 无条件的 switch 需要布尔 case 或 default。
 
 // I AM NOT DONE
 package main

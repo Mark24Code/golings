@@ -1,7 +1,7 @@
 // functions3
-// Make me compile!
+// 让我编译通过！
 //
-// Call a function with the argument it expects.
+// 用函数期望的参数调用它。
 
 // I AM NOT DONE
 package main

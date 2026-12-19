@@ -1,5 +1,5 @@
 // tcp2
-// Frame a byte stream into messages.
+// 把字节流分帧成一条条消息。
 
 // I AM NOT DONE
 package main_test
@@ -13,13 +13,12 @@ import (
 	"time"
 )
 
-// Handle serves one connection, reading newline-terminated commands until the
-// client closes its side, and answering each one. Every command is echoed back
-// uppercased, one line per line, and "QUIT" ends the conversation.
+// Handle 服务一个连接，读取以换行符结尾的命令，直到客户端关闭自己这一侧，
+// 并回复每一条命令。每条命令都会转成大写后回显，一行对应一行，而 "QUIT"
+// 会结束这段对话。
 //
-// TCP delivers a byte stream, not messages: one Read can return half a command
-// or three of them, so the newline is the only thing that says where a command
-// ends.
+// TCP 交付的是字节流，而不是消息：一次 Read 可能返回半条命令，也可能返回
+// 三条命令，所以换行符是唯一能说明一条命令在哪里结束的东西。
 func Handle(conn net.Conn) error {
 	defer conn.Close()
 
@@ -28,9 +27,8 @@ func Handle(conn net.Conn) error {
 	if err != nil {
 		return nil
 	}
-	// FIXME: one command is not enough. Loop until the read fails (a clean
-	// client close is not an error to report), answer every command, and
-	// return when the command is "QUIT".
+	// FIXME：一条命令不够。循环读取直到读取失败（客户端干净关闭不是需要
+	// 报告的错误），回复每条命令，并在命令为 "QUIT" 时返回。
 	_, err = fmt.Fprintf(conn, "%s\n", strings.ToUpper(strings.TrimSuffix(line, "\n")))
 	return err
 }
@@ -80,8 +78,8 @@ func TestHandleManyCommandsOnOneConnection(t *testing.T) {
 	}
 }
 
-// A single Write carrying three commands, and a command split across two
-// Writes: both are legal TCP and both must produce three replies.
+// 一次 Write 携带三条命令，以及一条命令被拆到两次 Write 中：两者都是合法的
+// TCP 行为，也都必须产生三条回复。
 func TestHandleReframesWhatArrives(t *testing.T) {
 	conn := dialHandled(t)
 	r := bufio.NewReader(conn)

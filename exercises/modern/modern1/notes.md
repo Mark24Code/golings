@@ -1,4 +1,4 @@
-## modern1 — built-in min, max, clear
+## modern1 — 内置的 min、max、clear
 
 ```go
 func bounds(a, b, c int) (lo, hi int) {
@@ -8,33 +8,30 @@ func bounds(a, b, c int) (lo, hi int) {
 func wipe(m map[string]int) { clear(m) }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Go 1.21 added `min`, `max` and `clear` as **built-ins** — no import, and they
-  work for any ordered type (including strings) with two or more arguments.
+- Go 1.21 新增了 `min`、`max` 和 `clear` 作为**内置函数**——无需 import，并且它们
+  适用于任何有序类型（包括字符串），接受两个或更多参数。
 
-**Under the hood**
+**底层原理**
 
-- `clear` has two behaviours worth keeping straight. On a **map** it deletes
-  every entry, leaving a usable empty map. On a **slice** it zeroes each element
-  and leaves the **length unchanged** — to empty a slice you still write
-  `s = s[:0]`.
+- `clear` 有两种值得分清楚的行为。对**映射**，它删除每个条目，留下一个可用的空
+  映射。对**切片**，它把每个元素置零，并保持**长度不变**——要清空切片，你仍然
+  要写 `s = s[:0]`。
 
-**Common mistake**
+**常见错误**
 
-- Still shipping a hand-rolled `func maxInt(a, b int) int`. Every codebase had
-  one (often several, one per type); the built-ins replace all of them and are
-  generic without the ceremony.
+- 仍在发布手写的 `func maxInt(a, b int) int`。每个代码库都有一个（通常有好几个，
+  每种类型一个）；这些内置函数取代了它们全部，并且是泛型的，无需繁琐的语法。
 
-**Key detail:** these are language built-ins like `len` and `append`, not
-functions in a package — so they cannot be shadowed by an import, but they *can*
-be shadowed by a local variable named `min`, which then silently stops compiling
-as a call.
+**关键细节：** 这些是像 `len` 和 `append` 一样的语言内置函数，不是某个包里的函数
+——所以它们无法被 import 遮蔽，但它们*可以*被名为 `min` 的局部变量遮蔽，此时它就
+不再能作为函数被调用，会静默地无法编译。
 
-**See also:** modern2 · maps1 (map basics) · slices1 · generics2 (`cmp.Ordered`,
-the same idea as a constraint) · the [chapter](../README.md)
+**另见：** modern2 · maps1（映射基础）· slices1 · generics2（`cmp.Ordered`，用
+约束表达的同一思想）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go 1.21 release notes: https://go.dev/doc/go1.21#language
-- pkg.go.dev — builtin: https://pkg.go.dev/builtin#min
+- Go 1.21 发布说明：https://go.dev/doc/go1.21#language
+- pkg.go.dev — builtin：https://pkg.go.dev/builtin#min

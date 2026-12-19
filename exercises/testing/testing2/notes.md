@@ -1,4 +1,4 @@
-## testing2: a check is an `if`
+## testing2：检查就是一个 `if`
 
 ```go
 func TestAbs(t *testing.T) {
@@ -9,22 +9,21 @@ func TestAbs(t *testing.T) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `t.Errorf` does not compare anything. It records a failure and a message.
-  The `if` is the assertion, and Go has no built-in `assert` to replace it.
+- `t.Errorf` 不做任何比较。它记录一次失败和一条消息。
+  `if` 才是断言，Go 没有内置的 `assert` 来替代它。
 
-**Common mistake**
+**常见错误**
 
-- Deleting the `t.Errorf` to get a green run. The test passes, but it no longer
-  checks `abs` at all. Change `abs` to `return n` and confirm the test fails.
+- 删掉 `t.Errorf` 来让测试通过。测试是通过了，但它完全不再检查
+  `abs`。把 `abs` 改成 `return n`，确认测试会失败。
 
-**Key detail:** the message format `abs(-3) = 3, want 3` (input, got, want)
-is the Go convention. It reads like a sentence and tells you what to fix
-without opening the file.
+**关键细节：** 消息格式 `abs(-3) = 3, want 3`（输入、实际值、期望值）
+是 Go 的约定。它读起来像一句话，让你不用打开文件就知道该修什么。
 
-**See also:** testing1 · testing3 · the [chapter](../README.md)
+**另见：** testing1 · testing3 · [章节](../README.md)
 
-**References**
+**参考资料**
 
-- Go Code Review Comments, Useful Test Failures: https://go.dev/wiki/CodeReviewComments#useful-test-failures
+- Go Code Review Comments，有用的测试失败消息：https://go.dev/wiki/CodeReviewComments#useful-test-failures

@@ -1,6 +1,6 @@
 // enums2
-// Pair iota constants with a String() method to get readable names (and free
-// pretty-printing via fmt, since this satisfies fmt.Stringer).
+// 将 iota 常量与 String() 方法配对，获得可读的名字（以及通过 fmt 免费获得
+// 漂亮打印，因为这样满足了 fmt.Stringer）。
 
 // I AM NOT DONE
 package main_test
@@ -15,9 +15,9 @@ const (
 	Blue
 )
 
-// String returns the name of the color.
+// String 返回颜色的名称。
 func (c Color) String() string {
-	// FIXME: switch on the color and return its name.
+	// FIXME：对颜色进行 switch 并返回其名称。
 	return ""
 }
 

@@ -1,4 +1,4 @@
-## process4 — catch the signal instead of dying on it
+## process4 — 捕获信号，而不是因它而死
 
 ```go
 ctx, stop := signal.NotifyContext(parent, syscall.SIGINT, syscall.SIGTERM)
@@ -6,10 +6,10 @@ defer stop()
 <-ctx.Done()
 ```
 
-Or, built by hand — worth doing once:
+或者手动构建——值得亲手做一次：
 
 ```go
-ch := make(chan os.Signal, 1)          // buffered: delivery never blocks
+ch := make(chan os.Signal, 1)          // 带缓冲：发送永远不会阻塞
 signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)
 go func() {
     defer signal.Stop(ch)
@@ -21,36 +21,32 @@ go func() {
 }()
 ```
 
-**Why it works**
+**为什么可行**
 
-- The default disposition of SIGTERM is to terminate the process immediately:
-  no deferred functions, no flush, no goodbye. `signal.Notify` replaces that for
-  the signals you name, turning a fatal event into a value on a channel — which
-  is what makes graceful shutdown possible at all.
+- SIGTERM 的默认处置是立即终止进程：不执行被 defer 的函数，不刷新缓冲区，不道别。
+  `signal.Notify` 会针对你指定的信号替换这一行为，把一个致命事件变成通道上的一个值
+  ——正是这一点让优雅关停在根本上成为可能。
 
-**Under the hood**
+**底层原理**
 
-- The runtime's signal handler does the one thing that is safe in that context:
-  a non-blocking send. If nothing is ready to receive, **the signal is dropped**
-  — which is why the channel must be buffered, and why the docs are emphatic
-  about it. One slot is enough: a second SIGTERM before you have handled the
-  first says nothing new.
+- 运行时的信号处理程序只做在这种上下文中安全的一件事：非阻塞发送。如果没有接收方
+  准备好接收，**信号就会被丢弃**——这就是为什么通道必须带缓冲，也是为什么文档对此
+  强调再三。一个槽位就够了：在还没处理第一个 SIGTERM 之前又来了第二个，并不代表
+  任何新信息。
 
-**Common mistake**
+**常见错误**
 
-- Never calling `signal.Stop` (or the `stop` from `NotifyContext`). The handler
-  stays installed, later signals keep landing in a channel nobody reads, and the
-  process becomes one that only `kill -9` can stop.
+- 从不调用 `signal.Stop`（或 `NotifyContext` 返回的 `stop`）。处理函数会一直安装着，
+  之后的信号继续落入一个没人读取的通道，进程就变成了只有 `kill -9` 才能停止的进程。
 
-**Key detail:** SIGKILL and SIGSTOP cannot be caught, blocked or ignored — the
-kernel enforces it. Everything a process wants to do on the way out must happen
-on SIGTERM, which is exactly why supervisors send SIGTERM first and SIGKILL only
-after a grace period.
+**关键细节：** SIGKILL 和 SIGSTOP 无法被捕获、阻塞或忽略——内核强制执行这一点。
+进程在退出途中想做的所有事情都必须在 SIGTERM 时完成，这正是为什么监控程序先发送
+SIGTERM，只在宽限期之后才发送 SIGKILL。
 
-**See also:** logingest5 (graceful HTTP shutdown) · context1 (cancellation) ·
-process3 (what a signalled child reports) · the [chapter](../README.md)
+**另见：** logingest5（优雅地关闭 HTTP）· context1（取消）·
+process3（被信号杀死的子进程报告什么）· [本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — os/signal: https://pkg.go.dev/os/signal
 - pkg.go.dev — signal.NotifyContext: https://pkg.go.dev/os/signal#NotifyContext

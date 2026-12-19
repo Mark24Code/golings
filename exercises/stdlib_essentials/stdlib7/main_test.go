@@ -1,8 +1,8 @@
 // stdlib7 — encoding/json omitzero
-// `omitempty` predates most of Go's type system: it drops empty strings, zero
-// numbers, false, and nil/empty collections — but a struct is never "empty" to
-// it, so a zero time.Time marshals anyway. Go 1.24 added `omitzero`, which asks
-// the type itself whether it is the zero value.
+// `omitempty` 比 Go 类型系统的大部分历史都古老：它会省略空字符串、零值数字、
+// false 以及 nil/空的集合——但结构体对它来说永远不是“空”的，所以零值
+// time.Time 仍会被封送。Go 1.24 新增了 `omitzero`，它会询问类型自身是否为
+// 零值。
 
 // I AM NOT DONE
 package main_test
@@ -13,11 +13,11 @@ import (
 	"time"
 )
 
-// Event should omit At entirely when it was never set.
+// 当 At 从未设置时，Event 应完全省略 At。
 type Event struct {
 	Name string `json:"name"`
-	// FIXME: omitempty cannot drop a zero struct, so this emits
-	// "at":"0001-01-01T00:00:00Z". Switch the option so a zero time is omitted.
+	// FIXME：omitempty 无法省略零值结构体，所以这里会输出
+	// "at":"0001-01-01T00:00:00Z"。切换选项，让零值时间被省略。
 	At time.Time `json:"at,omitempty"`
 }
 

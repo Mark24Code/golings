@@ -1,30 +1,30 @@
 // generics3
-// Build a generic data structure: a Stack[T] that works for any element type.
+// 构建一个泛型数据结构：适用于任意元素类型的 Stack[T]。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// Stack is a last-in-first-out stack of any type T.
+// Stack 是任意类型 T 的后进先出栈。
 type Stack[T any] struct {
 	items []T
 }
 
-// Push adds x to the top of the stack.
+// Push 将 x 添加到栈顶。
 func (s *Stack[T]) Push(x T) {
-	// FIXME: add x to the backing slice.
+	// FIXME：将 x 添加到底层切片中。
 }
 
-// Pop removes and returns the top item. The bool is false when the stack is
-// empty (and the T is its zero value).
+// Pop 移除并返回栈顶元素。当栈为空时 bool 为 false
+// （且 T 为其零值）。
 func (s *Stack[T]) Pop() (T, bool) {
-	// FIXME: guard the empty case (zero value, false); otherwise remove and return the top item.
+	// FIXME：处理空栈情况（零值，false）；否则移除并返回栈顶元素。
 	var zero T
 	return zero, false
 }
 
-// Len reports how many items are on the stack.
+// Len 报告栈中有多少个元素。
 func (s *Stack[T]) Len() int { return len(s.items) }
 
 func TestStackLIFO(t *testing.T) {

@@ -1,6 +1,6 @@
-// http1 — HTTP client
-// net/http makes requests. http.Get performs a GET; always close the response
-// body. The test spins up a local httptest.Server so the call is deterministic.
+// http1 — HTTP 客户端
+// net/http 发起请求。http.Get 执行 GET；始终关闭响应
+// body。测试启动一个本地 httptest.Server，因此调用是确定性的。
 
 // I AM NOT DONE
 package main_test
@@ -12,9 +12,9 @@ import (
 	"testing"
 )
 
-// fetch performs a GET request to url and returns the response body as a string.
+// fetch 向 url 发出 GET 请求，并把响应体作为字符串返回。
 func fetch(url string) (string, error) {
-	// FIXME: GET the url, defer-close the body, and read it all.
+	// FIXME：GET 该 url，延迟关闭 body，并读取全部内容。
 	return "", nil
 }
 

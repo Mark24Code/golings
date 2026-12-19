@@ -1,38 +1,36 @@
-## primitive_types5 — use Go's real numeric type names
+## primitive_types5 — 使用 Go 真实的数值类型名
 
 ```go
 var n1 int = 101
 var n2 float64 = 0.99
 ```
 
-**Why it works**
+**为什么可行**
 
-- `integer` and `float` are not Go types. The real names are `int` (with sized
-  variants `int8/16/32/64`), the unsigned `uint…` family, and `float32` /
-  `float64`.
+- `integer` 和 `float` 不是 Go 的类型。真实的名字是 `int`（带有定长
+  变体 `int8/16/32/64`）、无符号的 `uint…` 家族，以及 `float32` /
+  `float64`。
 
-**Under the hood**
+**底层原理**
 
-- `int` is platform-sized (64-bit on modern targets) and is a **distinct type**
-  from `int64` even where the widths match — passing one where the other is
-  expected still needs a conversion. Go never converts numeric types
-  implicitly, and `T(v)` conversions truncate silently: `byte(300)` is 44.
+- `int` 是与平台相关的（现代目标上为 64 位），并且即使宽度相同，它也是
+  与 `int64` **不同的类型** —— 在一个需要另一个的地方传值仍然需要转换。
+  Go 从不隐式转换数值类型，且 `T(v)` 转换会静默截断：`byte(300)` 是 44。
 
-**Common mistake**
+**常见错误**
 
-- Reaching for sized types everywhere. `int` is right for loop counters,
-  lengths, and IDs; the sized names are for wire formats, file layouts, and
-  places where the width is part of the contract.
+- 到处使用定长类型。`int` 适合循环计数器、长度和 ID；定长名称用于
+  线格式、文件布局，以及宽度是契约一部分的地方。
 
-**Key detail:** untyped constants are the exception that makes the strictness
-bearable — `var f float64 = 3` works because `3` has no type yet. Once a value
-lives in a variable its type is fixed and conversions become explicit.
+**关键细节：** 无类型常量是让这种严格性变得可承受的例外 ——
+`var f float64 = 3` 能工作是因为 `3` 还没有类型。一旦值存于变量中，
+它的类型就固定了，转换就变得显式。
 
-**See also:** primitive_types4 (`byte`/`rune`) · typealias1 (defined types vs
-aliases) · the [chapter](../README.md)
+**另见：** primitive_types4（`byte`/`rune`）· typealias1（定义类型与
+别名）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Numeric types: https://go.dev/ref/spec#Numeric_types ·
-  Conversions: https://go.dev/ref/spec#Conversions
-- Go blog — Constants: https://go.dev/blog/constants
+- Go 规范 — 数值类型: https://go.dev/ref/spec#Numeric_types ·
+  转换: https://go.dev/ref/spec#Conversions
+- Go 博客 — 常量: https://go.dev/blog/constants

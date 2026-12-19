@@ -1,6 +1,6 @@
 // unsafe1
-// unsafe.Offsetof(x.Field) reports the byte offset of Field within its struct —
-// layout introspection with zero runtime cost and no reflection.
+// unsafe.Offsetof(x.Field) 报告 Field 在其结构体内的字节偏移——
+// 零运行时开销且无需反射的布局内省。
 
 // I AM NOT DONE
 package main_test
@@ -16,10 +16,9 @@ type Record struct {
 	C int32
 }
 
-// offsetOfC must return the byte offset of field C within Record.
+// offsetOfC 必须返回字段 C 在 Record 中的字节偏移。
 func offsetOfC() uintptr {
-	// FIXME: return the real offset with unsafe.Offsetof(Record{}.C) instead of
-	// this placeholder.
+	// FIXME：用 unsafe.Offsetof(Record{}.C) 返回真实偏移，而不是这个占位值。
 	return 0
 }
 

@@ -1,26 +1,26 @@
-## Keys
+## 按键
 
-| key | does |
+| 按键 | 作用 |
 | --- | --- |
-| `↑` `↓` / `k` `j` | move between exercises |
-| `↵` | run the current exercise |
-| `e` | open it in `$EDITOR`, then re-run on exit |
-| `h` | hint · `x` explain (the teaching walk-through) |
-| `r` | reset the exercise to its starting state |
-| `n` | jump to the next unsolved exercise |
-| `/` | search · `esc` clear |
-| `esc` | cancel a wedged run |
-| `?` | this help · `q` quit |
+| `↑` `↓` / `k` `j` | 在练习之间移动 |
+| `↵` | 运行当前练习 |
+| `e` | 在 `$EDITOR` 中打开它，退出后重新运行 |
+| `h` | 提示 · `x` 讲解（教学式走查） |
+| `r` | 将练习重置为初始状态 |
+| `n` | 跳到下一个未解决的练习 |
+| `/` | 搜索 · `esc` 清除 |
+| `esc` | 取消卡住的运行 |
+| `?` | 显示此帮助 · `q` 退出 |
 
-## While a run is going
+## 运行进行中
 
-The badge next to the exercise name shows a spinner and the elapsed time. A run
-that has wedged — an infinite loop, a deadlocked test — looks exactly like a
-slow one without that clock, so watch the seconds rather than the spinner.
+练习名称旁边的徽标会显示一个旋转指示器和已用时间。卡住的运行——比如无限循环、
+死锁的测试——如果没有那个计时器，看起来会和运行很慢完全一样，所以要关注秒数，
+而不是旋转指示器。
 
-`esc` cancels the run without killing the terminal.
+`esc` 会取消运行，而不会杀死终端。
 
-## Saving a file re-runs it
+## 保存文件后会重新运行
 
-The watcher re-verifies on every save, so the usual loop is: edit, save, watch
-the badge. You rarely need `↵` at all.
+watcher 会在每次保存时重新验证，因此常见的循环是：编辑、保存、观察徽标。
+你几乎不需要按 `↵`。

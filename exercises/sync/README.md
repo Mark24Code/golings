@@ -1,30 +1,24 @@
-# Sync primitives
+# 同步原语
 
-"Share memory by communicating" is the advice, and it is good advice — but some
-state genuinely is shared. A counter, a cache, a connection pool, a config
-struct read by every request: passing those over a channel means routing every
-access through one owner goroutine, which is often more machinery than the
-problem deserves. For those cases the `sync` and `sync/atomic` packages let
-several goroutines touch the same memory safely.
+“通过通信来共享内存”这条建议很好，但有些状态确实是共享的。一个计数器、一个
+缓存、一个连接池、一个被每个请求读取的配置结构体：通过通道传递它们意味着把每次
+访问都路由给一个所有者 goroutine，这通常比问题本身应得的机械结构更多。对于这些
+情况，`sync` 和 `sync/atomic` 包让多个 goroutine 能安全地访问同一块内存。
 
-The three tools here cover the whole range. A `sync.Mutex` says *one goroutine at
-a time*. A `sync.Once` says *this runs exactly once, everyone else waits for it*.
-An atomic says *this single word updates indivisibly, no locking at all*. Pick by
-the shape of the state, not by taste.
+这里的三个工具覆盖了整个范围。`sync.Mutex` 表示*一次一个 goroutine*。
+`sync.Once` 表示*这恰好运行一次，其他所有人等它完成*。原子操作表示*这单个字
+不可分割地更新，完全不用加锁*。根据状态的形态来选择，而不是凭喜好。
 
-## 1. What a mutex actually is
+## 1. 互斥锁到底是什么
 
-`sync.Mutex` is two words: a state bitfield and a semaphore. The uncontended
-path never enters the kernel — `Lock` is one compare-and-swap on the state word,
-and `Unlock` is one atomic add. That is why a mutex around a few instructions is
-cheap.
+`sync.Mutex` 是两个词：一个状态位域和一个信号量。无竞争路径从不进入内核——
+`Lock` 是对状态字的一次比较并交换，`Unlock` 是一次原子加法。这就是为什么围绕
+几条指令的互斥锁很便宜。
 
-When the CAS fails, the loser spins briefly (a real optimisation on multicore:
-the holder is often about to release), then parks on the semaphore. `Unlock`
-wakes one waiter. If a waiter has been queued for more than **1 ms**, the mutex
-flips into *starvation mode* and hands ownership directly to the head of the
-queue instead of letting a freshly arriving goroutine barge in. That bounds the
-tail latency — a goroutine cannot be starved indefinitely by a hot loop.
+当 CAS 失败时，失败者会短暂自旋（在多核上这是真正的优化：持有者往往即将释放），
+然后停驻在信号量上。`Unlock` 唤醒一个等待者。如果某个等待者已经排队超过
+**1 ms**，互斥锁会翻转到*饥饿模式*，直接把所有权交给队首，而不是让刚到达的
+goroutine 插队。这限定了尾部延迟——一个 goroutine 不会被热循环无限饿死。
 
 ```go
 type Counter struct {
@@ -39,18 +33,17 @@ func (c *Counter) Inc() {
 }
 ```
 
-Three habits that come out of the implementation:
+由实现引出的三个习惯：
 
-- **The mutex goes next to the field it guards**, first in the struct, ideally
-  with a comment naming what it covers. A mutex protects data, not code, and the
-  code cannot tell you which data.
-- **`defer Unlock` right after `Lock`.** Every return path, every panic,
-  unlocks. The cost of `defer` is now negligible.
-- **A `Mutex` is not reentrant.** Locking one you already hold deadlocks — the
-  runtime has no idea who the owner is. A method that locks must not call
-  another method that locks; factor out an unexported `…Locked` helper instead.
+- **互斥锁紧挨着它所保护的字段**，放在结构体的最前面，最好加一条注释说明它覆盖
+  什么。互斥锁保护的是数据，不是代码，而代码无法告诉你它保护的是哪些数据。
+- **`Lock` 之后紧接着 `defer Unlock`。** 每条返回路径、每次 panic 都会解锁。
+  现在 `defer` 的代价已可忽略不计。
+- **`Mutex` 不可重入。** 锁定一个你已经持有的互斥锁会死锁——运行时根本不知道
+  所有者是谁。一个会加锁的方法绝不能调用另一个会加锁的方法；改为提取一个假设
+  锁已持有的未导出 `…Locked` 辅助函数。
 
-## 2. `Once`: exactly once, and everyone sees the result
+## 2. `Once`：恰好一次，且所有人都看到结果
 
 ```go
 type Config struct {
@@ -59,37 +52,34 @@ type Config struct {
 }
 
 func (c *Config) Load() {
-    c.once.Do(c.load)   // 50 callers, one load
+    c.once.Do(c.load)   // 50 个调用者，一次加载
 }
 ```
 
-`Once` is a `done` flag plus a mutex. `Do` starts with an **atomic load** of the
-flag — that is the entire cost after the first call, cheaper than taking a lock.
-If the flag is unset, the slow path takes the mutex, re-checks the flag, runs
-`f`, and sets the flag in a `defer`.
+`Once` 是一个 `done` 标志加一把互斥锁。`Do` 以对标志的**原子加载**开始——这就是
+第一次调用之后的全部开销，比拿锁更便宜。如果标志未设置，慢路径会拿互斥锁、重新
+检查标志、运行 `f`，并在 `defer` 中设置标志。
 
-Two behaviours follow, and they are exactly what you want for lazy
-initialisation:
+由此得出两个行为，它们恰好是惰性初始化所需要的：
 
-- Callers that arrive during the first run **block until it finishes**. Nobody
-  sees a half-built value, which a naive `if !inited { init() }` cannot promise.
-- The flag is set in a `defer`, so **a panic inside `f` still marks it done**.
-  `Once` means "attempted once", not "succeeded once". If the work can fail and
-  should be retried, `Once` is the wrong tool — store the error and decide, or
-  use a mutex you control.
+- 在首次运行期间到达的调用者会**阻塞直到它完成**。没人会看到半构建的值，而天真
+  的 `if !inited { init() }` 无法保证这一点。
+- 标志是在 `defer` 中设置的，所以 **`f` 内部发生 panic 仍然会把它标记为完成**。
+  `Once` 的意思是“尝试过一次”，而不是“成功过一次”。如果该工作可能失败并且
+  应该重试，那 `Once` 就是错误的工具——存储错误并自行决定，或者使用你自己控制
+  的互斥锁。
 
-Since Go 1.21 there are typed helpers when the point is producing a value:
-`sync.OnceValue(f)` returns a function that computes `f` once and returns the
-cached result; `sync.OnceFunc` and `sync.OnceValues` round it out.
+从 Go 1.21 起，当目的是产生一个值时还有类型化的辅助函数：`sync.OnceValue(f)`
+返回一个只计算 `f` 一次并返回缓存结果的函数；`sync.OnceFunc` 和
+`sync.OnceValues` 补充了其余部分。
 
-## 3. Atomics: no lock at all
+## 3. 原子操作：完全不用锁
 
-`sync/atomic` exposes single instructions the CPU already guarantees are
-indivisible — load, store, add, swap, compare-and-swap on one word. There is no
-queue and no parking, so an atomic add is roughly the cost of an ordinary
-increment plus cache-line contention.
+`sync/atomic` 暴露 CPU 已经保证不可分割的单条指令——对单个字的加载、存储、加法、
+交换、比较并交换。没有队列也没有停驻，所以一次原子加法的代价大约相当于普通递增
+加上缓存行竞争。
 
-Prefer the **typed** wrappers introduced in Go 1.19:
+优先使用 Go 1.19 引入的**类型化**包装：
 
 ```go
 var hits atomic.Int64
@@ -98,68 +88,61 @@ hits.Add(1)
 n := hits.Load()
 ```
 
-They beat the older `atomic.AddInt64(&hits, 1)` functions on two counts: the
-variable cannot accidentally be read non-atomically (`hits` has no usable raw
-value), and the type is self-documenting. `atomic.Value` and the generic
-`atomic.Pointer[T]` cover swapping whole structs by pointer.
+它们在两个方面胜过旧的 `atomic.AddInt64(&hits, 1)` 函数：变量不会意外被非原子地
+读取（`hits` 没有可用的原始值），而且类型本身即文档。`atomic.Value` 和泛型的
+`atomic.Pointer[T]` 支持按指针整体替换结构体。
 
-The limit is the word. An atomic protects *one* variable; it cannot make two
-fields consistent with each other. The moment your invariant spans two fields —
-"`len` and `cap` must agree", "the map and the count must match" — you need a
-mutex, because no CPU instruction updates both at once.
+限制在于字。一个原子操作保护*一个*变量；它无法让两个字段彼此保持一致。一旦你
+的不变量跨越两个字段——“`len` 和 `cap` 必须一致”、“映射和计数必须匹配”——
+你就需要互斥锁，因为没有 CPU 指令能同时更新两者。
 
-## 4. Choosing between them
+## 4. 在它们之间选择
 
-| State | Tool | Why |
+| 状态 | 工具 | 原因 |
 |---|---|---|
-| One integer or flag | `atomic.Int64`, `atomic.Bool` | lock-free, no parking |
-| One pointer swapped wholesale | `atomic.Pointer[T]` | readers never block |
-| Two or more fields with an invariant | `sync.Mutex` | only a lock spans fields |
-| Read-heavy, writes rare | `sync.RWMutex` | see `goroutine_safety` |
-| One-time initialisation | `sync.Once` / `OnceValue` | blocks the herd, runs once |
-| A value handed from producer to consumer | channel | ownership moves; nothing shared |
+| 一个整数或标志 | `atomic.Int64`、`atomic.Bool` | 无锁，不停驻 |
+| 整个替换的一个指针 | `atomic.Pointer[T]` | 读者永不阻塞 |
+| 带不变量的两个或更多字段 | `sync.Mutex` | 只有锁能跨越字段 |
+| 读多写少 | `sync.RWMutex` | 参见 `goroutine_safety` |
+| 一次性初始化 | `sync.Once` / `OnceValue` | 阻塞蜂拥而来的调用，只运行一次 |
+| 从生产者交给消费者的值 | 通道 | 所有权转移；没有共享 |
 
-And the rule that makes all of it verifiable: **run concurrent tests with
-`-race`**. `mise run test` does. The detector watches actual memory accesses, so
-it finds the race you did not think about — and it is silent on correctly locked
-code, which is the only proof you get that the lock is in the right place.
+以及让这一切可验证的规则：**用 `-race` 运行并发测试**。`mise run test` 就是
+这么做的。检测器监视实际的内存访问，所以它能发现你没想过的竞态——而且它对正确
+加锁的代码保持沉默，这是你得到的“锁在正确位置”的唯一证明。
 
-## Gotchas
+## 常见陷阱
 
-- **Never copy a value containing a mutex.** `c := *counter` copies the lock in
-  whatever state it was in. Pass pointers; `go vet` flags most copies.
-- **A zero `Mutex`, `Once`, `RWMutex` and typed atomic is ready to use.** No
-  constructor, no `New`. But once used, they must not move.
-- **The race detector only sees code that runs.** A green `-race` run proves
-  nothing about paths the test never took.
-- **Contended atomics are not free.** Ten thousand goroutines hammering one
-  `atomic.Int64` bounce a cache line between cores; sharded counters exist for
-  a reason.
-- **Locking around a channel send or an HTTP call** holds the lock for
-  milliseconds and serialises everything. Compute under the lock, do I/O
-  outside it.
+- **绝不要复制包含互斥锁的值。** `c := *counter` 会连同它当时所处的状态一起复制
+  锁。传指针；`go vet` 会标记大多数复制。
+- **零值的 `Mutex`、`Once`、`RWMutex` 和类型化原子都已就绪。** 不需要构造函数，
+  不需要 `New`。但一旦使用，就不能再移动它们。
+- **竞态检测器只能看到运行到的代码。** 一次绿色的 `-race` 运行不能证明测试从未
+  走到的路径没有问题。
+- **有竞争的原子操作不是免费的。** 一万个 goroutine 猛敲同一个 `atomic.Int64`
+  会在核心之间来回弹跳一条缓存行；分片计数器之所以存在是有原因的。
+- **在通道发送或 HTTP 调用周围加锁**会持有锁数毫秒并串行化一切。在锁内计算，
+  在锁外做 I/O。
 
-## The exercises
+## 练习列表
 
-- **sync1** — guard a struct's field with a `sync.Mutex`, `Lock`/`defer Unlock`,
-  and watch `-race` go quiet.
-- **sync2** — make lazy initialisation happen exactly once under 50 concurrent
-  callers with `sync.Once`.
-- **sync3** — replace `n++` with an atomic increment and see that a single word
-  needs no lock at all.
+- **sync1** — 用 `sync.Mutex` 保护结构体字段，`Lock`/`defer Unlock`，看着
+  `-race` 安静下来。
+- **sync2** — 用 `sync.Once` 让惰性初始化在 50 个并发调用者下恰好发生一次。
+- **sync3** — 用原子递增替换 `n++`，看到单个字完全不需要锁。
 
-## Source references
+## 来源参考
 
-- [The Go Memory Model](https://go.dev/ref/mem) — the happens-before edges
-  `Unlock`→`Lock` and `Do`→`Do` that make any of this valid
+- [Go 内存模型](https://go.dev/ref/mem)——让这一切有效的 happens-before 边
+  `Unlock`→`Lock` 和 `Do`→`Do`
 - [`src/sync/mutex.go`](https://github.com/golang/go/blob/master/src/sync/mutex.go)
-  — the state bits, the spin, and the 1 ms starvation threshold
+  ——状态位、自旋，以及 1 ms 的饥饿阈值
 - [`src/sync/once.go`](https://github.com/golang/go/blob/master/src/sync/once.go)
-  — the atomic fast path and the `defer`-set flag
-- [pkg.go.dev: sync](https://pkg.go.dev/sync) ·
+  ——原子快速路径和在 `defer` 中设置的标志
+- [pkg.go.dev：sync](https://pkg.go.dev/sync) ·
   [sync/atomic](https://pkg.go.dev/sync/atomic) ·
   [`OnceValue`](https://pkg.go.dev/sync#OnceValue)
-- [Data Race Detector](https://go.dev/doc/articles/race_detector)
+- [竞态检测器](https://go.dev/doc/articles/race_detector)
 
-**Next: [context](../context/) →** — cancellation that crosses goroutine and API
-boundaries, so the work itself stops instead of merely being ignored.
+**下一章：[context](../context/) →**——跨越 goroutine 和 API 边界的取消，
+让工作本身停止，而不是仅仅被忽略。

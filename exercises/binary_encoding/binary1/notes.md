@@ -1,4 +1,4 @@
-## binary1 — a fixed header, big-endian
+## binary1 — 一个固定头部，大端序
 
 ```go
 var buf [HeaderSize]byte
@@ -12,37 +12,33 @@ h := Header{
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- A fixed header is a byte offset table. Each field has a known position and a
-  known width, so decoding is slicing plus `binary.BigEndian.Uint16`. Nothing is
-  self-describing, which is exactly why it is fast and exactly why an off-by-two
-  offset gives you a plausible wrong number rather than an error.
+- 固定头部就是一张字节偏移表。每个字段都有已知的位置和已知的宽度，所以解码就是
+  切片加上 `binary.BigEndian.Uint16`。没有任何自描述信息，这正是它快速的原因，
+  也正是偏移差了两字节时你会得到一个看似合理的错误数字而不是错误的原因。
 
-**Under the hood**
+**底层原理**
 
-- **Big-endian is network byte order** (RFC 1700), most significant byte first,
-  and nearly every wire protocol uses it while nearly every CPU you own is
-  little-endian. `binary.BigEndian` is a `struct{}` with methods, so the shifts
-  are inlined — the abstraction costs nothing.
+- **大端序即网络字节序**（RFC 1700），最高有效字节在前，几乎每个网络协议都使用它，
+  而你拥有的几乎每个 CPU 都是小端序。`binary.BigEndian` 是一个带方法的
+  `struct{}`，所以移位会被内联——这层抽象没有任何开销。
 
-**Common mistake**
+**常见错误**
 
-- Using `io.Read` instead of `io.ReadFull`. A single `Read` may legally return
-  three bytes of a twelve-byte header, and code that ignores the count decodes
-  whatever happened to be in the rest of the buffer. `ReadFull` also draws the
-  distinction that matters: `io.EOF` for "nothing was there",
-  `io.ErrUnexpectedEOF` for "it was truncated".
+- 使用 `io.Read` 而不是 `io.ReadFull`。一次 `Read` 合法地可能只返回十二字节头部
+  中的三个字节，而忽略返回计数的代码会解码缓冲区剩余部分里碰巧存在的内容。
+  `ReadFull` 还划出了那个重要的区别：`io.EOF` 表示"什么都没有"，
+  `io.ErrUnexpectedEOF` 表示"有内容但被截断了"。
 
-**Key detail:** `binary.Read(r, binary.BigEndian, &h)` fills the struct in one
-call, at the price of reflection and of your struct layout becoming the wire
-format. Explicit offsets survive the day the wire adds a field and your struct
-does not.
+**关键细节：** `binary.Read(r, binary.BigEndian, &h)` 通过一次调用填充结构体，
+代价是反射，以及你的结构体布局成为线上格式。当线上的格式新增一个字段而你的结构体
+没有时，显式偏移依然能工作。
 
-**See also:** binary2 (the flag bits inside this header) · binary3 (framing) ·
-stdlib_essentials2 (`io`) · the [chapter](../README.md)
+**另见：** binary2（这个头部内部的标志位）· binary3（分帧）·
+stdlib_essentials2（`io`）· [本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — encoding/binary: https://pkg.go.dev/encoding/binary
-- RFC 1035 §4.1.1 (this header, named): https://www.rfc-editor.org/rfc/rfc1035#section-4.1.1
+- RFC 1035 §4.1.1（明确命名的这个头部）: https://www.rfc-editor.org/rfc/rfc1035#section-4.1.1

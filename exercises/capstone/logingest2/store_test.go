@@ -66,8 +66,7 @@ func TestBySourceUnknownReturnsEmptyNotNil(t *testing.T) {
 	}
 }
 
-// A caller must not be able to reach back into the store through the slice it
-// was handed.
+// 调用方绝不能通过拿到的切片反过来触及存储内部。
 func TestBySourceReturnsACopy(t *testing.T) {
 	s := NewStore()
 	if err := s.Add(testEvent("api", "original")); err != nil {
@@ -90,8 +89,8 @@ func TestBySourceReturnsACopy(t *testing.T) {
 	}
 }
 
-// Run with -race. Without locking this fails as a detected data race, or as a
-// "concurrent map writes" fatal error, long before the count is checked.
+// 用 -race 运行。如果不加锁，它会在检查计数之前很久就作为被检测到的数据
+// 竞争，或者作为 "concurrent map writes" 致命错误而失败。
 func TestStoreIsSafeForConcurrentUse(t *testing.T) {
 	s := NewStore()
 
@@ -107,8 +106,8 @@ func TestStoreIsSafeForConcurrentUse(t *testing.T) {
 			}
 		})
 	}
-	// Readers run concurrently with the writers so the race detector sees a
-	// read and a write overlap, not just two writes.
+	// 读取方与写入方并发运行，这样竞态检测器能看到读写重叠，而不仅仅是
+	// 两个写入重叠。
 	for range writers {
 		wg.Go(func() {
 			for range each {

@@ -1,11 +1,11 @@
-## tcp2 — framing: find the message inside the stream
+## tcp2 — 分帧：在字节流中找出消息
 
 ```go
 r := bufio.NewReader(conn)
 for {
     line, err := r.ReadString('\n')
     if err != nil {
-        return nil // the client closed; not a failure
+        return nil // 客户端关闭了连接；不是失败
     }
     cmd := strings.TrimSuffix(line, "\n")
     if cmd == "QUIT" {
@@ -15,35 +15,32 @@ for {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- TCP is a **byte stream**, not a message queue. One `Write` by the client can
-  arrive as three `Read`s, and three `Write`s can arrive as one. The delimiter —
-  here a newline — is the only thing that says where a message ends, and
-  `bufio.Reader` keeps the leftovers between calls so a split message is
-  reassembled rather than lost.
+- TCP 是**字节流**，不是消息队列。客户端的一次 `Write` 可能分三次 `Read` 到达，
+  三次 `Write` 也可能一次到达。分隔符——这里是换行符——是唯一能说明消息在哪里结束
+  的东西，而 `bufio.Reader` 会在调用之间保留剩余内容，因此被拆开的消息会被重新拼
+  起来，而不是丢失。
 
-**Under the hood**
+**底层原理**
 
-- Nagle's algorithm on the sender and delayed ACK on the receiver both coalesce
-  small writes, so "one write, one read" holds on loopback right up until it
-  does not. A framing bug reproduces on a real network and never on your laptop.
+- 发送方的 Nagle 算法和接收方的延迟 ACK 都会合并小的写入，所以"一次写、一次读"
+  在回环接口上一直成立，直到它不再成立。分帧 bug 在真实网络上可以复现，而在你的
+  笔记本上永远复现不了。
 
-**Common mistake**
+**常见错误**
 
-- Treating the read error as a failure. `io.EOF` from a connection means the peer
-  closed cleanly, which is the normal end of a conversation — reporting it as an
-  error makes every well-behaved client look like a fault.
+- 把读取错误当作失败。来自连接的 `io.EOF` 意味着对端干净地关闭了连接，这是对话的
+  正常结束——把它报告为错误会让每一个行为良好的客户端看起来都像是出了故障。
 
-**Key detail:** `bufio.Scanner` is the other option and caps a token at
-`bufio.MaxScanTokenSize` (64 KiB) by default, silently stopping on anything
-longer. `ReadString` has no such limit, which is better here and worse when the
-peer is hostile.
+**关键细节：** `bufio.Scanner` 是另一种选择，它默认把令牌上限设为
+`bufio.MaxScanTokenSize`（64 KiB），遇到更长的内容会静默停止。`ReadString` 没有
+这样的限制，在这里更好，而在对端怀有恶意时则更糟。
 
-**See also:** tcp1 (one exchange) · tcp3 (many connections) · binary3
-(length-prefixed framing) · the [chapter](../README.md)
+**另见：** tcp1（一次交换）· tcp3（多个连接）· binary3（长度前缀分帧）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — bufio.Reader: https://pkg.go.dev/bufio#Reader
-- RFC 9293 §3.1 (TCP is a stream): https://www.rfc-editor.org/rfc/rfc9293
+- RFC 9293 §3.1（TCP 是流）: https://www.rfc-editor.org/rfc/rfc9293

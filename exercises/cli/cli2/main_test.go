@@ -1,5 +1,5 @@
 // cli2
-// Read the positional arguments left after flag parsing with FlagSet.Args.
+// 用 FlagSet.Args 读取标志解析之后留下的位置参数。
 
 // I AM NOT DONE
 package main_test
@@ -9,13 +9,13 @@ import (
 	"testing"
 )
 
-// firstArg parses flags from args and returns the first positional (non-flag)
-// argument, or "" when there is none — e.g. ["-v", "build", "./..."] -> "build".
+// firstArg 从 args 解析标志并返回第一个位置（非标志）参数，
+// 没有时返回 ""——例如 ["-v", "build", "./..."] -> "build"。
 func firstArg(args []string) string {
 	fs := flag.NewFlagSet("cmd", flag.ContinueOnError)
 	verbose := fs.Bool("v", false, "verbose output")
 	_ = verbose
-	// FIXME: parse the args, then return the first positional argument.
+	// FIXME：解析 args，然后返回第一个位置参数。
 	return ""
 }
 

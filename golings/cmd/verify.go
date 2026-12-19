@@ -13,7 +13,7 @@ import (
 func VerifyCmd(infoFile string) *cobra.Command {
 	return &cobra.Command{
 		Use:   "verify",
-		Short: "Verify all exercises",
+		Short: "验证所有练习",
 		Run: func(cmd *cobra.Command, args []string) {
 			allExercises, err := exercises.List(infoFile)
 			if err != nil {
@@ -27,7 +27,7 @@ func VerifyCmd(infoFile string) *cobra.Command {
 				progressbar.OptionEnableColorCodes(true),
 				progressbar.OptionSetPredictTime(false),
 				progressbar.OptionSetElapsedTime(false),
-				progressbar.OptionSetDescription("[cyan][reset] Running exercises"),
+				progressbar.OptionSetDescription("[cyan][reset] 正在运行练习"),
 				progressbar.OptionSetTheme(progressbar.Theme{
 					Saucer:        "[yellow]=[reset]",
 					SaucerHead:    "[yellow]>[reset]",
@@ -42,22 +42,22 @@ func VerifyCmd(infoFile string) *cobra.Command {
 			}
 
 			for _, exercise := range allExercises {
-				bar.Describe(fmt.Sprintf("Running %s", exercise.Name))
+				bar.Describe(fmt.Sprintf("正在运行 %s", exercise.Name))
 				result, _ := exercise.Run()
 				bar.Add(1) // nolint
 
 				if result.Err != "" {
 					fmt.Print("\n\n")
-					color.Cyan("Failed to compile the exercise %s\n\n", exercise.Path)
-					color.White("Check the output below: \n\n")
+					color.Cyan("练习 %s 编译失败\n\n", exercise.Path)
+					color.White("请查看下面的输出：\n\n")
 					color.Red(result.Err)
 					color.Red(result.Out)
 					os.Exit(1)
 				}
 			}
 
-			color.Green("Congratulations!!!")
-			color.Green("You passed all the exercises")
+			color.Green("恭喜！！！")
+			color.Green("你已通过所有练习")
 		},
 	}
 }

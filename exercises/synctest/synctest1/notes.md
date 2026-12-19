@@ -1,4 +1,4 @@
-## synctest1 — run tests in a bubble
+## synctest1 — 在气泡中运行测试
 
 ```go
 synctest.Test(t, func(t *testing.T) {
@@ -6,43 +6,38 @@ synctest.Test(t, func(t *testing.T) {
     for range 3 {
         go func() { count.Add(1) }()
     }
-    synctest.Wait() // blocks until every goroutine in the bubble is idle
-    // count is now reliably 3
+    synctest.Wait() // 阻塞直到气泡里的每个 goroutine 都空闲
+    // 现在 count 可靠地为 3
 })
 ```
 
-**Why it works**
+**为什么可行**
 
-- `testing/synctest` (GA in Go 1.25) runs the body in a **bubble**.
-  `synctest.Wait()` returns once every *other* goroutine in the bubble is
-  durably blocked or finished, so the assertion runs at a known point in the
-  schedule instead of a hoped-for one.
+- `testing/synctest`（Go 1.25 正式发布）在**气泡**中运行函数体。`synctest.Wait()`
+  在气泡里*其他*每个 goroutine 都持久阻塞或完成时返回，所以断言在调度中的已知点
+  运行，而不是希望中的点。
 
-**Under the hood**
+**底层原理**
 
-- The bubble tracks the goroutines started inside it and knows, for each, whether
-  it is blocked on something only another bubbled goroutine could satisfy —
-  *durably blocked*. Channel operations, `WaitGroup.Wait`, mutexes and
-  `time.Sleep` qualify; I/O and channels shared with the outside world do not,
-  because the runtime cannot know when they will complete.
+- 气泡跟踪在其中启动的 goroutine，并知道每个 goroutine 是否阻塞在只有另一个
+  气泡内 goroutine 才能满足的事情上——*持久阻塞*。通道操作、`WaitGroup.Wait`、
+  互斥锁和 `time.Sleep` 符合；I/O 以及与外部世界共享的通道不符合，因为运行时
+  无法知道它们何时完成。
 
-**Common mistake**
+**常见错误**
 
-- Calling `synctest.Wait()` outside a bubble — it panics, which is exactly how
-  this exercise starts. The bubble is a boundary: everything that participates
-  must be started inside `synctest.Test`.
+- 在气泡外调用 `synctest.Wait()`——它会 panic，这正是这个练习一开始的情况。
+  气泡是一个边界：所有参与的东西都必须在 `synctest.Test` 内部启动。
 
-**Key detail:** this replaces `time.Sleep(50*time.Millisecond)`-and-hope. That
-sleep is a guess that is simultaneously too short on loaded CI (flake) and too
-long everywhere else (slow suite). `Wait` is deterministic and instant, and
-`-race` still works normally inside the bubble.
+**关键细节：** 这替代了 `time.Sleep(50*time.Millisecond)` 然后祈祷。那次睡眠
+是一个猜测，在负载高的 CI 上同时太短（偶发失败），在其他任何地方又太长（测试套件
+变慢）。`Wait` 是确定性的且瞬间完成，而 `-race` 在气泡内仍然正常工作。
 
-**See also:** synctest2 (the fake clock) · concurrent1 (`WaitGroup` as the
-non-test alternative) · testadv1 (subtests) · the
-[synctest chapter](../README.md)
+**另见：** synctest2（假时钟）· concurrent1（作为非测试替代方案的
+`WaitGroup`）· testadv1（子测试）· [synctest 章节](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — testing/synctest: https://pkg.go.dev/testing/synctest
-- Go blog — Testing concurrent code with synctest: https://go.dev/blog/synctest
-- Go 1.25 release notes: https://go.dev/doc/go1.25#testing-synctest
+- Go 博客 — 用 synctest 测试并发代码: https://go.dev/blog/synctest
+- Go 1.25 发行说明: https://go.dev/doc/go1.25#testing-synctest

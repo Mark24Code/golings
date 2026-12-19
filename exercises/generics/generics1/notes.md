@@ -1,4 +1,4 @@
-## generics1 — one function, any type
+## generics1 — 一个函数，任意类型
 
 ```go
 func print[T any](value T) {
@@ -9,34 +9,30 @@ print("Hello, World!")
 print(42)
 ```
 
-**Why it works**
+**为什么可行**
 
-- `[T any]` declares a **type parameter**. Each call instantiates the function
-  for the argument's type, so one body serves a `string` and an `int` — with the
-  compiler still checking every use.
+- `[T any]` 声明了一个**类型参数**。每次调用都会按实参类型实例化该函数，
+  因此一个函数体可同时服务于 `string` 和 `int` —— 编译器仍然检查每一次使用。
 
-**Under the hood**
+**底层原理**
 
-- `T` is inferred from the argument, so the brackets are rarely written at a call
-  site. Inference works from arguments only: a type parameter that appears just
-  in the results has to be supplied explicitly (`Zero[int]()`).
+- `T` 从实参中推断，因此调用处很少写方括号。类型推断只基于实参：仅出现在结果
+  中的类型参数必须显式提供（`Zero[int]()`）。
 
-**Common mistake**
+**常见错误**
 
-- Reaching for `interface{}` (or `any`) as the parameter type instead. That
-  compiles for this trivial body, but the value arrives type-erased — you cannot
-  do arithmetic on it, compare it, or return it as its own type without an
-  assertion. A type parameter keeps the type.
+- 改用 `interface{}`（或 `any`）作为参数类型。对于这个简单的函数体它能编译，
+  但值到达时类型已被擦除 —— 不能对它做算术、比较，也不能在无需类型断言的
+  情况下以自身类型返回它。类型参数保留了类型。
 
-**Key detail:** `any` as a **constraint** and `any` as a **type** are different
-jobs for the same word. As a constraint it means "no restriction"; the moment
-the body needs an operator, the constraint must narrow to a type set that
-supports it — generics2.
+**关键细节：**`any` 作为**约束**和 `any` 作为**类型**是同一个词的不同职责。
+作为约束时它表示“没有限制”；一旦函数体需要某个运算符，约束就必须收窄为支持
+该运算符的类型集 —— 见 generics2。
 
-**See also:** generics2 (constraints) · generics3 (generic types) ·
-interfaces3 (the `any` alternative) · the [chapter](../README.md)
+**另见：**generics2（约束）· generics3（泛型类型）·
+interfaces3（`any` 替代方案）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go blog — An Introduction to Generics: https://go.dev/blog/intro-generics
-- Go spec — Type parameter declarations: https://go.dev/ref/spec#Type_parameter_declarations
+- Go 博客 — 泛型简介：https://go.dev/blog/intro-generics
+- Go 规范 — 类型参数声明：https://go.dev/ref/spec#Type_parameter_declarations

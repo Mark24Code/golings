@@ -1,7 +1,7 @@
 // variables1
-// Make me compile!
+// 让我编译通过！
 //
-// Give the variable a name so it can be declared.
+// 给变量起个名字，使其能够被声明。
 
 // I AM NOT DONE
 package main

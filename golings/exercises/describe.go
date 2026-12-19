@@ -7,18 +7,17 @@ import (
 	"strings"
 )
 
-// genericComment matches the boilerplate header lines that aren't descriptive.
-var genericComment = regexp.MustCompile(`(?i)^make( me compile| the tests? pass|.*pass)`)
+// genericComment 匹配那些不含描述性的样板头部行。
+var genericComment = regexp.MustCompile(`(?i)^(make( me compile| the tests? pass|.*pass)|让我编译通过[！!]?|让测试通过[！!]?)`)
 
-// mdLink turns a markdown link [text](url) into just text.
+// mdLink 将 Markdown 链接 [text](url) 转为纯文本。
 var mdLink = regexp.MustCompile(`\[([^\]]+)\]\([^)]+\)`)
 
-// Description returns the exercise's full header comment: every meaningful
-// comment line above the code, with wrapped lines joined by a space and blank
-// comment lines kept as paragraph breaks. Returns "" when there's nothing
-// useful.
+// Description 返回练习的完整头部注释：代码上方每一行有意义的
+// 注释，折行的内容以空格连接，空注释行保留为段落分隔。没有有用内容时
+// 返回 ""。
 func (e Exercise) Description() string {
-	// An explicit desc in info.toml wins (specific, non-spoiler one-liner).
+	// info.toml 中显式指定的 desc 优先（具体且不剧透的一句话）。
 	if strings.TrimSpace(e.Desc) != "" {
 		return strings.TrimSpace(e.Desc)
 	}
@@ -39,13 +38,13 @@ func (e Exercise) Description() string {
 		trimmed := strings.TrimSpace(line)
 		if !strings.HasPrefix(trimmed, "//") {
 			if trimmed == "" {
-				continue // allow blank lines above/within the header
+				continue // 允许头部上方/内部存在空行
 			}
-			break // reached code; stop
+			break // 遇到代码；停止
 		}
 		c := strings.TrimSpace(strings.TrimPrefix(trimmed, "//"))
 		if c == "" {
-			flush() // blank comment line = paragraph break
+			flush() // 空注释行 = 段落分隔
 			continue
 		}
 		if sameIdent(c, e.Name) || notDoneRegex.MatchString(line) || genericComment.MatchString(c) {
@@ -57,15 +56,15 @@ func (e Exercise) Description() string {
 	if len(paras) > 0 {
 		return strings.Join(paras, "\n\n")
 	}
-	// Stock exercises often have only a "Make me compile!" header; fall back to
-	// the topic README's first sentence so every exercise shows something.
+	// 标准练习常常只有“让我编译通过！”头部；退回到
+	// 主题 README 的第一句话，让每个练习都能显示一些内容。
 	return topicSummary(e.Path)
 }
 
-// sameIdent reports whether two strings name the same exercise ignoring case
-// and separators, so a readable title line like "// anonymous functions1" is
-// recognized as the header for exercise "anonymous_functions1" (and skipped),
-// while a descriptive title like "morefn1 — recursion" is not.
+// sameIdent 报告两个字符串是否命名同一个练习——忽略大小写
+// 和分隔符，因此像 "// anonymous functions1" 这样的可读标题行会被
+// 识别为练习 "anonymous_functions1" 的头部（并跳过），
+// 而像 "morefn1 — recursion" 这样的描述性标题则不会。
 func sameIdent(a, b string) bool {
 	norm := func(s string) string {
 		var sb strings.Builder
@@ -79,7 +78,7 @@ func sameIdent(a, b string) bool {
 	return norm(a) == norm(b)
 }
 
-// topicSummary returns the first sentence of the topic's README, or "".
+// topicSummary 返回主题 README 的第一句话，或 ""。
 func topicSummary(path string) string {
 	parts := strings.Split(path, "/")
 	if len(parts) < 2 {

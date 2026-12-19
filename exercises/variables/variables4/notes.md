@@ -1,42 +1,39 @@
-## variables4 — a new block can shadow a name
+## variables4 — 新块可以遮蔽名字
 
 ```go
-x := "TEN" // outer x is a string
+x := "TEN" // 外层 x 是 string
 if true {
-    x := 1 // NEW x, an int, local to this block
+    x := 1 // 新的 x，int 类型，仅限此块
     fmt.Println(x + 1)
 }
-fmt.Println(x) // still "TEN"
+fmt.Println(x) // 仍然是 "TEN"
 ```
 
-**Why it works**
+**为什么可行**
 
-- The broken code wrote `x = 1`, assigning an `int` to the string `x` → type
-  error. Using `x :=` inside the `if` **declares a second `x`** scoped to that
-  block, so the types never clash.
+- 有缺陷的代码写的是 `x = 1`，把 `int` 赋给 `string` 类型的 `x` → 类型错误。
+  在 `if` 内使用 `x :=` 会**声明第二个 `x`**，其作用域限于该块，因此类型永远
+  不会冲突。
 
-**Under the hood**
+**底层原理**
 
-- Every `{ … }` opens a scope, and a name resolves to the innermost declaration
-  visible at that point. The inner `x` is a different variable at a different
-  address; the outer one is untouched and comes back into view when the block
-  ends. A variable's type is fixed at declaration and can never change, which is
-  why assignment could not have worked here.
+- 每个 `{ … }` 都开启一个作用域，名字解析为在该位置可见的最内层声明。内层的
+  `x` 是位于不同地址的不同变量；外层变量未被触碰，并在块结束后重新可见。
+  变量的类型在声明时固定且永远不能改变，这就是此处赋值不可能生效的原因。
 
-**Common mistake**
+**常见错误**
 
-- Shadowing by accident, usually with `err` or a result variable inside an `if`
-  or a loop: you assign the inner copy, the outer one keeps its old value, and
-  the fix "does nothing". If you meant to update the outer variable, use `=`.
+- 意外遮蔽，通常发生在 `if` 或循环内使用 `err` 或结果变量时：你赋值给内层
+  副本，外层保持旧值，于是修复“什么也没做”。如果你想更新外层变量，请使用
+  `=`。
 
-**Key detail:** deliberate shadowing is idiomatic — `if err := f(); err != nil`
-keeps `err` from leaking into the rest of the function. `go vet`'s shadow
-analyzer exists for the accidental kind.
+**关键细节：**有意的遮蔽是惯用法 —— `if err := f(); err != nil` 避免 `err`
+泄漏到函数的其余部分。`go vet` 的 shadow 分析器正是针对意外遮蔽。
 
-**See also:** variables2 (`:=` rules) · if2 (statement-scoped variables) ·
-the [chapter](../README.md)
+**另见：**variables2（`:=` 规则）· if2（语句作用域变量）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Declarations and scope: https://go.dev/ref/spec#Declarations_and_scope
-- Go by Example — Variables: https://gobyexample.com/variables
+- Go 规范 — 声明与作用域：https://go.dev/ref/spec#Declarations_and_scope
+- Go by Example — 变量：https://gobyexample.com/variables

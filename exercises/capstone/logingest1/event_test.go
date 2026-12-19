@@ -27,8 +27,8 @@ func TestValidateAcceptsWellFormedEvent(t *testing.T) {
 }
 
 func TestValidateRejectsMalformedEvents(t *testing.T) {
-	// field is the word the error text must mention, so a caller reading the
-	// message can tell which part of the payload was wrong.
+	// field 是错误文本必须提到的词，这样阅读消息的调用方就能知道载荷的
+	// 哪一部分出错了。
 	cases := []struct {
 		name   string
 		field  string
@@ -50,11 +50,11 @@ func TestValidateRejectsMalformedEvents(t *testing.T) {
 			if err == nil {
 				t.Fatal("Validate() = nil, want an error")
 			}
-			// The sentinel is the machine-readable half of the contract.
+			// 哨兵错误是契约中机器可读的那一半。
 			if !errors.Is(err, ErrInvalidEvent) {
 				t.Errorf("errors.Is(%v, ErrInvalidEvent) = false; wrap it with %%w", err)
 			}
-			// The wrapped text is the human-readable half.
+			// 被包装的文本是人类可读的那一半。
 			if !strings.Contains(strings.ToLower(err.Error()), tc.field) {
 				t.Errorf("error %q does not mention %q", err, tc.field)
 			}

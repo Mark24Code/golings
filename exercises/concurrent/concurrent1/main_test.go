@@ -1,7 +1,7 @@
 // concurrent1
-// Make the tests pass!
+// 让测试通过！
 //
-// Print from goroutines and wait with a WaitGroup.
+// 从 goroutine 打印，并用 WaitGroup 等待。
 
 // I AM NOT DONE
 package main_test

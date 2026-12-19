@@ -9,7 +9,7 @@ import (
 func NewRootCmd(version string) *cobra.Command {
 	rootCmd := &cobra.Command{
 		Use:           "golings",
-		Short:         "Learn go through interactive exercises",
+		Short:         "通过交互式练习学习 Go",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Version:       version,

@@ -1,7 +1,7 @@
 // interfaces2
-// Implementing fmt.Stringer (String() string) controls how a value prints.
-// The `var _ fmt.Stringer = p` line is a compile-time check that Point
-// satisfies the interface.
+// 实现 fmt.Stringer（String() string）可以控制值的打印方式。
+// `var _ fmt.Stringer = p` 这一行是编译期检查，确认 Point
+// 满足该接口。
 
 // I AM NOT DONE
 package main_test
@@ -13,10 +13,10 @@ import (
 
 type Point struct{ X, Y int }
 
-// FIXME: implement String() returning the point as "(X, Y)".
+// FIXME：实现 String()，以 "(X, Y)" 的形式返回该点。
 
 func TestStringer(t *testing.T) {
-	var _ fmt.Stringer = Point{} // compile-time check: Point must satisfy Stringer
+	var _ fmt.Stringer = Point{} // 编译期检查：Point 必须满足 Stringer
 
 	p := Point{X: 3, Y: 4}
 	if got := fmt.Sprintf("%v", p); got != "(3, 4)" {

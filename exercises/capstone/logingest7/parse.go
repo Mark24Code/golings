@@ -1,47 +1,42 @@
 // logingest7
-// Stage seven is the text ingest path: agents that cannot speak JSON send
-// pipe-separated lines instead. Parsing untrusted text is where panics live, so
-// this is also where fuzzing earns its keep — the test file below asserts an
-// invariant and lets the fuzzer go looking for input that breaks it.
+// 第七阶段是文本摄取路径：无法使用 JSON 的代理改为发送竖线分隔的行。
+// 解析不受信任的文本正是 panic 的滋生地，因此这也是模糊测试大显身手的
+// 地方——下面的测试文件断言一个不变量，并让模糊测试器去寻找破坏它的输入。
 
 // I AM NOT DONE
 package logingest
 
 import "time"
 
-// LineSeparator divides the fields of a plain-text log line.
+// LineSeparator 分隔纯文本日志行的各个字段。
 const LineSeparator = "|"
 
-// ParseLine parses a line of the form
+// ParseLine 解析形如
 //
 //	source|level|message
 //
-// into an Event stamped with at. Surrounding spaces on each field are trimmed.
-// The message is everything after the second separator, so it may itself
-// contain separators.
+// 的行，生成一个时间戳为 at 的 Event。每个字段两端的空格都会被去掉。
+// message 是第二个分隔符之后的所有内容，因此它本身也可以包含分隔符。
 //
-// A line that does not have three fields, or that yields an event Validate
-// rejects, is an error wrapping ErrInvalidEvent. ParseLine never panics,
-// whatever it is handed.
+// 字段数量不是三个的行，或者产生的 Event 被 Validate 拒绝的行，都会返回
+// 包装了 ErrInvalidEvent 的错误。无论传入什么，ParseLine 永远不会 panic。
 func ParseLine(line string, at time.Time) (Event, error) {
-	// FIXME: implement the parse.
+	// FIXME：实现解析。
 	//
-	// Use strings.SplitN(line, LineSeparator, 3) — not strings.Split. SplitN
-	// with n=3 caps the result at three parts, which both keeps separators
-	// inside the message and gives you a length you can check. Reach for
-	// parts[2] after a plain Split on arbitrary input and you have written a
-	// panic: "a|b" splits into two parts and the index is out of range.
+	// 使用 strings.SplitN(line, LineSeparator, 3)——不要用 strings.Split。
+	// n=3 的 SplitN 将结果限制为三部分，这既保留了消息内部的分隔符，又给了
+	// 你一个可以检查的长度。对任意输入使用普通 Split 之后直接访问 parts[2]，
+	// 你就写出了一个 panic："a|b" 只拆成两部分，索引越界。
 	//
-	// Then:
-	//   - if len(parts) != 3, return an error wrapping ErrInvalidEvent,
-	//   - build the Event from the three trimmed fields plus at,
-	//   - run e.Validate() and return its error if the event is malformed,
-	//   - otherwise return the event and nil.
+	// 然后：
+	//   - 如果 len(parts) != 3，返回一个包装了 ErrInvalidEvent 的错误，
+	//   - 用三个去掉空格的字段加上 at 构建 Event，
+	//   - 运行 e.Validate()，如果事件格式错误则返回它的错误，
+	//   - 否则返回该事件和 nil。
 	//
-	// You will need to import "fmt" and "strings".
+	// 你需要导入 "fmt" 和 "strings"。
 	//
-	// Right now this accepts everything and returns the zero Event, which the
-	// fuzz test catches immediately: it reports success for input that is not
-	// a valid event.
+	// 目前这里接受所有输入并返回零值 Event，模糊测试会立即捕获这一点：
+	// 它会对不是有效事件的输入报告成功。
 	return Event{}, nil
 }

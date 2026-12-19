@@ -1,5 +1,5 @@
 // process2
-// Feed a child process on stdin and read what it writes back.
+// 通过 stdin 给子进程喂入输入，并读取它写回的内容。
 
 // I AM NOT DONE
 package main_test
@@ -13,19 +13,17 @@ import (
 	"testing"
 )
 
-// Filter runs a command with input as its standard input and returns its
-// standard output, trailing newline removed.
+// Filter 以 input 作为标准输入运行一个命令，并返回其标准输出（去除末尾
+// 换行）。
 //
-// Setting Stdin to a reader lets os/exec do the plumbing: it copies the reader
-// into the pipe and — the part that matters — closes the pipe when the reader
-// is exhausted. A child reading until EOF never sees one otherwise, and both
-// processes wait for each other forever.
+// 把 Stdin 设为一个 reader 会让 os/exec 完成管道连接：它把 reader 复制进
+// 管道，并且——这是最重要的部分——在 reader 耗尽时关闭管道。否则一个读到
+// EOF 的子进程永远看不到 EOF，两个进程就会永远互相等待。
 func Filter(input, name string, args ...string) (string, error) {
 	cmd := exec.Command(name, args...)
-	// FIXME: give the child `input` on its standard input, run it, and return
-	// its stdout with the trailing newline trimmed. The child reads until EOF,
-	// so whatever you attach has to end — a pipe you never close is a deadlock,
-	// not an error.
+	// FIXME：把 `input` 作为子进程的标准输入交给它，运行它，并返回其 stdout
+	// （修剪末尾换行）。子进程会一直读到 EOF，所以无论你接上什么，它都必须
+	// 会结束——永不关闭的管道是死锁，不是错误。
 	_ = strings.NewReader
 	out, err := cmd.Output()
 	if err != nil {
@@ -36,7 +34,7 @@ func Filter(input, name string, args ...string) (string, error) {
 
 const helperEnv = "GOLINGS_PROCESS2_HELPER"
 
-// The child upper-cases every line it is given, until stdin reaches EOF.
+// 子进程会把收到的每一行转成大写，直到 stdin 到达 EOF。
 func TestHelperProcess(t *testing.T) {
 	if os.Getenv(helperEnv) != "1" {
 		t.Skip("not the child")
@@ -65,8 +63,8 @@ func TestFilter(t *testing.T) {
 	}
 }
 
-// A child that reads to EOF only finishes when its stdin is closed. If this
-// test hangs until the runner's timeout, that is the bug.
+// 读到 EOF 的子进程只有在其 stdin 被关闭时才会结束。如果这个测试一直挂起
+// 直到运行器超时，那就是这个 bug。
 func TestFilterClosesStdin(t *testing.T) {
 	t.Setenv(helperEnv, "1")
 

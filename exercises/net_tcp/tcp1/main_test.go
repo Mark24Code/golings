@@ -1,5 +1,5 @@
 // tcp1
-// Accept one TCP connection and answer it.
+// 接受一个 TCP 连接并回复它。
 
 // I AM NOT DONE
 package main_test
@@ -12,9 +12,9 @@ import (
 	"time"
 )
 
-// ServeOnce accepts a single connection on ln, reads one newline-terminated
-// line from it, writes "PONG\n" back if the line was "PING", and closes the
-// connection. It returns after that one exchange.
+// ServeOnce 在 ln 上接受一个连接，从中读取一行以换行符结尾的内容，
+// 如果该行是 "PING" 就写回 "PONG\n"，然后关闭连接。完成这一次交换后
+// 它就会返回。
 func ServeOnce(ln net.Listener) error {
 	conn, err := ln.Accept()
 	if err != nil {
@@ -22,9 +22,9 @@ func ServeOnce(ln net.Listener) error {
 	}
 	defer conn.Close()
 
-	// FIXME: read one newline-terminated line from conn, and write "PONG\n"
-	// back when that line is "PING". A bufio.Reader over conn gives you
-	// ReadString('\n'); anything else is an error worth returning.
+	// FIXME：从 conn 读取一行以换行符结尾的内容，当该行是 "PING" 时
+	// 写回 "PONG\n"。在 conn 上包装一个 bufio.Reader 就能使用
+	// ReadString('\n')；其他任何情况都是值得返回的错误。
 	_ = bufio.NewReader(conn)
 	return fmt.Errorf("ServeOnce read nothing")
 }
@@ -82,8 +82,8 @@ func TestServeOnceClosesTheConnection(t *testing.T) {
 	}
 	fmt.Fprint(conn, "PING\n") //nolint:errcheck
 
-	// The server closing its side is what ends this read. A handler that
-	// returns without closing leaves the client waiting for the deadline.
+	// 服务器关闭自己这一侧才会结束这次读取。一个返回却不关闭连接的
+	// 处理函数会让客户端一直等到截止时间。
 	r := bufio.NewReader(conn)
 	if _, err := r.ReadString('\n'); err != nil {
 		t.Fatal(err)

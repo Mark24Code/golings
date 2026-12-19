@@ -1,7 +1,7 @@
 // maps1
-// Make me compile!
+// 让我编译通过！
 //
-// Declare a map's key and value types.
+// 声明映射的键类型和值类型。
 //
 // I AM NOT DONE
 //
@@ -10,7 +10,7 @@ package main
 import "fmt"
 
 func main() {
-	// Map with people names and their ages
+	// 记录人名及其年龄的映射
 	m := make(map)
 
 	m["John"] = 30

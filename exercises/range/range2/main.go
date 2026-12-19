@@ -1,7 +1,7 @@
 // range2
-// Make me compile!
+// 让我编译通过！
 //
-// Iterate a map's keys and values with range.
+// 用 range 遍历映射的键和值。
 //
 // I AM NOT DONE
 package main

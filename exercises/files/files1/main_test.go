@@ -1,6 +1,6 @@
-// files1 — reading and writing files
-// os.WriteFile and os.ReadFile handle whole-file I/O in a single call.
-// (The test uses t.TempDir(), a temp directory cleaned up automatically.)
+// files1 — 读写文件
+// os.WriteFile 和 os.ReadFile 一次调用就能完成整文件 I/O。
+//（测试使用 t.TempDir()，一个会自动清理的临时目录。）
 
 // I AM NOT DONE
 package main_test
@@ -11,9 +11,9 @@ import (
 	"testing"
 )
 
-// saveAndLoad writes content to path, then reads it back and returns it.
+// saveAndLoad 将 content 写入 path，然后读回来并返回。
 func saveAndLoad(path, content string) (string, error) {
-	// FIXME: write the content to the path, then read it back (os.WriteFile / os.ReadFile).
+	// FIXME：将 content 写入 path，然后读回来（os.WriteFile / os.ReadFile）。
 	return "", nil
 }
 

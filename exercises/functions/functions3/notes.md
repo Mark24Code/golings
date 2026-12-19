@@ -1,4 +1,4 @@
-## functions3 — pass the argument the signature declares
+## functions3 — 传入签名所声明的参数
 
 ```go
 func main() {
@@ -8,27 +8,24 @@ func main() {
 func call_me(num int) { … }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `call_me` takes one `int`, so calling it with none is
-  `not enough arguments in call to call_me`. Supplying a value satisfies the
-  signature.
+- `call_me` 接受一个 `int`，所以不传参数调用它会得到
+  `not enough arguments in call to call_me`。提供一个值即可满足签名。
 
-**Common mistake**
+**常见错误**
 
-- Looking for a default value — `func call_me(num int = 10)`. Go has no default
-  parameters, no optional arguments, and no overloading: one name, one
-  signature, exact arity.
+- 寻找默认值——`func call_me(num int = 10)`。Go 没有默认参数、没有可选参数、
+  也没有重载：一个名字，一个签名，精确的参数个数。
 
-**Key detail:** when a function genuinely needs optional configuration, Go uses a
-config struct or the functional-options pattern (`func(*Server)`) rather than
-growing the parameter list. The one built-in flexibility is a variadic
-parameter (`nums ...int`), which accepts zero or more values — morefn2.
+**关键细节：** 当函数确实需要可选配置时，Go 会使用配置结构体或函数式选项模式
+（`func(*Server)`），而不是不断增长参数列表。唯一内置的灵活性是可变参数
+（`nums ...int`），它接受零个或多个值——morefn2。
 
-**See also:** functions2 (parameter types) · morefn2 (variadic) ·
-di1 (passing collaborators in) · the [chapter](../README.md)
+**另见：** functions2（参数类型） · morefn2（可变参数） ·
+di1（传入协作者） · [本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go spec — Calls: https://go.dev/ref/spec#Calls
 - Go by Example — Functions: https://gobyexample.com/functions

@@ -1,6 +1,6 @@
 // select3
-// A `default` case makes a select non-blocking: it runs when no other
-// case is ready instead of waiting.
+// `default` 分支让 select 变为非阻塞：当其他分支都没有就绪时，
+// 它立即运行而不是等待。
 
 // I AM NOT DONE
 package main_test
@@ -9,11 +9,11 @@ import (
 	"testing"
 )
 
-// tryReceive returns (value, true) if ch has a value ready right now,
-// otherwise (0, false) without blocking.
+// tryReceive 如果 ch 当前就有值就绪则返回 (value, true)，
+// 否则不阻塞地返回 (0, false)。
 func tryReceive(ch <-chan int) (int, bool) {
-	// FIXME: use a select with `case v := <-ch:` and a `default:` case
-	// so it returns immediately when nothing is ready.
+	// FIXME：使用一个包含 `case v := <-ch:` 和 `default:` 分支的 select，
+	// 这样当没有就绪内容时它会立即返回。
 	v := <-ch
 	return v, true
 }

@@ -1,6 +1,6 @@
 // context1
-// A context.Context lets a caller signal cancellation to running work.
-// Make countUntilCancelled return once the context is cancelled.
+// context.Context 允许调用方向正在运行的工作发出取消信号。
+// 让 countUntilCancelled 在 context 被取消后返回。
 
 // I AM NOT DONE
 package main_test
@@ -11,12 +11,12 @@ import (
 	"time"
 )
 
-// countUntilCancelled increments until ctx is cancelled, then returns the count.
+// countUntilCancelled 递增计数，直到 ctx 被取消，然后返回计数。
 func countUntilCancelled(ctx context.Context) int {
 	count := 0
 	for {
 		select {
-		// FIXME: add a case that returns when the context is done.
+		// FIXME：添加一个在 context 完成时返回的 case。
 		case <-time.After(time.Millisecond):
 			count++
 		}
@@ -35,7 +35,7 @@ func TestCountStopsOnCancel(t *testing.T) {
 
 	select {
 	case <-done:
-		// returned after cancellation — good
+		// 取消后返回了——很好
 	case <-time.After(2 * time.Second):
 		t.Fatal("countUntilCancelled never returned after cancel")
 	}

@@ -1,4 +1,4 @@
-## errors2 — wrap with %w
+## errors2 — 用 %w 包装
 
 ```go
 var ErrNotFound = errors.New("not found")
@@ -11,33 +11,31 @@ func lookup(id string) error {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `%w` stores the original error **inside** the new one instead of flattening it
-  to text, so `errors.Is(err, ErrNotFound)` still finds the sentinel behind the
-  added context.
+- `%w` 把原始错误存储在**新错误内部**，而不是把它压平成文本，因此
+  `errors.Is(err, ErrNotFound)` 仍能在新增的上下文之后找到哨兵。
 
-**Under the hood**
+**底层原理**
 
-- `fmt.Errorf` with a `%w` returns a `*wrapError` carrying the message and an
-  `Unwrap() error` method. `errors.Is` calls `Unwrap` repeatedly, comparing each
-  link with `==` (or calling a custom `Is` method), until it matches or the chain
-  ends.
+- 带 `%w` 的 `fmt.Errorf` 返回一个 `*wrapError`，其中携带消息和一个
+  `Unwrap() error` 方法。`errors.Is` 反复调用 `Unwrap`，用 `==` 比较每一环
+  （或调用自定义的 `Is` 方法），直到匹配或链结束。
 
-**Common mistake**
+**常见错误**
 
-- Testing with `err == ErrNotFound`. That works only while nothing has wrapped
-  it — one caller adding context breaks every such comparison. `errors.Is` is
-  the check that survives wrapping.
+- 用 `err == ErrNotFound` 测试。它只在没有任何包装时才有效——只要有调用者
+  添加了上下文，所有这类比较都会失效。`errors.Is` 才是能在包装后继续有效
+  的检查。
 
-**Key detail:** wrapping is an **API decision**. `%w` makes the inner error part
-of your package's contract, so callers may write `errors.Is` against it; `%v`
-deliberately hides it. Choose per error, not per habit.
+**关键细节：** 包装是一个 **API 决策**。`%w` 让内部错误成为你包契约的一部分，
+因此调用者可以针对它编写 `errors.Is`；`%v` 则刻意将其隐藏。应按错误逐个
+选择，而不是凭习惯。
 
-**See also:** errors6 (a chain broken by `%v`) · errors3 (`errors.As`) ·
-errors5 (`Join`) · the [chapter](../README.md)
+**另见：** errors6（被 `%v` 切断的链）· errors3（`errors.As`）·
+errors5（`Join`）· [本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go blog — Working with Errors in Go 1.13: https://go.dev/blog/go1.13-errors
 - pkg.go.dev — errors.Is: https://pkg.go.dev/errors#Is

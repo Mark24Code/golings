@@ -1,5 +1,5 @@
 // tcp4
-// Serve connections concurrently, one goroutine each.
+// 并发地服务连接，每个连接一个 goroutine。
 
 // I AM NOT DONE
 package main_test
@@ -14,8 +14,8 @@ import (
 	"time"
 )
 
-// Counter is shared by every connection, so its methods have to be safe to
-// call from several goroutines at once.
+// Counter 被每个连接共享，所以它的方法必须能够安全地被多个 goroutine
+// 同时调用。
 type Counter struct {
 	mu sync.Mutex
 	n  int
@@ -28,13 +28,12 @@ func (c *Counter) Next() int {
 	return c.n
 }
 
-// ServeConcurrent accepts connections until ln is closed and handles each one
-// in its own goroutine, so a slow client cannot block a fast one. Every
-// connection is answered with its sequence number from c.
+// ServeConcurrent 接受连接直到 ln 被关闭，并在各自的 goroutine 中处理每个
+// 连接，这样慢客户端就无法阻塞快客户端。每个连接都会得到来自 c 的序号作为
+// 回复。
 //
-// The accept loop itself stays single-threaded: one goroutine accepts, and the
-// work goes elsewhere. That is the shape of every Go server, http.Server
-// included.
+// accept 循环本身保持单线程：一个 goroutine 负责接受连接，而工作被移到别处。
+// 这是每个 Go 服务器的形态，包括 http.Server。
 func ServeConcurrent(ln net.Listener, c *Counter) error {
 	var wg sync.WaitGroup
 	defer wg.Wait()
@@ -48,10 +47,9 @@ func ServeConcurrent(ln net.Listener, c *Counter) error {
 			return err
 		}
 
-		// FIXME: this handles connections one at a time, so a slow client
-		// blocks everyone behind it. Move the body into its own goroutine —
-		// and keep the WaitGroup honest, so Serve does not return while a
-		// handler is still running.
+		// FIXME：这里一次只处理一个连接，所以慢客户端会阻塞它后面的所有人。
+		// 把函数体移入它自己的 goroutine——并让 WaitGroup 保持如实记录，
+		// 这样 Serve 就不会在处理函数仍在运行时返回。
 		func() {
 			defer conn.Close()
 
@@ -59,7 +57,7 @@ func ServeConcurrent(ln net.Listener, c *Counter) error {
 			if err != nil {
 				return
 			}
-			// A slow client should hold only its own goroutine.
+			// 慢客户端应该只占用它自己的 goroutine。
 			if line == "SLOW\n" {
 				time.Sleep(300 * time.Millisecond)
 			}
@@ -92,8 +90,7 @@ func request(t *testing.T, addr, cmd string) string {
 	return reply
 }
 
-// Six slow clients at once. Handled one at a time their waits add up; handled
-// concurrently they overlap.
+// 同时有六个慢客户端。一次处理一个时它们的等待会累加；并发处理时它们会重叠。
 func TestServeConcurrentDoesNotHeadOfLineBlock(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -117,16 +114,15 @@ func TestServeConcurrentDoesNotHeadOfLineBlock(t *testing.T) {
 	}
 	wg.Wait()
 
-	// Six clients, 300ms of work each. Served concurrently that is about
-	// 300ms; served one at a time it is about 1.8s.
+	// 六个客户端，每个 300ms 的工作量。并发服务大约需要 300ms；
+	// 一次一个地服务大约需要 1.8s。
 	if elapsed := time.Since(start); elapsed > time.Second {
 		t.Errorf("six connections took %s — are they being served one at a time?", elapsed)
 	}
 }
 
-// Six connections must produce six distinct numbers. Run with -race: an
-// unsynchronised counter is reported here even when the numbers happen to
-// come out right.
+// 六个连接必须产生六个不同的数字。用 -race 运行：即使数字碰巧正确，
+// 未同步的计数器也会在这里被报告出来。
 func TestServeConcurrentCountsEveryConnection(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

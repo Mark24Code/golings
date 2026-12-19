@@ -1,44 +1,42 @@
-## modern3 — write an iterator function
+## modern3 — 编写迭代器函数
 
 ```go
 func countUp(n int) iter.Seq[int] {
     return func(yield func(int) bool) {
         for i := 1; i <= n; i++ {
             if !yield(i) {
-                return // the consumer stopped
+                return // 消费者停止了
             }
         }
     }
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Go 1.23 lets `for range` drive a function of the shape
-  `func(yield func(V) bool)` — that is exactly `iter.Seq[int]`. Calling `yield`
-  hands one value to the loop body.
+- Go 1.23 允许 `for range` 驱动一个形状为 `func(yield func(V) bool)` 的函数——
+  这正是 `iter.Seq[int]`。调用 `yield` 会把一个值交给循环体。
 
-**Under the hood**
+**底层原理**
 
-- The compiler rewrites `for v := range countUp(3)` into a call to your function,
-  passing the **loop body itself** as `yield`. Control ping-pongs: the iterator
-  calls the body, the body returns `true` to continue. No goroutine, no channel,
-  no allocation per element.
+- 编译器把 `for v := range countUp(3)` 重写为对你函数的调用，把**循环体本身**作为
+  `yield` 传入。控制权来回传递：迭代器调用循环体，循环体返回 `true` 表示继续。
+  没有 goroutine，没有通道，每个元素没有分配。
 
-**Common mistake**
+**常见错误**
 
-- Ignoring `yield`'s return value. `false` means the consumer left — a `break`, a
-  `return`, an error path — and an iterator that keeps yielding panics with
-  `range function continued iteration after loop body exit`.
+- 忽略 `yield` 的返回值。`false` 表示消费者离开了——`break`、`return`、错误路径
+  ——而继续 yield 的迭代器会 panic 并报
+  `range function continued iteration after loop body exit`。
 
-**Key detail:** this replaces the three old ways of exposing a sequence: building
-the whole slice, handing out a channel (a goroutine plus a leak if the consumer
-leaves early), or a bespoke `Next()`/`Err()` interface.
+**关键细节：** 这取代了过去暴露序列的三种旧方式：构建整个切片、交出一个通道
+（一个 goroutine，如果消费者提前离开还会泄漏），或者一个定制的 `Next()`/`Err()`
+接口。
 
-**See also:** iter1 (composing iterators) · iter4 (`iter.Pull`) ·
-anonymous_functions3 (closures) · the [chapter](../README.md)
+**另见：** iter1（组合迭代器）· iter4（`iter.Pull`）·
+anonymous_functions3（闭包）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go blog — Range Over Function Types: https://go.dev/blog/range-functions
-- pkg.go.dev — iter: https://pkg.go.dev/iter
+- Go 博客 — 基于函数类型的 range：https://go.dev/blog/range-functions
+- pkg.go.dev — iter：https://pkg.go.dev/iter

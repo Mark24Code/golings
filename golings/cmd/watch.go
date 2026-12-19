@@ -11,7 +11,7 @@ func WatchCmd(infoFile string) *cobra.Command {
 	var start string
 	cmd := &cobra.Command{
 		Use:           "watch",
-		Short:         "Interactive TUI: verify exercises as you edit",
+		Short:         "交互式 TUI：边编辑边验证练习",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -22,7 +22,7 @@ func WatchCmd(infoFile string) *cobra.Command {
 			defer m.Close()
 			if start != "" {
 				if err := m.MoveTo(start); err != nil {
-					color.Red("No exercise found for '%s'", start)
+					color.Red("未找到练习 '%s'", start)
 					return err
 				}
 			}
@@ -31,6 +31,6 @@ func WatchCmd(infoFile string) *cobra.Command {
 			return err
 		},
 	}
-	cmd.Flags().StringVarP(&start, "exercise", "e", "", "open on this exercise instead of the first pending one")
+	cmd.Flags().StringVarP(&start, "exercise", "e", "", "直接打开该练习，而不是第一个待完成的练习")
 	return cmd
 }

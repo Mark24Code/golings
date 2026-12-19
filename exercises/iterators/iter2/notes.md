@@ -1,10 +1,10 @@
-## iter2 — Seq2 yields pairs, in order
+## iter2 — Seq2 按顺序产出成对值
 
 ```go
 func Enumerate(s []int) iter.Seq2[int, int] {
     return func(yield func(int, int) bool) {
         for i, v := range s {
-            if !yield(i, v) { // index FIRST, value second
+            if !yield(i, v) { // 索引在前，值在后
                 return
             }
         }
@@ -12,32 +12,30 @@ func Enumerate(s []int) iter.Seq2[int, int] {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `iter.Seq2[K, V]` is `func(yield func(K, V) bool)` — two values per step, like
-  ranging a map or a slice's index/value. `Enumerate` must yield the index as
-  the first argument to match `for i, v := range Enumerate(s)`.
+- `iter.Seq2[K, V]` 就是 `func(yield func(K, V) bool)`——每一步两个值，例如遍历
+  映射或切片的索引/值。`Enumerate` 必须把索引作为第一个参数 yield，才能匹配
+  `for i, v := range Enumerate(s)`。
 
-**Under the hood**
+**底层原理**
 
-- The order is positional only. `Seq2[int, int]` cannot tell an index from a
-  value, so the swapped version **compiles perfectly** and produces nonsense at
-  the call site — the kind of bug only a test catches.
+- 顺序只由位置决定。`Seq2[int, int]` 无法区分索引和值，所以交换过的版本**完全能
+  编译**，并且在调用点产生无意义的结果——只有测试能抓住这类 bug。
 
-**Common mistake**
+**常见错误**
 
-- Assuming a `Seq2` must be key/value. It is whatever pair the producer defines:
-  index/element, key/value, or value/error — the last being how iterators report
-  failures, since the protocol has no error channel of its own.
+- 假定 `Seq2` 一定是键/值。它可以是生产者定义的任何一对：索引/元素、键/值，或
+  值/错误——最后一种正是迭代器报告失败的方式，因为协议本身没有错误通道。
 
-**Key detail:** when both halves have the same type, name them in the signature
-(`func Enumerate(s []int) iter.Seq2[int, int]` with a doc comment saying which is
-which) — the compiler will not do it for you.
+**关键细节：** 当两部分类型相同时，在签名中命名它们（
+`func Enumerate(s []int) iter.Seq2[int, int]`，并加文档注释说明哪个是哪个）——编译器
+不会替你完成这件事。
 
-**See also:** iter1 (`Seq`) · iter3 (`Seq2` → `Seq`) · range2 (map ranging) ·
-the [chapter](../README.md)
+**另见：** iter1（`Seq`）· iter3（`Seq2` → `Seq`）· range2（遍历映射）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- pkg.go.dev — iter.Seq2: https://pkg.go.dev/iter#Seq2
-- pkg.go.dev — maps.All: https://pkg.go.dev/maps#All
+- pkg.go.dev — iter.Seq2：https://pkg.go.dev/iter#Seq2
+- pkg.go.dev — maps.All：https://pkg.go.dev/maps#All

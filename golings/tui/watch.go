@@ -10,17 +10,16 @@ import (
 	"github.com/fsnotify/fsnotify"
 )
 
-// debounce is how long the watcher waits for writes to settle before firing.
-// Editors rarely save once: many write, rename and chmod the same file in a
-// burst, and a naive watcher re-runs the exercise for each event.
+// debounce 是 watcher 在触发前等待写入稳定的时长。
+// 编辑器很少只保存一次：很多编辑器会在一瞬间对同一文件执行写入、重命名
+// 和 chmod，而朴素的 watcher 会为每个事件重新运行练习。
 const debounce = 400 * time.Millisecond
 
-// fileChangedMsg is emitted when a watched exercise file settles after a save.
+// fileChangedMsg 在被监视的练习文件保存后稳定下来时发出。
 type fileChangedMsg struct{}
 
-// watchRelevant reports whether a changed path should trigger a re-verify.
-// Editor swap files and dotfiles churn constantly and never affect the
-// outcome of a run.
+// watchRelevant 报告发生变化的路径是否应触发重新验证。
+// 编辑器的交换文件和点文件会不停变动，且永远不会影响运行结果。
 func watchRelevant(path string) bool {
 	if strings.HasPrefix(filepath.Base(path), ".") {
 		return false
@@ -32,12 +31,11 @@ func watchRelevant(path string) bool {
 	return false
 }
 
-// startWatcher watches dir recursively and pushes a debounced fileChangedMsg
-// into ch. The returned watcher is the caller's to Close.
+// startWatcher 递归监视 dir，并将防抖后的 fileChangedMsg 推入 ch。
+// 返回的 watcher 由调用方负责 Close。
 //
-// Directories created after startup (a new exercise pulled down while the TUI
-// is open) are picked up as they appear: fsnotify watches are per-directory
-// and do not recurse, so each new dir has to be added explicitly.
+// 启动后创建的目录（TUI 打开期间拉取的新练习）会在出现时被纳入监视：
+// fsnotify 的监视是按目录的，不会递归，因此每个新目录都必须显式添加。
 func startWatcher(dir string, ch chan tea.Msg) (*fsnotify.Watcher, error) {
 	w, err := fsnotify.NewWatcher()
 	if err != nil {
@@ -66,9 +64,9 @@ func startWatcher(dir string, ch chan tea.Msg) (*fsnotify.Watcher, error) {
 				}
 				timer = time.AfterFunc(debounce, func() { ch <- fileChangedMsg{} })
 
-			// fsnotify's Errors channel must be drained. Left unread it fills
-			// and the library stops delivering events, which silently killed
-			// watch mode: the TUI stayed up but no longer reacted to saves.
+			// fsnotify 的 Errors 通道必须持续排空。如果一直不读，它会被填满，
+			// 随后库停止投递事件，这会悄无声息地杀死 watch 模式：TUI 还开着，
+			// 但不再响应保存。
 			case _, ok := <-w.Errors:
 				if !ok {
 					return
@@ -79,11 +77,11 @@ func startWatcher(dir string, ch chan tea.Msg) (*fsnotify.Watcher, error) {
 	return w, nil
 }
 
-// addTree adds dir and every directory beneath it to the watcher.
+// addTree 将 dir 及其下方的每个目录添加到 watcher。
 func addTree(w *fsnotify.Watcher, dir string) {
 	_ = filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
 		if err != nil || !d.IsDir() {
-			return nil //nolint:nilerr // an unreadable subtree is not fatal
+			return nil //nolint:nilerr // 无法读取的子树并不致命
 		}
 		if strings.HasPrefix(d.Name(), ".") && path != dir {
 			return filepath.SkipDir
@@ -93,7 +91,7 @@ func addTree(w *fsnotify.Watcher, dir string) {
 	})
 }
 
-// waitForChange blocks on ch and turns the next event into a tea.Msg.
+// waitForChange 阻塞在 ch 上，并把下一个事件转换为 tea.Msg。
 func waitForChange(ch chan tea.Msg) tea.Cmd {
 	return func() tea.Msg { return <-ch }
 }

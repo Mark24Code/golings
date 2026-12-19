@@ -1,7 +1,7 @@
 // range1
-// Make me compile!
+// 让我编译通过！
 //
-// Iterate a slice with range.
+// 用 range 遍历切片。
 //
 // I AM NOT DONE
 package main

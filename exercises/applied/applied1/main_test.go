@@ -1,6 +1,6 @@
 // applied1 — sort.Interface
-// Implementing sort.Interface (Len, Less, Swap) lets sort.Sort order ANY type.
-// Len is provided; add Less and Swap.
+// 实现 sort.Interface（Len、Less、Swap）可以让 sort.Sort 对任意类型排序。
+// 已提供 Len；请添加 Less 和 Swap。
 
 // I AM NOT DONE
 package main_test
@@ -15,12 +15,12 @@ type Person struct {
 	Age  int
 }
 
-// ByAge sorts a slice of Person by Age ascending.
+// ByAge 按 Age 升序对 Person 切片排序。
 type ByAge []Person
 
 func (a ByAge) Len() int { return len(a) }
 
-// FIXME: implement Less (compare ages) and Swap (exchange elements).
+// FIXME：实现 Less（比较年龄）和 Swap（交换元素）。
 
 func TestSortByAge(t *testing.T) {
 	people := ByAge{

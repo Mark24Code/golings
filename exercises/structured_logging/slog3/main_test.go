@@ -1,7 +1,7 @@
 // slog3
-// A slog.Handler decides what happens to each record. Implementing one lets you
-// capture logs in memory for tests. Every method is provided except Handle,
-// which must record the message.
+// slog.Handler 决定每条记录发生什么。实现一个 handler 就能在测试中
+// 于内存里捕获日志。除了 Handle 之外所有方法都已提供，
+// Handle 必须记录消息。
 
 // I AM NOT DONE
 package main_test
@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-// MemHandler collects the message of every record it handles.
+// MemHandler 收集它处理的每条记录的消息。
 type MemHandler struct {
 	msgs *[]string
 }
@@ -22,8 +22,8 @@ func (h MemHandler) WithAttrs([]slog.Attr) slog.Handler       { return h }
 func (h MemHandler) WithGroup(string) slog.Handler            { return h }
 
 func (h MemHandler) Handle(_ context.Context, r slog.Record) error {
-	// FIXME: append the record's message (r.Message) to the slice pointed to by
-	// h.msgs. Right now it records nothing, so the test sees no logs.
+	// FIXME：把记录的消息（r.Message）追加到 h.msgs 指向的切片。
+	// 目前它什么也不记录，所以测试看不到任何日志。
 	return nil
 }
 

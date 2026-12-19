@@ -1,6 +1,6 @@
 // errors5
-// errors.Join (Go 1.20) bundles several errors into one. errors.Is then
-// matches ANY of the joined errors — handy for collecting validation failures.
+// errors.Join（Go 1.20）把多个错误打包成一个。errors.Is 随后会匹配合并错误中
+// 的任意一个——很适合收集校验失败。
 
 // I AM NOT DONE
 package main_test
@@ -16,8 +16,8 @@ var (
 	ErrNoDigit  = errors.New("no digit")
 )
 
-// validatePassword returns a single error combining every rule that failed,
-// or nil if the password is valid.
+// validatePassword 返回一个合并了所有失败规则的单一错误，如果密码合法则返回
+// nil。
 func validatePassword(p string) error {
 	var errs []error
 	if len(p) < 8 {
@@ -26,12 +26,12 @@ func validatePassword(p string) error {
 	if !strings.ContainsAny(p, "0123456789") {
 		errs = append(errs, ErrNoDigit)
 	}
-	// FIXME: combine the collected errors into one (errors.Join).
+	// FIXME：把收集到的错误合并成一个（errors.Join）。
 	return nil
 }
 
 func TestValidatePassword(t *testing.T) {
-	err := validatePassword("abc") // both rules fail
+	err := validatePassword("abc") // 两条规则都失败
 	if !errors.Is(err, ErrTooShort) {
 		t.Error("expected joined error to contain ErrTooShort")
 	}

@@ -1,8 +1,8 @@
-## di3 — constructor injection
+## di3 — 构造函数注入
 
 ```go
 type Greeter struct {
-    store Store // the field is the INTERFACE, not a concrete type
+    store Store // 字段是接口，而非具体类型
 }
 
 func (g Greeter) Greet(name string) string {
@@ -11,35 +11,31 @@ func (g Greeter) Greet(name string) string {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- The dependency is supplied when the `Greeter` is built and held as an
-  interface field, so every method can use it. The test constructs
-  `Greeter{store: &memStore{}}`; production passes the real store. One code
-  path, two collaborators.
+- 依赖在构建 `Greeter` 时提供，并作为接口字段保存，因此每个方法都能使用它。
+  测试构造 `Greeter{store: &memStore{}}`；生产环境传入真实的 store。一条代码
+  路径，两个协作者。
 
-**Under the hood**
+**底层原理**
 
-- The substitution hinges on the field's **type**. Declaring `store *postgres.DB`
-  would compile and buy nothing — no other implementation could be assigned. The
-  interface is what makes the seam.
+- 替换取决于字段的**类型**。声明 `store *postgres.DB` 能编译却毫无意义 ——
+  没有其他实现可以赋给它。正是接口形成了这条接缝。
 
-**Common mistake**
+**常见错误**
 
-- A constructor that reaches out instead of receiving: `NewGreeter()` calling
-  `postgres.New(...)` internally. That is the original problem wearing a
-  constructor's clothes — the dependency is still hard-coded, just one level
-  down.
+- 构造函数主动去获取依赖而非接收依赖：`NewGreeter()` 在内部调用
+  `postgres.New(...)`。那是原问题披上构造函数的外衣 —— 依赖仍然被写死，只是
+  下移了一层。
 
-**Key detail:** define `Store` in the package that **consumes** it, listing only
-the methods that package uses. "Accept interfaces, return structs" — the
-implementation returns its concrete type and is free to have fifty other methods
-nobody depends on.
+**关键细节：**在**使用** `Store` 的包中定义它，只列出该包使用的方法。
+“接受接口，返回结构体” —— 实现返回具体类型，并可以自由地拥有五十个无人
+依赖的其他方法。
 
-**See also:** di1 · di2 · mock1 / mock2 (the doubles that get injected here) ·
-interfaces1 (implicit satisfaction) · the [chapter](../README.md)
+**另见：**di1 · di2 · mock1 / mock2（在这里被注入的替身）·
+interfaces1（隐式满足）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go Code Review Comments — interfaces: https://go.dev/wiki/CodeReviewComments#interfaces
-- Effective Go — Interfaces: https://go.dev/doc/effective_go#interfaces
+- Go 代码评审意见 — 接口：https://go.dev/wiki/CodeReviewComments#interfaces
+- Effective Go — 接口：https://go.dev/doc/effective_go#interfaces

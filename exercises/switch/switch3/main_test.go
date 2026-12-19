@@ -1,7 +1,7 @@
 // switch3
-// Make me compile!
+// 让我编译通过！
 //
-// Return a weekday name for a number using a switch.
+// 使用 switch 根据数字返回星期名称。
 
 // I AM NOT DONE
 package main_test
@@ -9,8 +9,8 @@ package main_test
 import "testing"
 
 func weekDay(day int) string {
-	// Return the day of the week based on the
-	// integer. Use a switch case to satisfy all test cases below
+	// 根据整数返回一周中的某一天。
+	// 使用 switch 分支来满足下面的所有测试用例
 	return "Sunday"
 }
 

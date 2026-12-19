@@ -1,14 +1,14 @@
 // maps2
-// Initialize a map with a literal.
+// 用字面量初始化一个映射。
 //
-// A map literal builds and fills a map in one expression: map[K]V{k: v, ...}.
+// 映射字面量在一个表达式中构建并填充映射：map[K]V{k: v, ...}。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// FIXME: return a map[string]int literal with John=30 and Ana=21.
+// FIXME：返回一个 map[string]int 字面量，包含 John=30 和 Ana=21。
 func ages() map[string]int {
 	return map{}
 }

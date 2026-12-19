@@ -1,8 +1,8 @@
 // loops1
-// Make the test pass!
+// 让测试通过！
 //
-// sumTo adds up every number from 1 to n. Its loop stops one number too
-// early.
+// sumTo 累加从 1 到 n 的每个数字。它的循环提前一个数
+// 停止。
 
 // I AM NOT DONE
 package main_test

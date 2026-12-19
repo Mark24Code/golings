@@ -1,5 +1,5 @@
 // tcp3
-// Run an accept loop that stops cleanly when the listener closes.
+// 运行一个在监听器关闭时能干净停止的 accept 循环。
 
 // I AM NOT DONE
 package main_test
@@ -14,12 +14,12 @@ import (
 	"time"
 )
 
-// Serve accepts connections until ln is closed, answering each one in turn.
-// Every connection gets one line echoed back uppercased.
+// Serve 接受连接直到 ln 被关闭，依次回复每个连接。
+// 每个连接都会得到一行转成大写后的回显。
 //
-// Closing a listener is the ordinary way to stop a server, so the Accept error
-// that follows is not a failure: net.ErrClosed means "we are shutting down"
-// and Serve returns nil. Any other Accept error is real and is returned.
+// 关闭监听器是停止服务器的常规方式，所以随后 Accept 返回的错误不是失败：
+// net.ErrClosed 表示"我们正在关停"，Serve 会返回 nil。任何其他 Accept
+// 错误都是真正的错误，会被返回。
 func Serve(ln net.Listener) error {
 	conn, err := ln.Accept()
 	if err != nil {
@@ -30,10 +30,9 @@ func Serve(ln net.Listener) error {
 		fmt.Fprintf(conn, "%s\n", strings.ToUpper(strings.TrimSuffix(line, "\n"))) //nolint:errcheck
 	}
 	conn.Close()
-	// FIXME: serve connections until the listener is closed, not just one.
-	// Wrap the accept-answer-close above in a loop, and decide what to do with
-	// the error Accept returns once ln is closed: errors.Is(err, net.ErrClosed)
-	// is the shutdown, not a failure.
+	// FIXME：服务连接直到监听器关闭，而不只是处理一个。
+	// 把上面的 接受-回复-关闭 包进一个循环，并决定在 ln 关闭后 Accept
+	// 返回的错误该如何处理：errors.Is(err, net.ErrClosed) 是关停，不是失败。
 	return errors.New("Serve handled one connection and gave up")
 }
 
@@ -72,7 +71,7 @@ func TestServeHandlesManyConnections(t *testing.T) {
 		}
 	}
 
-	// Closing the listener must stop Serve, and stop it without an error.
+	// 关闭监听器必须停止 Serve，而且停止时不能有错误。
 	ln.Close()
 	select {
 	case err := <-done:

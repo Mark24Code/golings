@@ -1,7 +1,7 @@
 // primitive_types5
-// Make me compile!
+// 让我编译通过！
 //
-// Use Go's real numeric type names.
+// 使用 Go 真实的数值类型名。
 
 // I AM NOT DONE
 package main

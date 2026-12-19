@@ -1,17 +1,17 @@
-// testadv4 — benchmarks
-// A benchmark (func BenchmarkXxx(*testing.B)) measures performance; run it with
-// `go test -bench=.`. The Go 1.24+ form is `for b.Loop() { ... }`.
-// The benchmark below is complete — your job is to implement sumSlice so the
-// correctness test passes (normal `go test` runs the Test, not the Benchmark).
+// testadv4 — 基准测试
+// 基准测试（func BenchmarkXxx(*testing.B)）测量性能；用
+// `go test -bench=.` 运行。Go 1.24+ 的写法是 `for b.Loop() { ... }`。
+// 下面的基准测试是完整的 —— 你的任务是实现 sumSlice 使正确性测试通过
+// （普通的 `go test` 只运行 Test，不运行 Benchmark）。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// sumSlice returns the sum of all elements.
+// sumSlice 返回所有元素之和。
 func sumSlice(nums []int) int {
-	// FIXME: range over nums and add each value.
+	// FIXME：遍历 nums 并累加每个值。
 	return 0
 }
 

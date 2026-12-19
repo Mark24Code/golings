@@ -1,8 +1,8 @@
-// testadv2 — fuzzing
-// A fuzz test (func FuzzXxx(*testing.F)) feeds generated inputs to find edge
-// cases; its seed corpus also runs during a normal `go test`.
-// This reverse is buggy: it reverses BYTES, corrupting multibyte UTF-8.
-// Fix it to reverse RUNES so the seed "Hello, 世界" stays valid.
+// testadv2 — 模糊测试
+// 模糊测试（func FuzzXxx(*testing.F)）喂入生成的输入以查找边界情况；
+// 它的种子语料库在普通的 `go test` 期间也会运行。
+// 这里的 reverse 有缺陷：它反转的是字节（BYTES），会破坏多字节 UTF-8。
+// 请将其改为反转 rune（RUNES），使种子 "Hello, 世界" 保持有效。
 
 // I AM NOT DONE
 package main_test
@@ -12,9 +12,9 @@ import (
 	"unicode/utf8"
 )
 
-// reverse should reverse s by runes so it round-trips and stays valid UTF-8.
+// reverse 应按 rune 反转 s，使其往返一致并保持有效的 UTF-8。
 func reverse(s string) string {
-	// FIXME: reverse by runes, not bytes, so multibyte characters survive.
+	// FIXME：按 rune 而非字节反转，使多字节字符得以保留。
 	b := []byte(s)
 	for i, j := 0, len(b)-1; i < j; i, j = i+1, j-1 {
 		b[i], b[j] = b[j], b[i]

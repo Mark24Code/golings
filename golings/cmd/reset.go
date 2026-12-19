@@ -9,21 +9,21 @@ import (
 func ResetCmd(infoFile string) *cobra.Command {
 	return &cobra.Command{
 		Use:           "reset <exercise name>",
-		Short:         "Restore an exercise to its original (broken) state via git",
+		Short:         "通过 git 把练习恢复到最初的（故意损坏的）状态",
 		Args:          cobra.ExactArgs(1),
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			exercise, err := exercises.Find(args[0], infoFile)
 			if err != nil {
-				color.Red("No exercise found for '%s'", args[0])
+				color.Red("未找到练习 '%s'", args[0])
 				return err
 			}
 			if err := exercises.Reset(exercise); err != nil {
 				color.Red(err.Error())
 				return err
 			}
-			color.Green("Reset %s to its original state", exercise.Name)
+			color.Green("已将 %s 重置为初始状态", exercise.Name)
 			return nil
 		},
 	}

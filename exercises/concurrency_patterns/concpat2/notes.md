@@ -16,36 +16,31 @@ func merge(chans ...<-chan int) <-chan int {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- One copier goroutine per input channel forwards values into a shared `out`.
-  Each copier knows when *its* input ended; the `WaitGroup` is what tells the
-  closer that **all** of them did.
+- 每个输入通道对应一个复制者 goroutine，把值转发到共享的 `out`。每个复制者知道自己
+  的输入何时结束；`WaitGroup` 告诉关闭者它们**全部**都结束了。
 
-**Under the hood**
+**底层原理**
 
-- The closer has to be its own goroutine: `merge` must return `out` immediately so
-  the caller can start receiving, and `wg.Wait()` cannot complete until the caller
-  drains the copiers' sends. Blocking on `Wait` inside `merge` would deadlock —
-  the caller is waiting for the return, the copiers are waiting for the caller.
+- 关闭者必须是自己的 goroutine：`merge` 必须立即返回 `out`，好让调用者开始接收，
+  而 `wg.Wait()` 在调用者排空复制者们的发送之前无法完成。在 `merge` 内部阻塞于
+  `Wait` 会造成死锁——调用者在等返回，复制者们在等调用者。
 
-**Common mistake**
+**常见错误**
 
-- Expecting input order in the output. Several copiers race to send on `out`, so
-  the interleaving is arbitrary and varies per run. If order matters, tag values
-  with an index and sort after collecting — fan-in is the wrong shape for
-  ordered work.
+- 期望输出保持输入顺序。多个复制者竞争向 `out` 发送，所以交织顺序是任意的，每次
+  运行都会变化。如果顺序重要，就给值加上索引标签并在收集后排序——fan-in 不是有序
+  工作的正确形状。
 
-**Key detail:** the return type is `<-chan int`, receive-only. The function that
-creates a channel owns it, and handing back the restricted type makes it a
-compile error for the caller to close it — the ownership rule enforced by the
-type system rather than by a comment.
+**关键细节：** 返回类型是 `<-chan int`，只接收。创建通道的函数拥有它，返回受限类型
+让调用者关闭它成为编译错误——所有权规则由类型系统而不是注释来强制执行。
 
-**See also:** concpat1 (pool) · concpat3 (pipeline) · safety3 (why exactly one
-closer) · channels2 (directional types) · the [patterns chapter](../README.md)
+**另见：** concpat1（池）· concpat3（流水线）· safety3（为什么恰好一个关闭者）·
+channels2（有方向的类型）· [模式章节](../README.md)
 
-**References**
+**参考资料**
 
-- Go blog — Pipelines and cancellation: https://go.dev/blog/pipelines
-- Go spec — Channel types: https://go.dev/ref/spec#Channel_types
-- pkg.go.dev — sync.WaitGroup: https://pkg.go.dev/sync#WaitGroup
+- Go 博客 — 流水线与取消：https://go.dev/blog/pipelines
+- Go 规范 — 通道类型：https://go.dev/ref/spec#Channel_types
+- pkg.go.dev — sync.WaitGroup：https://pkg.go.dev/sync#WaitGroup

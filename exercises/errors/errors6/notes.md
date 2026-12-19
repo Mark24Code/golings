@@ -1,39 +1,36 @@
-## errors6 — %v severs the chain
+## errors6 — %v 切断错误链
 
 ```go
 level1 := fmt.Errorf("read file: %w", ErrNotFound)
-level2 := fmt.Errorf("load config: %w", level1) // was %v — the break
+level2 := fmt.Errorf("load config: %w", level1) // 以前是 %v——断点
 level3 := fmt.Errorf("startup: %w", level2)
 ```
 
-**Why it works**
+**为什么可行**
 
-- `errors.Is` walks the wrap chain link by link. Every layer must use `%w` to
-  keep a link; the one `%v` in the middle flattened `level1` into plain text, so
-  from `level2` upward there was nothing left to unwrap.
+- `errors.Is` 逐环遍历包装链。每一层都必须使用 `%w` 以保持链接；中间那个
+  `%v` 把 `level1` 压平成纯文本，所以从 `level2` 往上再也没有可解包的内容。
 
-**Under the hood**
+**底层原理**
 
-- `%w` produces an error with an `Unwrap() error` method pointing at the
-  original; `%v` calls `Error()` and embeds the **string**. Both messages read
-  identically — `"startup: load config: read file: not found"` — which is what
-  makes this bug so quiet. Only a test that asserts `errors.Is` finds it.
+- `%w` 生成一个带有指向原始错误的 `Unwrap() error` 方法的错误；`%v` 调用
+  `Error()` 并嵌入**字符串**。两条消息读起来完全相同——
+  `"startup: load config: read file: not found"`——这让这个 bug 非常隐蔽。
+  只有断言 `errors.Is` 的测试才能发现它。
 
-**Common mistake**
+**常见错误**
 
-- Assuming one `%w` anywhere is enough. The chain is only as strong as its
-  weakest layer: a single `%v` between the sentinel and the caller hides it
-  completely.
+- 以为任意位置有一个 `%w` 就够了。链的强度取决于最弱的一环：哨兵与调用者
+  之间只要有一个 `%v`，就会把它完全隐藏。
 
-**Key detail:** `fmt.Errorf` accepts multiple `%w` verbs (Go 1.20), so a layer can
-wrap two causes at once. And when you *want* to hide an internal error from
-callers — not leaking a database driver's type into your API — `%v` is the
-deliberate choice.
+**关键细节：** `fmt.Errorf` 支持多个 `%w` 动词（Go 1.20），所以一层可以
+同时包装两个原因。而当你*想要*对调用者隐藏内部错误时——不把数据库驱动的
+类型泄漏到 API 中——`%v` 是有意为之的选择。
 
-**See also:** errors2 (wrapping basics) · errors5 (`Join`) · errors3 (`As`
-walks the same chain) · the [chapter](../README.md)
+**另见：** errors2（包装基础）· errors5（`Join`）· errors3（`As` 遍历同一条
+链）· [本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — fmt.Errorf: https://pkg.go.dev/fmt#Errorf ·
   errors.Unwrap: https://pkg.go.dev/errors#Unwrap

@@ -1,4 +1,4 @@
-## modules5 — require + replace a local module
+## modules5 — require + replace 本地模块
 
 ```text
 // go.mod
@@ -11,38 +11,34 @@ require example.com/mathx v0.0.0
 replace example.com/mathx => ./mathx
 ```
 
-**Why it works**
+**为什么可行**
 
-- `require` says the build depends on module `example.com/mathx`; `replace`
-  says where its source is. With the right side a directory, the go command
-  reads `./mathx/go.mod` and the packages beside it instead of downloading
-  anything.
+- `require` 表示构建依赖模块 `example.com/mathx`；`replace` 说明它的源码
+  在哪里。当右侧是一个目录时，go 命令会读取 `./mathx/go.mod` 及其旁边的
+  包，而不是下载任何东西。
 
-**Under the hood**
+**底层原理**
 
-- Every imported package must be provided by a module in the requirement
-  graph, so `replace` on its own is not enough — without the `require` the
-  build fails with `no required module provides package example.com/mathx`. The
-  version in `require` is a placeholder: a directory replacement has no
-  version, and `v0.0.0` is the conventional stand-in.
+- 每个被导入的包都必须由依赖图中的某个模块提供，所以单有 `replace` 是
+  不够的——没有 `require`，构建会失败并报
+  `no required module provides package example.com/mathx`。`require` 中的
+  版本是一个占位符：目录替换没有版本，而 `v0.0.0` 是习惯上的占位写法。
 
-**Common mistake**
+**常见错误**
 
-- Pointing `replace` at a directory whose `go.mod` declares a different path.
-  The target must be a module (it needs its own `go.mod`), and its `module`
-  line must match the path being replaced, or the build stops with
-  `module declares its path as ... but was required as ...`.
+- 把 `replace` 指向一个 `go.mod` 声明了不同路径的目录。目标必须是一个
+  模块（它需要自己的 `go.mod`），并且它的 `module` 行必须与被替换的路径
+  一致，否则构建会中止并报
+  `module declares its path as ... but was required as ...`。
 
-**Key detail:** `replace` is honoured only in the **main module's** `go.mod` —
-the one you run the go command from. Replacements in dependencies are ignored,
-so a module that relies on a local `replace` cannot be consumed as-is by
-others; it is a development tool, not a publishing mechanism.
+**关键细节：** `replace` 只在**主模块的** `go.mod` 中生效——也就是你运行
+go 命令的那个模块。依赖中的 replace 会被忽略，所以依赖本地 `replace` 的
+模块无法被他人直接使用；它是开发工具，不是发布机制。
 
-**See also:** modules1 (go.mod) · modules2 (import paths) · the
-[chapter](../README.md)
+**另见：** modules1（go.mod） · modules2（导入路径） · [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go Modules Reference — require directive: https://go.dev/ref/mod#go-mod-file-require
-- Go Modules Reference — replace directive: https://go.dev/ref/mod#go-mod-file-replace
-- Managing dependencies — requiring module code in a local directory: https://go.dev/doc/modules/managing-dependencies#local_directory
+- Go Modules Reference — require 指令：https://go.dev/ref/mod#go-mod-file-require
+- Go Modules Reference — replace 指令：https://go.dev/ref/mod#go-mod-file-replace
+- 管理依赖 — 在本地目录中 require 模块代码：https://go.dev/doc/modules/managing-dependencies#local_directory

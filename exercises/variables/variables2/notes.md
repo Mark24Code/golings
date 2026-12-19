@@ -1,29 +1,28 @@
-## variables2 — declare before you assign
+## variables2 — 先声明再赋值
 
 ```go
 x := 5
 fmt.Printf("x has the value %d", x)
 ```
 
-**Why it works**
+**为什么可行**
 
-- `x = 5` assigns to an `x` that was never declared → compile error. `:=`
-  **declares and assigns** in one step, so `x` now exists.
+- `x = 5` 向从未声明的 `x` 赋值 → 编译错误。`:=` 一步完成**声明与赋值**，
+  因此 `x` 现在存在了。
 
-**Common mistake**
+**常见错误**
 
-- Reaching for `:=` at package level. A file's top level takes declarations
-  only, so package variables are always `var x = 5`. `:=` is a function-body
-  form.
+- 在包级别使用 `:=`。文件的顶层只接受声明，因此包级变量总是写成
+  `var x = 5`。`:=` 是函数体中的形式。
 
-**Key detail:** `:=` must introduce **at least one new variable** on its left. That
-is why `v, err := f()` followed by `w, err := g()` is legal — `w` is new, `err`
-is merely assigned. When no name is new, drop the colon.
+**关键细节：**`:=` 左侧必须引入**至少一个新变量**。这就是为什么
+`v, err := f()` 之后跟着 `w, err := g()` 是合法的 —— `w` 是新的，`err`
+只是被赋值。当没有新名字时，去掉冒号。
 
-**See also:** variables1 (the `var` forms) · variables4 (when `:=` shadows
-instead of assigning) · the [chapter](../README.md)
+**另见：**variables1（`var` 形式）· variables4（`:=` 何时遮蔽而非赋值）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Short variable declarations: https://go.dev/ref/spec#Short_variable_declarations
-- Go by Example — Variables: https://gobyexample.com/variables
+- Go 规范 — 短变量声明：https://go.dev/ref/spec#Short_variable_declarations
+- Go by Example — 变量：https://gobyexample.com/variables

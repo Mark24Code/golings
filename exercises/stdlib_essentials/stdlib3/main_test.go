@@ -1,6 +1,6 @@
 // stdlib3 — slices
-// The slices package (Go 1.21+) provides generic helpers over slices.
-// Sort the numbers in DESCENDING order.
+// slices 包（Go 1.21+）提供了针对切片的泛型辅助函数。
+// 按降序排列这些数字。
 
 // I AM NOT DONE
 package main_test
@@ -10,10 +10,10 @@ import (
 	"testing"
 )
 
-// sortDesc returns a new slice with nums sorted from largest to smallest.
+// sortDesc 返回一个新切片，其中的 nums 从大到小排序。
 func sortDesc(nums []int) []int {
 	out := slices.Clone(nums)
-	// FIXME: sort ascending then reverse — or sort with a custom comparison.
+	// FIXME：先升序排序再反转——或者用自定义比较函数排序。
 	return out
 }
 

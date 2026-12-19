@@ -1,7 +1,7 @@
 // functions2
-// Make me compile!
+// 让我编译通过！
 //
-// Function parameters must declare their types.
+// 函数参数必须声明它们的类型。
 
 // I AM NOT DONE
 package main

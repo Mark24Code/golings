@@ -1,4 +1,4 @@
-## structs3 — attach a method
+## structs3 — 挂载方法
 
 ```go
 func (p Person) FullName() string {
@@ -6,28 +6,26 @@ func (p Person) FullName() string {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- The receiver `(p Person)` binds the function to the type, so it can be called
-  as `person.FullName()`. The body reads the two fields and joins them with a
-  single space — the test pins the exact string, which a missing space would
-  fail.
+- 接收者 `(p Person)` 把函数绑定到类型上，因此可以像 `person.FullName()` 这样
+  调用。函数体读取两个字段并用单个空格连接——测试固定了确切的字符串，
+  少一个空格就会失败。
 
-**Common mistake**
+**常见错误**
 
-- Building strings this way in a loop. Each `+` allocates a new string, so
-  concatenating n pieces copies O(n²) bytes. Two operands is fine; a loop wants
-  `strings.Builder` or `strings.Join`.
+- 在循环中这样拼接字符串。每个 `+` 都会分配一个新字符串，所以连接 n 段会复制
+  O(n²) 字节。两个操作数没问题；循环中应使用 `strings.Builder` 或
+  `strings.Join`。
 
-**Key detail:** a **value receiver** is right here because the method only reads.
-Use a pointer receiver when the method mutates the struct or the struct is large
-enough that copying costs — and then use pointer receivers consistently across
-the type, because the choice also decides what satisfies an interface.
+**关键细节：** 这里**值接收者**是合适的，因为该方法只读取。当方法修改结构体
+或结构体大到复制有成本时，使用指针接收者——并且要在整个类型上一致地使用指针接收者，
+因为这个选择还决定了什么能实现接口。
 
-**See also:** methods1 (value vs pointer receivers) · interfaces2 (`String()`) ·
-strings1 (building strings) · the [chapter](../README.md)
+**另见：** methods1（值接收者 vs 指针接收者） · interfaces2（`String()`） ·
+strings1（构建字符串） · [本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go spec — Method declarations: https://go.dev/ref/spec#Method_declarations
 - Effective Go — Pointers vs. Values: https://go.dev/doc/effective_go#pointers_vs_values

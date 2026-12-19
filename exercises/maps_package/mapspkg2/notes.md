@@ -6,33 +6,33 @@ func dropExpired(m map[string]int) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `maps.DeleteFunc` walks the map and deletes every entry whose predicate is
-  true — one pass, one line, replacing the collect-the-keys-then-delete loop.
+- `maps.DeleteFunc` 遍历映射并删除谓词为
+  真的每个条目——一趟、一行，取代先收集键再删除的循环。
 
-**Under the hood**
+**底层原理**
 
-- The two-step version existed largely as folklore: deleting **during** a `range`
-  has always been safe in Go, since an entry not yet reached is simply not
-  produced. `DeleteFunc` is clearer regardless, and states the intent instead of
-  the mechanics.
+- 两步版本很大程度上只是民间说法：在 `range` **期间**删除
+  在 Go 中一直是安全的，因为尚未到达的条目只是
+  不会被产出。无论如何 `DeleteFunc` 更清晰，陈述的是意图而不是
+  机制。
 
-**Common mistake**
+**常见错误**
 
-- Collecting the keys and then forgetting to delete them, which is exactly what
-  the broken version does — the slice is built and discarded, and the map is
-  unchanged. Silent, and only a test notices.
+- 收集了键然后忘记删除它们，这正是
+  有缺陷的版本所做的——切片被构建后丢弃，映射
+  没有变化。悄无声息，只有测试会注意到。
 
-**Key detail:** the function mutates the caller's map, which is the point here —
-but it means a "filter" that should leave the input alone needs
-`maps.Clone` first. The package also has `Equal` (maps are not comparable with
-`==`), `Copy`, and the iterator bridges `Keys`/`Values`/`All`.
+**关键细节：** 这个函数会修改调用者的映射，这正是此处的重点——
+但这也意味着一个本应不动输入的“过滤”需要先
+`maps.Clone`。该包还有 `Equal`（映射不能用 `==` 比较）、
+`Copy`，以及迭代器桥接 `Keys`/`Values`/`All`。
 
-**See also:** mapspkg1 (`Clone`) · range2 (ranging maps) · maps3 ·
-the [chapter](../README.md)
+**另见：** mapspkg1（`Clone`）· range2（遍历映射）· maps3 ·
+[章节](../README.md)
 
-**References**
+**参考资料**
 
-- pkg.go.dev — maps.DeleteFunc: https://pkg.go.dev/maps#DeleteFunc
-- Go 1.21 release notes: https://go.dev/doc/go1.21#maps
+- pkg.go.dev — maps.DeleteFunc：https://pkg.go.dev/maps#DeleteFunc
+- Go 1.21 发布说明：https://go.dev/doc/go1.21#maps

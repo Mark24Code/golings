@@ -1,4 +1,4 @@
-## sync1 — guard state with sync.Mutex
+## sync1 — 用 sync.Mutex 保护状态
 
 ```go
 type Counter struct {
@@ -13,39 +13,35 @@ func (c *Counter) Inc() {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `Lock` blocks until no other goroutine holds the mutex, so only one goroutine
-  at a time runs `c.n++`. 1000 concurrent `Inc` calls therefore total exactly
-  1000, and `-race` is silent.
+- `Lock` 阻塞直到没有其他 goroutine 持有该互斥锁，所以同一时间只有一个 goroutine
+  运行 `c.n++`。因此 1000 次并发 `Inc` 调用总数恰好是 1000，`-race` 保持沉默。
 
-**Under the hood**
+**底层原理**
 
-- A `Mutex` is a state word plus a semaphore. Uncontended `Lock` is a single
-  compare-and-swap that never enters the kernel; a loser spins briefly (the
-  holder is often about to release) and then parks. If a waiter has been queued
-  for more than 1 ms the mutex switches to *starvation mode* and hands ownership
-  directly to the head of the queue, so no goroutine is starved indefinitely.
+- `Mutex` 是一个状态字加一个信号量。无竞争的 `Lock` 是一次比较并交换，从不进入
+  内核；失败者短暂自旋（持有者往往即将释放）然后停驻。如果一个等待者已经排队
+  超过 1 ms，互斥锁会切换到*饥饿模式*，直接把所有权交给队首，所以没有 goroutine
+  会被无限饿死。
 
-**Common mistake**
+**常见错误**
 
-- Calling a locking method from another locking method. `sync.Mutex` is **not
-  reentrant** — the second `Lock` deadlocks against your own goroutine. Factor
-  the shared part into an unexported helper that assumes the lock is already
-  held.
+- 从一个会加锁的方法调用另一个会加锁的方法。`sync.Mutex` **不可重入**——第二次
+  `Lock` 会与自己的 goroutine 死锁。把共享部分提取到一个假设锁已持有的未导出
+  辅助函数中。
 
-**Key detail:** a mutex protects **data, not code**, so keep it adjacent to the
-field it guards and name that field in a comment. `defer Unlock` immediately
-after `Lock` covers every return path and panic. Never copy a struct holding a
-mutex — the copy has its own lock; `go vet` catches most of these.
+**关键细节：** 互斥锁保护的是**数据，不是代码**，所以让它紧挨着所保护的字段，
+并在注释中点名字段。`Lock` 之后立即 `defer Unlock` 能覆盖每条返回路径和 panic。
+绝不要复制持有互斥锁的结构体——副本有它自己的锁；`go vet` 能抓住大多数这类
+问题。
 
-**See also:** concurrent2 (the same fix, free-standing) · sync3 (atomic when the
-state is one word) · safety1 (`RWMutex` for read-heavy state) · the
-[sync chapter](../README.md)
+**另见：** concurrent2（同样的修复，独立函数形式）· sync3（单字状态用原子）·
+safety1（读多写少状态用 `RWMutex`）· [sync 章节](../README.md)
 
-**References**
+**参考资料**
 
-- src/sync/mutex.go — state bits, spinning, starvation mode:
+- src/sync/mutex.go — 状态位、自旋、饥饿模式:
   https://github.com/golang/go/blob/master/src/sync/mutex.go
-- The Go Memory Model — locks: https://go.dev/ref/mem#locks
+- Go 内存模型 — 锁: https://go.dev/ref/mem#locks
 - pkg.go.dev — sync.Mutex: https://pkg.go.dev/sync#Mutex

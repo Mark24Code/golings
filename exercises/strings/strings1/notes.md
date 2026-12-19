@@ -1,4 +1,4 @@
-## strings1 — the strings package
+## strings1 — strings 包
 
 ```go
 func slugify(s string) string {
@@ -6,34 +6,32 @@ func slugify(s string) string {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `ToLower` lowercases every letter and `ReplaceAll` swaps each space for a
-  hyphen. Both **return new strings** — a Go string is immutable, so no function
-  in the package edits its input.
+- `ToLower` 将每个字母转为小写，`ReplaceAll` 把每个空格换成连字符。
+  两者都**返回新字符串**——Go 字符串不可变，所以这个包里没有任何函数
+  会修改输入。
 
-**Under the hood**
+**底层原理**
 
-- Each call allocates: a string header is a pointer plus a length, and the bytes
-  behind it can never be written to, so a "modification" is always a fresh
-  buffer. Two calls means two allocations, which is fine here and matters in a
-  loop.
+- 每次调用都会分配：字符串头是一个指针加一个长度，其背后的字节永远不能被写入，
+  所以任何“修改”总是一个全新的缓冲区。两次调用意味着两次分配，在这里没问题，
+  但在循环中就有影响了。
 
-**Common mistake**
+**常见错误**
 
-- Building strings with `+=` inside a loop. Every `+=` copies the whole
-  accumulated string, so n appends copy O(n²) bytes. Use `strings.Builder`,
-  which grows one buffer and hands it over with `String()`.
+- 在循环里用 `+=` 拼接字符串。每次 `+=` 都会复制整个已拼接的字符串，
+  所以 n 次追加会复制 O(n²) 字节。使用 `strings.Builder`，
+  它增长一个缓冲区并通过 `String()` 交出。
 
-**Key detail:** for case-insensitive *comparison* use `strings.EqualFold(a, b)`
-rather than `ToLower(a) == ToLower(b)` — no allocations and proper Unicode
-folding.
+**关键细节：** 不区分大小写的*比较*请用 `strings.EqualFold(a, b)`
+而不是 `ToLower(a) == ToLower(b)` ——没有分配，并且正确的 Unicode 折叠。
 
-**See also:** strings2 (bytes vs runes) · primitive_types2 (format verbs) ·
-the [chapter](../README.md)
+**另见：** strings2（字节与 rune）· primitive_types2（格式化动词）·
+[章节](../README.md)
 
-**References**
+**参考资料**
 
-- pkg.go.dev — strings: https://pkg.go.dev/strings ·
-  strings.Builder: https://pkg.go.dev/strings#Builder
-- Go by Example — String Functions: https://gobyexample.com/string-functions
+- pkg.go.dev — strings：https://pkg.go.dev/strings ·
+  strings.Builder：https://pkg.go.dev/strings#Builder
+- Go by Example — 字符串函数：https://gobyexample.com/string-functions

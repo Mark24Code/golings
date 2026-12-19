@@ -1,7 +1,7 @@
 // safety1
-// A value shared across goroutines needs synchronization. sync.RWMutex allows
-// many concurrent readers (RLock) but an exclusive writer (Lock) — a good fit
-// for read-heavy state. With no lock at all, concurrent access is a data race.
+// 跨 goroutine 共享的值需要同步。sync.RWMutex 允许多个并发读者（RLock），
+// 但写者独占（Lock）——非常适合读多写少的状态。完全没有锁时，并发访问就是
+// 数据竞态。
 
 // I AM NOT DONE
 package main_test
@@ -11,11 +11,11 @@ import (
 	"testing"
 )
 
-// Counter is incremented and read from many goroutines at once.
+// Counter 会被多个 goroutine 同时递增和读取。
 type Counter struct {
-	// FIXME: add a sync.RWMutex field and guard Inc with Lock/Unlock and Value
-	// with RLock/RUnlock. Without it, `go test -race` reports a data race and
-	// the final count is wrong.
+	// FIXME：添加一个 sync.RWMutex 字段，并用 Lock/Unlock 保护 Inc，
+	// 用 RLock/RUnlock 保护 Value。没有它，`go test -race` 会报告数据竞态，
+	// 最终计数也会出错。
 	n int
 }
 

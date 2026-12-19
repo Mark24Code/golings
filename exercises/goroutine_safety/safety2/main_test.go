@@ -1,7 +1,7 @@
 // safety2
-// sync.Map is a concurrent map built for stable keys and many reads. Its
-// Store/Load methods are safe for simultaneous use — a plain map is not, and
-// concurrent writes to one crash with "fatal error: concurrent map writes".
+// sync.Map 是一个为稳定键和大量读取而构建的并发映射。它的 Store/Load 方法
+// 可以安全地同时使用——普通映射不行，对它的并发写入会以
+// "fatal error: concurrent map writes" 崩溃。
 
 // I AM NOT DONE
 package main_test
@@ -12,11 +12,10 @@ import (
 	"testing"
 )
 
-// Registry maps handler names to ids, populated concurrently at startup.
+// Registry 将处理程序名称映射到 id，在启动时被并发填充。
 type Registry struct {
-	// FIXME: a plain map is not safe for concurrent writes. Replace m with a
-	// sync.Map and rewrite Set/Get to use m.Store and m.Load (Load returns
-	// (any, bool), so type-assert the value to int).
+	// FIXME：普通映射不适合并发写入。把 m 换成 sync.Map，并重写 Set/Get，
+	// 改用 m.Store 和 m.Load（Load 返回 (any, bool)，所以要把值类型断言为 int）。
 	m map[string]int
 }
 

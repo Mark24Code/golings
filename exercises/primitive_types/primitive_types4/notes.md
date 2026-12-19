@@ -1,34 +1,34 @@
-## primitive_types4 — a byte holds a character's code
+## primitive_types4 — byte 保存的是字符的编码
 
 ```go
-var b2 byte = 'a' // 'a' is the rune literal for code point 97
-fmt.Println("representation for b2:", b2) // prints 97
+var b2 byte = 'a' // 'a' 是码点 97 的 rune 字面量
+fmt.Println("representation for b2:", b2) // 打印 97
 ```
 
-**Why it works**
+**为什么可行**
 
-- `''` (empty) is an illegal rune literal. A single-quoted character like `'a'`
-  is a **rune constant** whose numeric value (97) fits in a `byte`.
+- `''`（空的）是非法 rune 字面量。像 `'a'` 这样的单引号字符是
+  **rune 常量**，其数值（97）能放进 `byte`。
 
-**Under the hood**
+**底层原理**
 
-- `byte` is an alias for `uint8` and `rune` is an alias for `int32` — not
-  distinct types, just names that say what the number means. A rune literal is
-  an untyped constant, so `'a'` fits in a `byte` while `'世'` (19990) does not
-  and fails to compile in the same slot.
+- `byte` 是 `uint8` 的别名，`rune` 是 `int32` 的别名 —— 不是
+  不同的类型，只是说明数字含义的名字。rune 字面量是无类型常量，所以
+  `'a'` 能放进 `byte`，而 `'世'`（19990）放不下，在同一个位置会
+  编译失败。
 
-**Common mistake**
+**常见错误**
 
-- Expecting `fmt.Println(b2)` to print `a`. It prints `97`, because the value
-  *is* a number. Use `string(b2)` or `%c` to see the character.
+- 期望 `fmt.Println(b2)` 打印 `a`。它会打印 `97`，因为值*就是*一个
+  数字。用 `string(b2)` 或 `%c` 查看字符。
 
-**Key detail:** single quotes make one rune, double quotes make a string, and
-backticks make a raw string that ignores escapes. Three different things.
+**关键细节：** 单引号构成一个 rune，双引号构成字符串，反引号构成
+忽略转义的原始字符串。这是三样不同的东西。
 
-**See also:** strings2 (bytes vs runes in a whole string) ·
-primitive_types5 (type names) · the [chapter](../README.md)
+**另见：** strings2（整个字符串中的字节与 rune）·
+primitive_types5（类型名）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Rune literals: https://go.dev/ref/spec#Rune_literals
-- Go blog — Strings, bytes, runes and characters: https://go.dev/blog/strings
+- Go 规范 — Rune 字面量: https://go.dev/ref/spec#Rune_literals
+- Go 博客 — 字符串、字节、rune 与字符: https://go.dev/blog/strings

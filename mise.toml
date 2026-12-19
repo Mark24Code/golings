@@ -1,5 +1,5 @@
-# mise: toolchain + tools + task runner for the golings learning repo.
-# Run `mise install` once to provision everything, then `mise run <task>`.
+# mise：golings 学习仓库的工具链 + 工具 + 任务运行器。
+# 运行一次 `mise install` 即可准备好一切，然后使用 `mise run <task>`。
 
 [tools]
 go = "1.26.4"
@@ -9,29 +9,29 @@ goreleaser = "latest"
 "go:github.com/golangci/golangci-lint/cmd/golangci-lint" = "latest"
 
 [env]
-# put our locally-built binary on PATH
+# 将本地构建的二进制文件加入 PATH
 _.path = ["{{config_root}}/bin"]
 
 [tasks.build]
-description = "Build our forked golings binary into ./bin"
+description = "将我们 fork 的 golings 二进制文件构建到 ./bin"
 run = "go build -o bin/golings ./golings"
 
 [tasks.watch]
-description = "Interactive watch loop (build first)"
+description = "交互式 watch 循环（先构建）"
 depends = ["build"]
 run = "./bin/golings watch"
 
 [tasks.list]
-description = "List all exercises + progress"
+description = "列出所有练习及进度"
 depends = ["build"]
 run = "./bin/golings list"
 
 [tasks.release-check]
-description = "Validate the goreleaser config and build a local snapshot"
+description = "校验 goreleaser 配置并构建本地快照"
 run = "goreleaser check && goreleaser build --snapshot --clean --single-target"
 
 [tasks.update]
-description = "Pull the latest changes without losing your exercise progress"
+description = "拉取最新更改而不丢失练习进度"
 run = """
 set -e
 git pull --rebase --autostash
@@ -39,29 +39,29 @@ echo '✓ up to date. Your local edits were stashed and restored around the pull
 """
 
 [tasks.lint]
-description = "Lint the tool source (exercises are broken on purpose)"
+description = "对工具源码运行 lint（练习故意是损坏的）"
 run = "golangci-lint run ./golings ./golings/cmd ./golings/exercises ./golings/tui ./golings/ui"
 
 [tasks.test]
-description = "Test the tool source with the race detector"
+description = "在竞态检测器下测试工具源码"
 run = "go test -race $(go list ./golings/... | grep -v fixtures)"
 
 [tasks.gen-site]
-description = "Generate docs site content from info.toml + READMEs"
+description = "根据 info.toml + README 生成文档站点内容"
 run = "go run ./web/gen"
 
 [tasks.site]
-description = "Generate content and run the docs dev server"
+description = "生成内容并运行文档开发服务器"
 depends = ["gen-site"]
 dir = "{{config_root}}/web"
 run = "npm install && npm run dev"
 
 [tasks.site-build]
-description = "Generate content and build the docs site"
+description = "生成内容并构建文档站点"
 depends = ["gen-site"]
 dir = "{{config_root}}/web"
 run = "npm ci && npm run build"
 
 [tasks.playground-links]
-description = "Refresh the Go Playground share ids the catalog links to (needs network)"
+description = "刷新目录链接到的 Go Playground 分享 id（需要网络）"
 run = "go run ./web/playground"

@@ -1,7 +1,7 @@
 // anonymous functions2
-// Make me compile!
+// 让我编译通过！
 //
-// Match a closure's signature and use its argument.
+// 匹配闭包的签名并使用它的参数。
 
 // I AM NOT DONE
 package main

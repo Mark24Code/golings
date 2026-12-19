@@ -1,4 +1,4 @@
-## concurrent2 — a mutex-guarded counter
+## concurrent2 — 用互斥锁保护的计数器
 
 ```go
 var counter int
@@ -11,37 +11,32 @@ go func() {
 }()
 ```
 
-**Why it works**
+**为什么可行**
 
-- 100 goroutines each `counter++`. Because `++` is read-modify-write (not atomic),
-  the `sync.Mutex` serializes them so no increment is lost — the total is exactly
-  100.
+- 100 个 goroutine 各自执行 `counter++`。因为 `++` 是读-改-写（不是原子操作），
+  `sync.Mutex` 把它们串行化，所以没有递增丢失——总数恰好是 100。
 
-**Under the hood**
+**底层原理**
 
-- `counter++` compiles to load, add, store. Two goroutines that load the same
-  value both store the same result and one increment disappears — no crash, just
-  a number that is quietly too small. `Lock` is a single compare-and-swap when
-  uncontended; only a loser parks on the mutex's semaphore.
+- `counter++` 编译为加载、相加、存储。两个加载相同值的 goroutine 会存储相同
+  结果，一次递增就消失了——没有崩溃，只是一个悄悄偏小的数字。`Lock` 在无竞争
+  时是一次比较并交换；只有竞争者才会停驻在互斥锁的信号量上。
 
-**Common mistake**
+**常见错误**
 
-- Assuming the test passing proves the code is correct. Without the lock this
-  test *sometimes* prints 100 on a fast machine. The race is real either way —
-  `go test -race` reports it deterministically, which is why `mise run test`
-  always passes `-race`.
+- 以为测试通过就证明代码正确。没有锁时，这个测试在快机器上*有时*会打印 100。
+  无论哪种情况竞态都是真的——`go test -race` 会确定性地报告它，这就是为什么
+  `mise run test` 总是传递 `-race`。
 
-**Key detail:** a mutex is the general answer, because it can span several fields
-at once. For this single word, `atomic.Int64.Add(1)` (sync3) does the same job
-lock-free. The moment two fields must stay consistent with each other, no atomic
-can help and you need the mutex.
+**关键细节：** 互斥锁是通用的答案，因为它能同时覆盖多个字段。对于这一个字，
+`atomic.Int64.Add(1)`（sync3）无需加锁就能完成同样的工作。一旦两个字段必须
+彼此保持一致，原子操作就帮不上忙，你需要互斥锁。
 
-**See also:** sync1 (the same lock as a struct field) · sync3 (atomic
-alternative) · concurrent3 (avoid sharing entirely) · the
-[goroutines chapter](../README.md)
+**另见：** sync1（作为结构体字段的同一把锁）· sync3（原子替代方案）·
+concurrent3（完全避免共享）· [goroutine 章节](../README.md)
 
-**References**
+**参考资料**
 
-- Data Race Detector: https://go.dev/doc/articles/race_detector
-- The Go Memory Model: https://go.dev/ref/mem
-- Go by Example — Mutexes: https://gobyexample.com/mutexes
+- 竞态检测器: https://go.dev/doc/articles/race_detector
+- Go 内存模型: https://go.dev/ref/mem
+- Go by Example — 互斥锁: https://gobyexample.com/mutexes

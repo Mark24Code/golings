@@ -1,46 +1,41 @@
-## sync3 — lock-free counters with sync/atomic
+## sync3 — 用 sync/atomic 实现无锁计数器
 
 ```go
 var hits int64
-atomic.AddInt64(&hits, 1)   // atomic increment
-atomic.LoadInt64(&hits)     // atomic read
+atomic.AddInt64(&hits, 1)   // 原子递增
+atomic.LoadInt64(&hits)     // 原子读取
 ```
 
-**Why it works**
+**为什么可行**
 
-- `atomic.AddInt64` performs the read-add-write as **one indivisible CPU
-  operation**, so 1000 concurrent increments never lose an update — no mutex
-  needed.
+- `atomic.AddInt64` 把读-加-写作为**一个不可分割的 CPU 操作**执行，所以 1000 次
+  并发递增绝不会丢失更新——不需要互斥锁。
 
-**Under the hood**
+**底层原理**
 
-- This compiles to a single instruction the CPU guarantees is atomic (`LOCK
-  XADD` on x86, `LDADD` on arm64). There is no queue and no parking, so an
-  uncontended atomic costs about as much as a plain increment. Under heavy
-  contention the cost is cache-line ping-pong between cores rather than
-  scheduling — which is why very hot counters are sometimes sharded.
+- 它编译为 CPU 保证原子性的单条指令（x86 上的 `LOCK XADD`，arm64 上的
+  `LDADD`）。没有队列也没有停驻，所以无竞争的原子操作代价与普通递增差不多。
+  在重度竞争下，代价是核心之间的缓存行乒乓，而不是调度——这就是为什么非常热的
+  计数器有时会被分片。
 
-**Common mistake**
+**常见错误**
 
-- Mixing atomic and plain access to the same variable: `atomic.AddInt64(&hits,1)`
-  in one goroutine and `hits++` or a bare `hits` read in another is still a data
-  race. *Every* access has to go through the atomic API. Prefer the Go 1.19 typed
-  wrappers (`var hits atomic.Int64`; `hits.Add(1)`, `hits.Load()`) — they make
-  the non-atomic access impossible to write.
+- 对同一个变量混用原子访问和普通访问：一个 goroutine 里用
+  `atomic.AddInt64(&hits,1)`，另一个里用 `hits++` 或裸读 `hits`，仍然是数据
+  竞态。*每一次*访问都必须经过原子 API。优先使用 Go 1.19 的类型化包装
+  （`var hits atomic.Int64`；`hits.Add(1)`、`hits.Load()`）——它们让非原子访问
+  根本无法写出。
 
-**Key detail:** atomics only cover **single-word** operations — one counter, one
-flag, one pointer. The moment two fields must stay consistent with each other, no
-instruction can update both, and you need a mutex. `atomic.Pointer[T]` covers
-swapping a whole struct by pointer, which is how read-mostly config is usually
-published.
+**关键细节：** 原子操作只覆盖**单字**操作——一个计数器、一个标志、一个指针。
+一旦两个字段必须彼此保持一致，就没有指令能同时更新两者，你需要互斥锁。
+`atomic.Pointer[T]` 支持按指针整体替换结构体，这通常是读多写少的配置的发布方式。
 
-**See also:** sync1 (mutex when the invariant spans fields) · concurrent2 (the
-race being fixed) · safety3 (`atomic.Int64` in a worker) · the
-[sync chapter](../README.md)
+**另见：** sync1（不变量跨越字段时用互斥锁）· concurrent2（正在修复的竞态）·
+safety3（工人中的 `atomic.Int64`）· [sync 章节](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — sync/atomic: https://pkg.go.dev/sync/atomic ·
   atomic.Int64: https://pkg.go.dev/sync/atomic#Int64
-- The Go Memory Model — atomics: https://go.dev/ref/mem#atomic
-- Go by Example — Atomic Counters: https://gobyexample.com/atomic-counters
+- Go 内存模型 — 原子操作: https://go.dev/ref/mem#atomic
+- Go by Example — 原子计数器: https://gobyexample.com/atomic-counters

@@ -1,91 +1,82 @@
-# Functions
+# 函数
 
-A function in Go declares its name, its parameters *with their types*, and what
-it returns. All three are checked at compile time and none of them can be
-inferred from the call site, which is why all four exercises here fail to
-compile rather than misbehave at run time — a missing type, a missing argument,
-a missing return type.
+Go 中的函数会声明它的名字、参数（*连同类型*），以及它返回什么。这三者都在
+编译期检查，而且都无法从调用处推断，所以这里的四个练习都是无法编译，而不是在
+运行时出错——缺少类型、缺少参数、缺少返回类型。
 
-The bigger idea underneath the syntax is that **functions are values**. A
-function has a type (`func(int) string`), can be stored in a variable, passed to
-another function, returned from one, and — with a receiver — attached to a type
-as a method. Everything from `sort.Slice` to `http.HandlerFunc` to the
-range-over-func iterators of Go 1.23 rests on that.
+语法背后更重要的思想是**函数是值**。函数有类型（`func(int) string`），可以存储在
+变量中、作为参数传给另一个函数、从函数返回，并且——配合接收者——作为方法挂载到类型上。
+从 `sort.Slice` 到 `http.HandlerFunc`，再到 Go 1.23 的 range-over-func 迭代器，
+一切都建立在这个基础之上。
 
-## 1. The declaration
+## 1. 声明
 
 ```go
 func addNumbers(a int, b int) int {
     return a + b
 }
 
-func addNumbers(a, b int) int { … }   // same thing: shared type, written once
+func addNumbers(a, b int) int { … }   // 同样的东西：共享类型，只写一次
 ```
 
-Parameter types are mandatory (`functions2` omits one) and go *after* the name —
-the same order as in variable declarations, and the reason Go's declaration
-syntax reads left to right instead of spiralling like C's.
+参数类型是必需的（`functions2` 省略了一个），并且写在名字*之后*——与变量声明中的
+顺序相同，这也是 Go 的声明语法从左到右阅读、而不像 C 那样螺旋式阅读的原因。
 
-Order in the file does not matter: `main` may call a function declared below it
-(`functions1`), because the compiler reads the whole package before checking
-bodies. There are no forward declarations and no header files.
+文件中定义的顺序无关紧要：`main` 可以调用声明在它下面的函数
+（`functions1`），因为编译器在检查函数体之前会读取整个包。没有前置声明，也没有头文件。
 
-Naming is one word, mixedCaps, not snake_case — `callMe`, not `call_me`. And
-the case of the first letter is not style but **access control**: an
-uppercase name is exported from the package, a lowercase one is not.
+命名是一个单词的 mixedCaps，而不是 snake_case——`callMe`，不是 `call_me`。
+而且首字母的大小写不是风格问题，而是**访问控制**：大写名称从包中导出，
+小写名称则不导出。
 
-## 2. Arity is exact
+## 2. 参数个数必须精确
 
 ```go
 func call_me(num int) { … }
 
-call_me()      // compile error: not enough arguments
-call_me(1, 2)  // compile error: too many
+call_me()      // 编译错误：参数不够
+call_me(1, 2)  // 编译错误：参数太多
 ```
 
-No default parameters, no optional arguments, no overloading. `functions3` is
-this error. When a function genuinely needs optional configuration, Go reaches
-for a struct of options or the functional-options pattern (`func(*Server)`)
-rather than adding parameters with defaults.
+没有默认参数，没有可选参数，没有重载。`functions3` 就是这种错误。当函数确实需要
+可选配置时，Go 会采用选项结构体或函数式选项模式（`func(*Server)`），而不是添加
+带默认值的参数。
 
-The one flexible form is the variadic parameter, `nums ...int`, which the next
-chapter covers.
+唯一灵活的形式是可变参数，`nums ...int`，下一章会讲到。
 
-## 3. Returns: declared, and often plural
+## 3. 返回值：需要声明，而且常常是多个
 
 ```go
 func half(n int) int          { return n / 2 }
-func divide(a, b int) (int, error) { … }   // the Go signature you will write most
+func divide(a, b int) (int, error) { … }   // 你会写得最多的 Go 函数签名
 func swap(a, b string) (string, string) { return b, a }
 ```
 
-If a function returns something, the type must be in the signature
-(`functions4` omits it, so `return a + b` has nowhere to go). Multiple returns
-are ordinary here, and they are why Go needs no exceptions: the second value
-carries the error, and the caller must acknowledge it.
+如果函数返回内容，返回类型必须在签名中声明
+（`functions4` 省略了它，所以 `return a + b` 无处可去）。多返回值在这里很普通，
+也正是 Go 不需要异常的原因：第二个值携带错误，调用者必须处理它。
 
-**Named results** are allowed:
+**命名返回值**是允许的：
 
 ```go
 func split(sum int) (x, y int) {
     x = sum * 4 / 9
     y = sum - x
-    return          // "naked" return: returns the named values
+    return          // 裸返回：返回命名的值
 }
 ```
 
-They are worth using when the names document what the two `int`s mean, or when
-a `defer` needs to modify the result before it leaves (`defer1`). Naked returns
-in a long function are a readability trap — the values being returned are
-nowhere near the `return`.
+当这些名字能说明两个 `int` 的含义，或者某个 `defer` 需要在返回前修改结果时
+（`defer1`），它们就值得使用。在长函数中使用裸返回是给人可读性挖坑——返回的值
+远在 `return` 语句之外。
 
-## 4. Functions as values
+## 4. 函数作为值
 
 ```go
-var op func(int, int) int = addNumbers   // a variable of function type
+var op func(int, int) int = addNumbers   // 函数类型的变量
 op(2, 3)                                  // 5
 
-func apply(nums []int, f func(int) int) []int {   // taken as a parameter
+func apply(nums []int, f func(int) int) []int {   // 作为参数传入
     out := make([]int, len(nums))
     for i, n := range nums {
         out[i] = f(n)
@@ -94,45 +85,41 @@ func apply(nums []int, f func(int) int) []int {   // taken as a parameter
 }
 ```
 
-The type of a function is its signature — parameter types and result types, not
-its name. That single fact is what makes `sort.Slice(s, func(i, j int) bool)`,
-`http.HandleFunc(path, handler)`, and dependency injection through a function
-parameter all work with no interfaces involved. Anonymous functions and closures
-build directly on it, in the `anonymous_functions` chapter.
+函数的类型就是它的签名——参数类型和结果类型，而不是它的名字。正是这个事实让
+`sort.Slice(s, func(i, j int) bool)`、`http.HandleFunc(path, handler)` 以及通过
+函数参数实现的依赖注入都能在完全不涉及接口的情况下工作。匿名函数和闭包直接建立在
+此之上，见 `anonymous_functions` 章节。
 
-## Gotchas
+## 常见陷阱
 
-- **Everything is passed by value.** A struct argument is copied; to mutate the
-  caller's value, take a pointer. Slices and maps *look* like exceptions because
-  the copied header points at the same backing data (`pointers3` makes this
-  concrete).
-- **An unused parameter is fine; an unused local variable is not.** Name a
-  parameter `_` when you must satisfy a signature you do not use.
-- **A function with results must return on every path** — the compiler rejects
-  "missing return", including at the end of a `for` with no exit.
-- **`return` in a function with named results returns the current values**, not
-  the zero values.
-- **Exported means uppercase.** Renaming `Handler` to `handler` silently removes
-  it from every other package's view.
-- **`call_me` compiles but is not Go.** Linters (and reviewers) will say so.
+- **一切都是按值传递的。** 结构体参数会被复制；要修改调用者的值，请使用指针。
+  切片和映射*看起来*像例外，因为被复制的头部指向同一份底层数据（`pointers3`
+  具体展示了这一点）。
+- **未使用的参数没关系；未使用的局部变量不行。** 当你必须满足一个不使用的签名时，
+  把参数命名为 `_`。
+- **有返回值的函数必须在每条路径上返回**——编译器会拒绝“missing return”，
+  包括没有退出路径的 `for` 末尾。
+- **带命名返回值的函数中，`return` 返回的是当前值**，而不是零值。
+- **导出意味着大写。** 把 `Handler` 改成 `handler` 会静默地从其他所有包的
+  视野中移除它。
+- **`call_me` 能编译，但不是 Go 风格。** 检查工具（和审查者）会指出这一点。
 
-## The exercises
+## 练习列表
 
-- **functions1** — define the function `main` calls; order in the file does not
-  matter.
-- **functions2** — give the parameter its type.
-- **functions3** — pass the argument the function declares.
-- **functions4** — declare the return type for a function that returns a value.
+- **functions1**——定义 `main` 所调用的函数；文件中定义的顺序无关紧要。
+- **functions2**——给参数加上它的类型。
+- **functions3**——传入函数声明所要求的参数。
+- **functions4**——为返回值的函数声明返回类型。
 
-## Source references
+## 参考资料
 
 - [Go spec: Function declarations](https://go.dev/ref/spec#Function_declarations) ·
   [Function types](https://go.dev/ref/spec#Function_types) ·
   [Return statements](https://go.dev/ref/spec#Return_statements)
-- [Effective Go: Functions](https://go.dev/doc/effective_go#functions) — multiple
-  returns and named results, with the rationale
+- [Effective Go: Functions](https://go.dev/doc/effective_go#functions) — 多返回值
+  和命名返回值及其理由
 - [Go Code Review Comments: named result parameters](https://go.dev/wiki/CodeReviewComments#named-result-parameters)
 - [A Tour of Go: Functions](https://go.dev/tour/basics/4)
 
-**Next: [more_functions](../more_functions/) →** — a function that calls itself,
-and one that takes as many arguments as you like.
+**下一章：[more_functions](../more_functions/) →**——一个调用自身的函数，
+以及一个接受任意多个参数的函数。

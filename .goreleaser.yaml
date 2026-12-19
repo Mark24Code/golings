@@ -35,8 +35,8 @@ checksum:
   name_template: checksums.txt
 
 changelog:
-  # The fork shares history with upstream, so an auto-changelog would list
-  # pre-fork commits. Use the curated header below for the first release.
+  # 这个 fork 与上游共享提交历史，因此自动变更日志会列出
+  # fork 之前的提交。首次发布使用下面精选的头部内容。
   disable: true
 
 release:

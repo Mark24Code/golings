@@ -1,4 +1,4 @@
-## range1 — range a slice
+## range1 — 遍历切片
 
 ```go
 for _, v := range evenNumbers {
@@ -6,27 +6,27 @@ for _, v := range evenNumbers {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Ranging a slice yields two values per iteration — the index and a copy of the
-  element. This loop only needs the element, so the index is discarded with the
-  blank identifier `_`.
+- 遍历切片每次迭代会产生两个值——索引和元素的副本。这个循环只需要
+  元素，所以用空白标识符 `_` 丢弃索引。
 
-**Common mistake**
+**常见错误**
 
-- Writing `for v := range nums` when you wanted the values. With one variable
-  you get the **index**, not the element — a silent logic bug on `[]int`, where
-  both are ints and nothing fails to compile.
+- 想要值时却写了 `for v := range nums`。只有一个变量时你得到的是
+  **索引**，而不是元素——在 `[]int` 上这是一种静默的逻辑 bug，因为
+  两者都是 int，编译器什么也不会报错。
 
-**Key detail:** all four forms are legal, and each says something different:
-`for i, v := range s` (both), `for i := range s` (index), `for _, v := range s`
-(value), and `for range s` (neither — just repeat `len(s)` times). Since Go 1.22
-`for i := range 5` ranges an integer, no slice required.
+**关键细节：** 四种形式都合法，每一种的含义都不同：
+`for i, v := range s`（都要）、`for i := range s`（索引）、
+`for _, v := range s`（值），以及 `for range s`（都不要——只是重复
+`len(s)` 次）。从 Go 1.22 起，`for i := range 5` 可以遍历整数，
+不需要切片。
 
-**See also:** range2 (maps) · range3 (filtering) · slices4 (indexing by hand) ·
-the [chapter](../README.md)
+**另见：** range2（映射） · range3（过滤） · slices4（手动索引） ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — For statements with range clause: https://go.dev/ref/spec#For_range
-- Go by Example — Range over Built-in Types: https://gobyexample.com/range-over-built-in-types
+- Go 规范 —— 带 range 子句的 for 语句：https://go.dev/ref/spec#For_range
+- Go by Example —— 遍历内置类型：https://gobyexample.com/range-over-built-in-types

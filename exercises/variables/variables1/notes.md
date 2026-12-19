@@ -1,30 +1,29 @@
-## variables1 — a variable needs a name
+## variables1 — 变量需要一个名字
 
 ```go
 var x = 5
 fmt.Printf("x has the value %d", x)
 ```
 
-**Why it works**
+**为什么可行**
 
-- `var = 5` is a syntax error: `var` must bind the value to a **name**. `var x = 5`
-  declares `x` and lets Go **infer** its type (`int`) from the initializer.
+- `var = 5` 是语法错误：`var` 必须把值绑定到一个**名字**上。`var x = 5`
+  声明了 `x`，并让 Go 从初始化值**推断**其类型（`int`）。
 
-**Common mistake**
+**常见错误**
 
-- Writing the type as well out of habit — `var x int = 5`. It compiles, but the
-  type is redundant next to a literal that already implies it, and `gofmt`'s
-  companion linters will point at it.
+- 习惯性地把类型也写出来 —— `var x int = 5`。它能编译，但对于已经隐含类型
+  的字面量来说类型是冗余的，`gofmt` 的配套 linter 会指出它。
 
-**Key detail:** there are four declaration forms and they build the same variable:
-`var x int` (zero value), `var x int = 5`, `var x = 5` (type inferred), and
-`x := 5` (short form, functions only). Inference reads the *initializer*, so
-`var x = 5` is an `int` and `var x = 5.0` is a `float64`.
+**关键细节：**有四种声明形式，它们构建同一个变量：
+`var x int`（零值）、`var x int = 5`、`var x = 5`（类型推断）以及
+`x := 5`（短形式，仅限函数内）。类型推断读取的是*初始化值*，因此
+`var x = 5` 是 `int`，而 `var x = 5.0` 是 `float64`。
 
-**See also:** variables2 (`:=`) · variables3 (no type, no value) ·
-primitive_types5 (the real type names) · the [chapter](../README.md)
+**另见：**variables2（`:=`）· variables3（无类型、无值）·
+primitive_types5（真正的类型名）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go spec — Variable declarations: https://go.dev/ref/spec#Variable_declarations
-- Go by Example — Variables: https://gobyexample.com/variables
+- Go 规范 — 变量声明：https://go.dev/ref/spec#Variable_declarations
+- Go by Example — 变量：https://gobyexample.com/variables

@@ -1,15 +1,13 @@
-# Standard library essentials
+# 标准库要点
 
-Go's standard library is the reason so much production Go has a short
-`go.mod`. JSON, HTTP, time, regular expressions, and file I/O all ship with the
-toolchain, are covered by the compatibility promise, and are usually good
-enough that reaching for a dependency needs a reason.
+Go 的标准库是大量生产级 Go 项目只有短短几行 `go.mod` 的原因。JSON、HTTP、
+时间、正则表达式和文件 I/O 都随工具链一起发布，受兼容性承诺保护，而且通常
+足够好——想引入依赖总得有个理由。
 
-These seven exercises are a tour of the packages you will use in almost every
-program: `encoding/json`, `io`, `slices`, `time`, `strconv`, `regexp`, and one
-recent JSON addition worth knowing about.
+这七个练习带你巡览几乎每个程序都会用到的包：`encoding/json`、`io`、
+`slices`、`time`、`strconv`、`regexp`，以及一个值得了解的较新的 JSON 特性。
 
-## 1. `encoding/json`: tags are the schema
+## 1. `encoding/json`：标签就是模式
 
 ```go
 type User struct {
@@ -17,115 +15,111 @@ type User struct {
     Age  int    `json:"user_age"`
 }
 
-json.Unmarshal(data, &u)     // note the pointer
+json.Unmarshal(data, &u)     // 注意这里是指针
 out, err := json.Marshal(u)
 ```
 
-Marshaling walks the struct with reflection, so two rules follow immediately:
+封送（Marshal）会通过反射遍历结构体，因此立刻可以推出两条规则：
 
-- **Only exported fields are visible.** A lowercase field is invisible to
-  `encoding/json` — no error, no key, just missing data. This is the single most
-  common JSON bug in Go.
-- **Tags rename**, and without one the field name is used verbatim. Matching on
-  decode is case-**insensitive**, so `Name` already accepts `"name"` — `stdlib1`
-  needs tags because its keys differ by more than case.
+- **只有导出字段是可见的。** 小写字段对 `encoding/json` 不可见——不报错、
+  没有键，只是数据缺失。这是 Go 中最常见的 JSON 错误。
+- **标签负责重命名**，没有标签时则原样使用字段名。解码时的匹配不区分
+  大小写，所以 `Name` 本来就能接受 `"name"`——`stdlib1` 需要标签，是因为
+  它的键差异不止大小写。
 
-Useful tag options: `json:"-"` (never encode), `json:"name,omitempty"` (drop
-when empty), and `json:",string"` (encode a number as a JSON string).
+有用的标签选项：`json:"-"`（从不编码）、`json:"name,omitempty"`（为空时
+省略），以及 `json:",string"`（把数字编码成 JSON 字符串）。
 
-Decoding into `any` gives you `map[string]any` with every number as a
-`float64` — fine for exploration, painful in real code. Decode into a struct.
+解码到 `any` 会得到 `map[string]any`，其中每个数字都是 `float64`——用来
+探索可以，写正式代码就很痛苦。请解码到结构体。
 
-## 2. `io.Reader` / `io.Writer`: the two interfaces everything speaks
+## 2. `io.Reader` / `io.Writer`：一切都能对话的两个接口
 
 ```go
 type Reader interface { Read(p []byte) (n int, err error) }
 type Writer interface { Write(p []byte) (n int, err error) }
 
-n, err := io.Copy(dst, src)     // stream from any Reader to any Writer
+n, err := io.Copy(dst, src)     // 从任意 Reader 流式复制到任意 Writer
 ```
 
-One method each, and between them they cover files, network connections,
-buffers, compressors, hashers, and HTTP bodies. `stdlib2` is `io.Copy` — the
-call that streams without ever holding the whole input in memory.
+各自只有一个方法，合起来却能覆盖文件、网络连接、缓冲区、压缩器、哈希器和
+HTTP 响应体。`stdlib2` 就是 `io.Copy`——不用把整个输入读进内存就能流式
+复制的调用。
 
-The vocabulary worth memorising:
+值得记住的术语表：
 
-| Call | Does |
+| 调用 | 作用 |
 |---|---|
-| `io.Copy(dst, src)` | stream everything, fixed-size buffer |
-| `io.ReadAll(r)` | read into memory (only when you know it is small) |
-| `strings.NewReader(s)` / `bytes.NewReader(b)` | turn data into a Reader |
-| `io.LimitReader(r, n)` | cap how much can be read — use on untrusted input |
-| `io.TeeReader(r, w)` | read and copy at the same time |
-| `io.MultiWriter(a, b)` | write to several destinations |
+| `io.Copy(dst, src)` | 流式复制全部内容，使用固定大小的缓冲区 |
+| `io.ReadAll(r)` | 读入内存（仅在确认内容很小时使用） |
+| `strings.NewReader(s)` / `bytes.NewReader(b)` | 把数据变成 Reader |
+| `io.LimitReader(r, n)` | 限制可读取的量——处理不可信输入时使用 |
+| `io.TeeReader(r, w)` | 边读边复制 |
+| `io.MultiWriter(a, b)` | 同时写入多个目标 |
 
-`Read` returning `io.EOF` is not a failure; it is how a stream ends.
+`Read` 返回 `io.EOF` 不是失败，而是流的结束方式。
 
-## 3. `slices` and the generic helpers
+## 3. `slices` 与泛型辅助函数
 
 ```go
 out := slices.Clone(nums)
-slices.Sort(out)                                   // ascending
-slices.SortFunc(out, func(a, b int) int { return b - a })   // custom order
+slices.Sort(out)                                   // 升序
+slices.SortFunc(out, func(a, b int) int { return b - a })   // 自定义顺序
 slices.Reverse(out)
 slices.Contains(out, 3)
 i, found := slices.BinarySearch(out, 3)
 ```
 
-`stdlib3` sorts descending, which has two idiomatic answers: sort then
-`slices.Reverse`, or `slices.SortFunc` with a comparison that returns negative,
-zero, or positive — the same contract as `cmp.Compare` (and the opposite
-convention from the old `sort.Slice`, which took a `less bool`).
+`stdlib3` 要求降序排序，有两种惯用解法：先排序再 `slices.Reverse`，或者用
+`slices.SortFunc` 传入返回负数、零或正数的比较函数——契约与 `cmp.Compare`
+相同（而与旧的 `sort.Slice` 的约定相反，后者接收 `less bool`）。
 
-`slices.Sort` is not stable; `slices.SortStableFunc` is. And `slices.Clone`
-matters more than it looks — see the `maps_package` chapter for the same trap
-with maps.
+`slices.Sort` 不是稳定排序；`slices.SortStableFunc` 是。另外 `slices.Clone`
+比看起来更重要——关于 map 的同样陷阱请参见 `maps_package` 章节。
 
-## 4. `time`: the reference layout
+## 4. `time`：参考时间布局
 
-Go formats dates by **example**, not by `%Y-%m-%d` codes:
+Go 用**示例**而不是 `%Y-%m-%d` 这样的代码来格式化日期：
 
 ```
 Mon Jan  2 15:04:05 MST 2006
  |    |   |  |  |  |   |  |
- |    |   |  |  |  |   |  +-- 2006  year
- |    |   |  |  |  |   +----- MST   timezone
- |    |   |  |  |  +--------- 05    second
- |    |   |  |  +------------ 04    minute
- |    |   |  +--------------- 15    hour (24h; 03 for 12h)
- |    |   +------------------ 2     day
- |    +---------------------- Jan   month
- +---------------------------- Mon  weekday
+ |    |   |  |  |  |   |  +-- 2006  年
+ |    |   |  |  |  |   +----- MST   时区
+ |    |   |  |  |  +--------- 05    秒
+ |    |   |  |  +------------ 04    分
+ |    |   |  +--------------- 15    时（24 小时制；12 小时制用 03）
+ |    |   +------------------ 2     日
+ |    +---------------------- Jan   月
+ +---------------------------- Mon  星期
 ```
 
-That reference instant is `01/02 03:04:05PM '06 -0700` — the digits 1 through 7
-in order, which is the mnemonic. So `"2006-01-02"` means YYYY-MM-DD
-(`stdlib4`), and `"15:04:05"` is a 24-hour clock.
+这个参考时刻是 `01/02 03:04:05PM '06 -0700`——数字 1 到 7 依次出现，这就是
+记忆口诀。因此 `"2006-01-02"` 表示 YYYY-MM-DD（`stdlib4`），而 `"15:04:05"`
+是 24 小时制时间。
 
-Also worth knowing: `time.Duration` is a named `int64` of nanoseconds, so
-`5*time.Second` is arithmetic, not a constructor; compare times with `Before`,
-`After`, `Equal` — never `==`, which compares the monotonic clock reading and
-location too.
+另外值得知道：`time.Duration` 是以纳秒为单位的具名 `int64`，所以
+`5*time.Second` 是算术运算而不是构造函数；比较时间请用 `Before`、`After`、
+`Equal`——绝不要用 `==`，它还会比较单调时钟读数和时区位置。
 
-## 5. `strconv`: strings ↔ numbers
+## 5. `strconv`：字符串 ↔ 数字
 
 ```go
-n, err := strconv.Atoi("21")            // string -> int
-s := strconv.Itoa(21)                   // int -> string
+n, err := strconv.Atoi("21")            // 字符串 -> 整数
+s := strconv.Itoa(21)                   // 整数 -> 字符串
 f, err := strconv.ParseFloat("3.14", 64)
 b, err := strconv.ParseBool("true")
 q := strconv.Quote(s)                   // "with \"escapes\""
 ```
 
-`stdlib5`. The error is the point: `Atoi("nope")` returns a `*strconv.NumError`,
-which is how you tell "the user typed nonsense" from "the user typed 0".
+`stdlib5`。错误才是重点：`Atoi("nope")` 返回 `*strconv.NumError`，借此你
+可以区分“用户输入了乱码”和“用户输入了 0”。
 
-Do **not** use `fmt.Sprintf("%d", n)` for this — `strconv.Itoa` is several times
-faster and says what it means. And `string(65)` is not a conversion, it is the
-rune `"A"`; `go vet` flags it.
+**不要**为此使用 `fmt.Sprintf("%d", n)`——`strconv.Itoa` 快好几倍，而且
+意图明确。另外 `string(65)` 不是类型转换，而是 rune `"A"`；`go vet` 会
+对此报警。
 
-## 6. `regexp`: compile once
+## 6. `regexp`：只编译一次
 
 ```go
 var emailRe = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
@@ -133,63 +127,58 @@ var emailRe = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 func isEmail(s string) bool { return emailRe.MatchString(s) }
 ```
 
-`stdlib6`. Compiling is the expensive part, so compile at package level with
-`MustCompile` (which panics on a bad pattern — correct at init time, since a
-literal pattern that does not compile is a bug you want to hear about
-immediately), and call `MatchString` in the hot path.
+`stdlib6`。编译是昂贵的部分，所以在包级别用 `MustCompile` 编译（模式有
+错误时会 panic——在初始化时这是正确的，因为一个无法编译的字面量模式是
+你应该立刻得知的 bug），在热路径中只调用 `MatchString`。
 
-Go's `regexp` uses RE2: **linear time, no backtracking**, and therefore immune to
-catastrophic-backtracking denial of service. The trade is no backreferences and
-no lookahead. Note that `MatchString` searches anywhere in the string unless you
-anchor with `^…$`.
+Go 的 `regexp` 使用 RE2：**线性时间，无回溯**，因此免疫于灾难性回溯造成的
+拒绝服务。代价是不支持反向引用，也不支持前瞻。注意 `MatchString` 会在
+字符串的任意位置搜索，除非你用 `^…$` 锚定。
 
-For fixed substrings, `strings.Contains`/`HasPrefix` beat a regexp by a wide
-margin.
+对于固定子串，`strings.Contains`/`HasPrefix` 比正则表达式快得多。
 
-## 7. `omitzero` vs `omitempty` (Go 1.24)
+## 7. `omitzero` 与 `omitempty`（Go 1.24）
 
 ```go
 type Event struct {
     Name string    `json:"name"`
-    At   time.Time `json:"at,omitzero"`   // was omitempty
+    At   time.Time `json:"at,omitzero"`   // 以前是 omitempty
 }
 ```
 
-`omitempty` predates most of Go's type system. It drops empty strings, zero
-numbers, `false`, and nil/empty collections — but **a struct is never "empty"**
-to it, so a zero `time.Time` marshals as `"0001-01-01T00:00:00Z"`. `stdlib7` is
-that surprise.
+`omitempty` 比 Go 类型系统的大部分历史都古老。它会省略空字符串、零值数字、
+`false` 以及 nil/空的集合——但**结构体对它来说永远不是“空”的**，所以零值
+`time.Time` 会被封送成 `"0001-01-01T00:00:00Z"`。`stdlib7` 就是这样一个
+令人意外的问题。
 
-`omitzero` (Go 1.24) asks the type whether it is the zero value (using
-`IsZero() bool` when present), so a zero `time.Time` disappears as intended. Use
-`omitzero` for structs and anything with a meaningful zero; `omitempty` remains
-right for "drop the empty slice".
+`omitzero`（Go 1.24）会询问类型本身是否为零值（存在 `IsZero() bool` 时
+使用它），因此零值 `time.Time` 会按预期消失。结构体以及任何有明确零值的
+类型请用 `omitzero`；而“省略空切片”仍用 `omitempty` 更合适。
 
-## Gotchas
+## 常见陷阱
 
-- **Unexported fields are invisible to `encoding/json`.**
-- **`json.Unmarshal` needs a pointer** — passing a value fails at run time, not
-  compile time.
-- **`io.ReadAll` on an untrusted body is a memory bomb.** Wrap with
-  `io.LimitReader` or use `http.MaxBytesReader`.
-- **`io.EOF` is a normal end**, not an error to report.
-- **The time layout is the reference date**, not a format string —
-  `"YYYY-MM-DD"` silently produces garbage rather than failing.
-- **Never compare `time.Time` with `==`**; use `Equal`.
-- **`regexp.MustCompile` inside a function** recompiles on every call.
-- **`omitempty` cannot drop a zero struct** — that is what `omitzero` is for.
+- **未导出字段对 `encoding/json` 不可见。**
+- **`json.Unmarshal` 需要指针**——传值会在运行时失败，而不是编译时。
+- **对不可信响应体使用 `io.ReadAll` 是内存炸弹。** 用
+  `io.LimitReader` 包裹它，或使用 `http.MaxBytesReader`。
+- **`io.EOF` 是正常结束**，不是要上报的错误。
+- **时间布局是参考日期**，不是格式字符串——
+  `"YYYY-MM-DD"` 会静默产生垃圾输出而不是报错。
+- **绝不要用 `==` 比较 `time.Time`**；请用 `Equal`。
+- **在函数内部调用 `regexp.MustCompile`** 会在每次调用时重新编译。
+- **`omitempty` 无法省略零值结构体**——那正是 `omitzero` 的用途。
 
-## The exercises
+## 练习列表
 
-- **stdlib1** — tag the struct so JSON keys map onto the fields.
-- **stdlib2** — stream a reader into a buffer with `io.Copy`.
-- **stdlib3** — sort descending with the `slices` helpers.
-- **stdlib4** — parse a date with the reference layout.
-- **stdlib5** — convert a string to a number and handle the failure.
-- **stdlib6** — compile a pattern once and match against it.
-- **stdlib7** — swap `omitempty` for `omitzero` so a zero time disappears.
+- **stdlib1** — 给结构体加标签，让 JSON 键映射到字段上。
+- **stdlib2** — 用 `io.Copy` 把 Reader 流式写入缓冲区。
+- **stdlib3** — 用 `slices` 辅助函数降序排序。
+- **stdlib4** — 用参考布局解析日期。
+- **stdlib5** — 把字符串转换为数字并处理失败。
+- **stdlib6** — 只编译一次模式并用它匹配。
+- **stdlib7** — 把 `omitempty` 换成 `omitzero`，让零值时间消失。
 
-## Source references
+## 来源参考
 
 - [pkg.go.dev: encoding/json](https://pkg.go.dev/encoding/json) ·
   [io](https://pkg.go.dev/io) · [slices](https://pkg.go.dev/slices) ·
@@ -197,8 +186,8 @@ right for "drop the empty slice".
   [regexp](https://pkg.go.dev/regexp)
 - [Go blog: JSON and Go](https://go.dev/blog/json)
 - [Go blog: Regular Expression Matching Can Be Simple And Fast](https://swtch.com/~rsc/regexp/regexp1.html)
-  — why RE2 has no backtracking
+  — 为什么 RE2 没有回溯
 - [Go 1.24 release notes: omitzero](https://go.dev/doc/go1.24#encoding-json)
 
-**Next: [maps_package](../maps_package/) →** — the same generic-helper treatment
-for maps, and the copy that is not a copy.
+**下一篇：[maps_package](../maps_package/) →** — 同样的泛型辅助函数，
+用于 map，以及那个并非拷贝的拷贝。

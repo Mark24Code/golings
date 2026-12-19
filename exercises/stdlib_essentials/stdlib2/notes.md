@@ -10,33 +10,32 @@ func readAll(r io.Reader) (string, error) {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `io.Copy(dst, src)` streams from any `io.Reader` to any `io.Writer` until the
-  reader is exhausted. `bytes.Buffer` is both, so it can receive the copy and
-  hand back a string.
+- `io.Copy(dst, src)` 从任意 `io.Reader` 流式复制到任意 `io.Writer`，直到
+  reader 被耗尽。`bytes.Buffer` 两者都是，所以它可以接收复制并返回字符串。
 
-**Under the hood**
+**底层原理**
 
-- `Copy` uses a fixed 32 KB buffer, so memory stays flat no matter how large the
-  source is — the difference between this and `io.ReadAll`, which holds the whole
-  input. It also checks for `WriterTo`/`ReaderFrom` and lets those take over,
-  which is how a file-to-socket copy becomes a kernel `sendfile`.
+- `Copy` 使用固定 32 KB 的缓冲区，所以无论源有多大，内存占用都保持平稳——
+  这与 `io.ReadAll` 不同，后者会把整个输入持有在内存中。它还会检查
+  `WriterTo`/`ReaderFrom` 并让它们接管，这就是文件到套接字的复制能变成内核
+  `sendfile` 的原因。
 
-**Common mistake**
+**常见错误**
 
-- Treating `io.EOF` as a failure. It is how a stream ends, and `Copy` already
-  handles it — a non-nil error from `Copy` is a *real* problem.
+- 把 `io.EOF` 当作失败。它是流的结束方式，而且 `Copy` 已经处理了它——
+  `Copy` 返回的非 nil 错误是*真正*的问题。
 
-**Key detail:** `io.Reader` and `io.Writer` are one method each, and everything
-speaks them: files, sockets, buffers, compressors, hashers, HTTP bodies. Take
-those interfaces in your own functions and they work with all of it — plus a
-`strings.NewReader` in the test.
+**关键细节：** `io.Reader` 和 `io.Writer` 各自只有一个方法，而一切都使用
+它们：文件、套接字、缓冲区、压缩器、哈希器、HTTP 响应体。在自己的函数中
+接收这些接口，它们就能与所有这些配合工作——再加上测试中的
+`strings.NewReader`。
 
-**See also:** files2 (streaming lines) · di1 (`io.Writer` as a dependency) ·
-http1 (reading a response body) · the [chapter](../README.md)
+**另见：** files2（流式读取行）· di1（把 `io.Writer` 作为依赖）·
+http1（读取响应体）· [本章](../README.md)
 
-**References**
+**参考资料**
 
 - pkg.go.dev — io.Copy: https://pkg.go.dev/io#Copy
 - pkg.go.dev — io.Reader: https://pkg.go.dev/io#Reader

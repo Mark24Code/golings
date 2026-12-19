@@ -1,10 +1,10 @@
-// Command playground refreshes the Go Playground share ids the catalog links
-// to. It talks to play.golang.org, so it is a manual step — never part of the
-// site build, which has to work offline: run it after editing exercises and
-// commit web/src/data/playground.json.
+// Command playground 刷新目录链接到的 Go Playground 分享 ID。
+// 它需要与 play.golang.org 通信，因此这是一个手动步骤——绝不
+// 属于必须离线工作的站点构建：在编辑练习后运行它并
+// 提交 web/src/data/playground.json。
 //
-//	go run ./web/playground            # share what changed
-//	go run ./web/playground -force     # re-share everything
+//	go run ./web/playground            # 分享发生变化的练习
+//	go run ./web/playground -force     # 重新分享所有练习
 package main
 
 import (
@@ -23,14 +23,14 @@ import (
 	"github.com/madhank93/golings/web/internal/play"
 )
 
-// shareURL is deliberately not go.dev/_/share: that front end re-encodes the
-// body and stores a mangled snippet. Both hosts write to the same snippet
-// store, so ids created here open at go.dev/play/p/<id>.
+// shareURL 故意不是 go.dev/_/share：那个前端会重新编码
+// 正文并存储一个被破坏的片段。两个主机写入同一个片段
+// 存储，因此这里创建的 ID 可以在 go.dev/play/p/<id> 打开。
 const shareURL = "https://play.golang.org/share"
 
-// compileURL runs a snippet the way the play button will. Probing is the only
-// thing that separates an exercise which fails on purpose from one the sandbox
-// cannot run at all.
+// compileURL 像点击运行按钮那样运行片段。探测是唯一
+// 能将故意失败的练习与沙箱完全无法运行的练习区分开来
+// 的东西。
 const compileURL = "https://go.dev/_/compile"
 
 const infoFile = "info.toml"
@@ -73,8 +73,8 @@ func run(force bool) error {
 			return fmt.Errorf("%s: %w", e.Name, err)
 		}
 		link := play.Link{Hash: hash, ID: id, Wasm: snip.Wasm}
-		// go.dev cannot run a multi-file snippet at all, so probing one there
-		// proves nothing: the wasm snippets are opened at goplay.tools.
+		// go.dev 完全无法运行多文件片段，因此在那里探测一个
+		// 证明不了什么：wasm 片段在 goplay.tools 打开。
 		if !snip.Wasm {
 			stuck, err := blocked(snip.Source)
 			if err != nil {
@@ -111,9 +111,9 @@ func listing(names []string) string {
 	return " (" + strings.Join(names, " ") + ")"
 }
 
-// share posts one snippet and reads it back. The read-back is not paranoia: a
-// share that silently stores re-encoded source still returns a valid-looking
-// id, and the only way to see it is to fetch the snippet.
+// share 发布一个片段并读回它。读回不是偏执：一次
+// 默默存储重新编码源码的分享仍会返回一个看起来有效的
+// ID，而发现它的唯一方法就是获取片段。
 func share(src string) (string, error) {
 	id, err := post(src)
 	if err != nil {
@@ -173,10 +173,10 @@ func fetch(id string) (string, error) {
 	return string(body), err
 }
 
-// blocked reports whether the playground refused to run the snippet. Only a
-// build or run timeout counts. Those timeouts are intermittent, so a snippet is
-// called blocked only when every attempt timed out; a single clean run proves
-// it is runnable.
+// blocked 报告 playground 是否拒绝运行片段。只有
+// 构建或运行超时才算。这些超时是间歇性的，因此只有
+// 每次尝试都超时时片段才被称为 blocked；一次干净的运行
+// 就证明它可运行。
 func blocked(src string) (bool, error) {
 	var last error
 	for attempt := range 3 {
@@ -199,7 +199,7 @@ func blocked(src string) (bool, error) {
 	return true, nil
 }
 
-// result is the part of the playground's compile response this command reads.
+// result 是此命令读取的 playground 编译响应的一部分。
 type result struct {
 	Errors string
 	Events []struct {
@@ -224,9 +224,9 @@ func compile(src string) (result, error) {
 	return out, nil
 }
 
-// timedOut distinguishes the sandbox giving up from the exercise failing. A
-// build timeout is what the playground returns for a network call it will not
-// make; a run that takes too long is the same refusal seen from the other side.
+// timedOut 区分沙箱放弃与练习失败。构建超时
+// 是 playground 对不愿发起的网络调用返回的结果；运行时间
+// 太长则是从另一侧看到的同一种拒绝。
 func timedOut(r result) bool {
 	if strings.Contains(r.Errors, "timeout running go build") {
 		return true

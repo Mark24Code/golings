@@ -1,4 +1,4 @@
-## pointers1 — write through a pointer
+## pointers1 — 通过指针写入
 
 ```go
 func double(p *int) {
@@ -6,34 +6,32 @@ func double(p *int) {
 }
 
 n := 21
-double(&n) // n is now 42
+double(&n) // n 现在是 42
 ```
 
-**Why it works**
+**为什么可行**
 
-- `&n` passes `n`'s **address**. Inside, `*p` on the right reads the value at
-  that address and `*p` on the left writes to it — so the caller's variable
-  changes.
+- `&n` 传递的是 `n` 的**地址**。函数内部，右边的 `*p` 读取该地址上的值，
+  左边的 `*p` 向该地址写入——所以调用者的变量发生了改变。
 
-**Under the hood**
+**深入理解**
 
-- Go passes everything by value, pointers included: `double` gets a copy of the
-  *address*, which is enough, because both copies name the same memory. That is
-  the whole mechanism — there is no pass-by-reference in the language.
+- Go 按值传递一切，包括指针：`double` 得到的是*地址*的副本，这已经足够，
+  因为两个副本指向同一块内存。机制就是这样——Go 语言中没有按引用传递。
 
-**Common mistake**
+**常见错误**
 
-- Assigning to `p` instead of `*p`. `p = &other` rebinds the local copy of the
-  pointer and the caller sees nothing. The dereference is what reaches through.
+- 给 `p` 赋值而不是给 `*p` 赋值。`p = &other` 只会重新绑定指针的局部副本，
+  调用者什么也看不到。解引用才是真正穿透过去的方式。
 
-**Key detail:** the zero value of a pointer is `nil`, and dereferencing it panics
-with `invalid memory address or nil pointer dereference`. There is no pointer
-arithmetic — `p+1` does not compile, which removes a whole class of memory bugs.
+**关键细节：** 指针的零值是 `nil`，解引用它会触发 panic：
+`invalid memory address or nil pointer dereference`。Go 中没有指针运算——
+`p+1` 无法编译，这消除了一整类内存 bug。
 
-**See also:** pointers2 (structs) · pointers3 (value vs pointer parameters) ·
-unsafe1 (where arithmetic does exist) · the [chapter](../README.md)
+**另见：** pointers2（结构体） · pointers3（值参数 vs 指针参数） ·
+unsafe1（确实存在指针运算的地方） · [本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go spec — Address operators: https://go.dev/ref/spec#Address_operators
 - Go FAQ — pass by value: https://go.dev/doc/faq#pass_by_value

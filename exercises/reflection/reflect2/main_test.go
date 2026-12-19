@@ -1,16 +1,16 @@
 // reflect2
-// Walk a struct's fields with reflection, calling a function for each string.
+// 用反射遍历结构体的字段，为每个字符串字段调用一个函数。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// walk visits struct x and calls fn with the value of every string field.
+// walk 访问结构体 x，并用每个字符串字段的值调用 fn。
 func walk(x any, fn func(string)) {
-	// FIXME: import "reflect". Take v := reflect.ValueOf(x); for each field
-	// i in 0..v.NumField(), if v.Field(i).Kind() == reflect.String call
-	// fn(v.Field(i).String()).
+	// FIXME：导入 "reflect"。取 v := reflect.ValueOf(x)；对于 0..v.NumField()
+	// 中的每个字段 i，如果 v.Field(i).Kind() == reflect.String，则调用
+	// fn(v.Field(i).String())。
 	_ = x
 }
 

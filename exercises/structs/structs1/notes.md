@@ -1,4 +1,4 @@
-## structs1 — declare the fields
+## structs1 — 声明字段
 
 ```go
 type Person struct {
@@ -9,26 +9,25 @@ type Person struct {
 person := Person{name: "John", age: 42}
 ```
 
-**Why it works**
+**为什么可行**
 
-- A struct type is its field list. The test constructs `Person{name: …, age: …}`,
-  so those two fields, with those types, have to exist on the type.
+- 结构体类型就是它的字段列表。测试构造了 `Person{name: …, age: …}`，
+  所以这两个字段以及它们的类型必须存在于该类型上。
 
-**Common mistake**
+**常见错误**
 
-- Constructing positionally — `Person{"John", 42}`. It compiles today and breaks
-  silently the moment a field is added or reordered. Keyed literals are the
-  house style for exactly that reason.
+- 使用位置式构造——`Person{"John", 42}`。它今天能编译，但在添加或重排字段的
+  那一刻就会静默出错。带字段名的字面量正是为此成为项目惯例。
 
-**Key detail:** the zero value of a struct is every field's zero value, so
-`var p Person` is immediately usable (`""`, `0`) with no constructor. Field names
-starting lowercase are package-private — the same capital-letter rule that
-governs everything else, and what decides whether `encoding/json` can see them.
+**关键细节：** 结构体的零值就是每个字段的零值，所以
+`var p Person` 无需构造函数即可立即使用（`""`、`0`）。以小写字母开头的字段名是
+包内私有的——与支配其他所有标识符的大写字母规则相同，也决定了 `encoding/json`
+能否看到它们。
 
-**See also:** structs2 (embedding) · structs3 (methods) · variables3 (zero
-values) · the [chapter](../README.md)
+**另见：** structs2（嵌入） · structs3（方法） · variables3（零值） ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go spec — Struct types: https://go.dev/ref/spec#Struct_types
 - Go by Example — Structs: https://gobyexample.com/structs

@@ -1,7 +1,7 @@
 // concurrent3
-// Make the tests pass!
+// 让测试通过！
 //
-// Send values over a channel and receive them.
+// 通过通道发送值并接收它们。
 
 // I AM NOT DONE
 package main_test
@@ -36,8 +36,8 @@ func sendAndReceive(buf *bytes.Buffer, messages chan string) {
 	greeting := <-messages
 	fmt.Fprint(buf, greeting)
 
-	// Here we just receive the first message
-	// Consider using a for-range loop to iterate over the messages
+	// 这里我们只接收了第一条消息
+	// 考虑使用 for-range 循环来遍历所有消息
 	_, ok := <-messages
 	if !ok {
 		fmt.Fprint(buf, "Channel is closed")

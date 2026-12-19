@@ -1,4 +1,4 @@
-## structs2 — embedding promotes fields
+## structs2 — 嵌入会提升字段
 
 ```go
 type ContactDetails struct {
@@ -8,40 +8,37 @@ type ContactDetails struct {
 type Person struct {
     name string
     age  int
-    ContactDetails // embedded — no field name
+    ContactDetails // 嵌入 — 没有字段名
 }
 
-person.phone // promoted: shorthand for person.ContactDetails.phone
+person.phone // 提升：person.ContactDetails.phone 的简写
 ```
 
-**Why it works**
+**为什么可行**
 
-- An embedded field is declared by **type only**. Its fields and methods are
-  *promoted* onto the outer struct, so `person.phone` resolves without naming
-  the inner struct.
+- 嵌入字段仅通过**类型**来声明。它的字段和方法会被*提升*到外层结构体上，
+  所以 `person.phone` 无需写出内层结构体即可解析。
 
-**Under the hood**
+**深入理解**
 
-- Promotion is a name-lookup rule, not inheritance. The embedded value is a real
-  field whose name **is its type name** — which is why the literal still says
-  `ContactDetails: ContactDetails{…}`. Selector lookup goes shallowest-first, so
-  a `phone` field declared directly on `Person` would win, with the inner one
-  still reachable at `person.ContactDetails.phone`.
+- 提升是名称查找规则，不是继承。嵌入值是真实的字段，其名字**就是它的类型名**——
+  这就是为什么字面量仍然写成 `ContactDetails: ContactDetails{…}`。选择器查找
+  从最浅层开始，所以直接声明在 `Person` 上的 `phone` 字段会胜出，内层的那个仍然
+  可以通过 `person.ContactDetails.phone` 访问。
 
-**Common mistake**
+**常见错误**
 
-- Expecting subtyping. A `Person` is **not** a `ContactDetails` and cannot be
-  passed where one is expected; nothing is overridden and nothing is virtual.
-  Embedding an *interface*, by contrast, does make the outer type satisfy it.
+- 以为存在子类型关系。`Person` **不是** `ContactDetails`，不能传递给需要后者的
+  地方；没有任何东西被覆写，也没有任何东西是虚分的。相反，嵌入*接口*确实会让
+  外层类型满足该接口。
 
-**Key detail:** promoted **methods** are the reason embedding matters — a struct
-embedding `sync.Mutex` gets `Lock`/`Unlock` as its own methods, which is how
-`sync1`-style types are usually written.
+**关键细节：** 被提升的**方法**才是嵌入重要的原因——嵌入 `sync.Mutex` 的结构体会
+拥有 `Lock`/`Unlock` 作为自己的方法，这也是 `sync1` 风格类型的常见写法。
 
-**See also:** structs1 · structs3 · interfaces4 (embedding interfaces) ·
-the [chapter](../README.md)
+**另见：** structs1 · structs3 · interfaces4（嵌入接口） ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go spec — Selectors (promotion rules): https://go.dev/ref/spec#Selectors
 - Effective Go — Embedding: https://go.dev/doc/effective_go#embedding

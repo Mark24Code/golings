@@ -16,25 +16,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
-      - name: Lint the tool source
+      - name: 对工具源码运行 lint
         run: mise run lint
-      - name: Test the tool source
+      - name: 测试工具源码
         run: mise run test
 
   catalog:
-    name: catalog.ts is in sync
+    name: catalog.ts 保持同步
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      # Regenerating also validates info.toml: List() rejects an entry whose
-      # path escapes exercises/ or names a file that isn't there. Without this
-      # job that validation would never run anywhere.
-      - name: Regenerate the catalog
+      # 重新生成也会校验 info.toml：List() 会拒绝路径逃出 exercises/
+      # 或指向不存在文件的条目。没有这个任务，该验证就永远不会在
+      # 任何地方运行。
+      - name: 重新生成目录
         run: go run ./web/gen
-      - name: Fail if the committed catalog is stale
+      - name: 若已提交的目录过期则失败
         run: |
           if ! git diff --quiet; then
             echo "::error::catalog.ts / lesson-details / redirects are out of date."

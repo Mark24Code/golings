@@ -1,6 +1,6 @@
 // nolint
 // success1
-// Make me compile!
+// 让我编译通过！
 package main
 
 func main() {

@@ -1,6 +1,5 @@
 // interfaces3
-// Recover the concrete type held by an interface value with a type switch
-// (or a comma-ok type assertion).
+// 使用类型 switch（或逗号 ok 类型断言）恢复接口值所持有的具体类型。
 
 // I AM NOT DONE
 package main_test
@@ -9,10 +8,10 @@ import (
 	"testing"
 )
 
-// describe reports v as "int: N" for ints, "string: S" for strings,
-// or "unknown" for anything else.
+// describe 对整数返回 "int: N"，对字符串返回 "string: S"，
+// 其他类型返回 "unknown"。
 func describe(v any) string {
-	// FIXME: switch on the dynamic type (int, string) and format each; default to "unknown".
+	// FIXME：对动态类型（int、string）进行 switch 并分别格式化；默认返回 "unknown"。
 	return ""
 }
 

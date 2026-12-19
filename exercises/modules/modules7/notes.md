@@ -1,4 +1,4 @@
-## modules7 — the `go` directive sets the language version
+## modules7 — `go` 指令设定语言版本
 
 ```
 module example.com/countdown
@@ -6,37 +6,34 @@ module example.com/countdown
 go 1.26.0
 ```
 
-**Why it works**
+**为什么可行**
 
-- The `go` line is not documentation: it is the language version the module is
-  compiled as. `for i := range n` over an int arrived in Go 1.22, so under
-  `go 1.21` the compiler rejects it even though the installed toolchain is newer.
+- `go` 行不是文档：它是模块编译时使用的语言版本。对整数进行
+  `for i := range n` 是在 Go 1.22 引入的，所以在 `go 1.21` 下编译器会
+  拒绝它，即使已安装的工具链更新。
 
-**Under the hood**
+**底层原理**
 
-- `go build` passes the `go` line to the compiler as `-lang`. That is why the
-  error reads `requires go1.22 or later (-lang was set to go1.21; check go.mod)`
-  — the toolchain can do it, the module has not opted in.
-- Since Go 1.21 the line is also a minimum: a toolchain older than the declared
-  version refuses to build the module (or, with `GOTOOLCHAIN=auto`, downloads a
-  newer one). The separate `toolchain` directive only *suggests* a toolchain to
-  use; it never changes the language version.
+- `go build` 把 `go` 行作为 `-lang` 传给编译器。这就是为什么错误信息是
+  `requires go1.22 or later (-lang was set to go1.21; check go.mod)`——
+  工具链能做到，但模块尚未选择启用。
+- 从 Go 1.21 起，这一行还是一个最低要求：比声明版本更旧的工具链会拒绝
+  构建该模块（或者，在 `GOTOOLCHAIN=auto` 下下载更新的工具链）。单独的
+  `toolchain` 指令只是*建议*使用某个工具链；它从不改变语言版本。
 
-**Common mistake**
+**常见错误**
 
-- Bumping the Go install, or adding `toolchain go1.26.0`, and expecting new
-  syntax to compile. Only the `go` line moves the language version.
+- 升级了 Go 安装，或者添加了 `toolchain go1.26.0`，就指望新语法能编译。
+  只有 `go` 行会移动语言版本。
 
-**Key detail:** language semantics follow the line too, not just new syntax —
-the Go 1.22 per-iteration loop variable only applies to modules declaring
-`go 1.22` or later. Raising it is a deliberate change; `go mod edit -go=1.26.0`
-does it without hand-editing.
+**关键细节：** 语言语义也遵循这一行，而不仅仅是新语法——Go 1.22 的每轮
+迭代循环变量只适用于声明 `go 1.22` 或更高版本的模块。提升它是一个有意的
+改动；`go mod edit -go=1.26.0` 可以在不手动编辑的情况下完成。
 
-**See also:** modules1 (writing go.mod) · modern2 (range over an int) · the
-[chapter](../README.md)
+**另见：** modules1（编写 go.mod） · modern2（对整数 range） · [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go Modules Reference — `go` directive: https://go.dev/ref/mod#go-mod-file-go
-- Go Toolchains: https://go.dev/doc/toolchain
-- Go 1.22 release notes: https://go.dev/doc/go1.22#language
+- Go Modules Reference — `go` 指令：https://go.dev/ref/mod#go-mod-file-go
+- Go Toolchains：https://go.dev/doc/toolchain
+- Go 1.22 发行说明：https://go.dev/doc/go1.22#language

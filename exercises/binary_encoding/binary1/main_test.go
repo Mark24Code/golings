@@ -1,5 +1,5 @@
 // binary1
-// Decode a fixed-size big-endian header.
+// 解码一个固定大小的大端序头部。
 
 // I AM NOT DONE
 package main_test
@@ -12,13 +12,12 @@ import (
 	"testing"
 )
 
-// HeaderSize is the wire size of a Header: six 16-bit fields.
+// HeaderSize 是 Header 的线上大小：六个 16 位字段。
 const HeaderSize = 12
 
-// Header is a twelve-byte message header. Every field is a uint16 in network
-// byte order — big-endian, most significant byte first — which is what "network
-// byte order" means and why the struct's Go field order says nothing about the
-// bytes.
+// Header 是一个十二字节的消息头部。每个字段都是网络字节序（大端序，最高
+// 有效字节在前）的 uint16——这正是"网络字节序"的含义，也是为什么该结构体
+// 中 Go 字段的顺序并不能说明字节的顺序。
 type Header struct {
 	ID        uint16
 	Flags     uint16
@@ -28,26 +27,25 @@ type Header struct {
 	Extra     uint16
 }
 
-// DecodeHeader reads exactly HeaderSize bytes from r and decodes them.
+// DecodeHeader 从 r 中精确读取 HeaderSize 个字节并解码它们。
 //
-// A stream that ends early is io.ErrUnexpectedEOF, not io.EOF: EOF means "there
-// was nothing", and a half-header means "there was something and it was
-// truncated". io.ReadFull draws that distinction for you.
+// 提前结束的流是 io.ErrUnexpectedEOF，而不是 io.EOF：EOF 表示"什么都没有"，
+// 而半个头部表示"有内容，但被截断了"。io.ReadFull 会替你划出这个区别。
 func DecodeHeader(r io.Reader) (Header, error) {
 	var buf [HeaderSize]byte
-	// FIXME: fill buf from r — all of it, or report that it was short — then
-	// decode the six fields out of it. Each is two bytes, in order.
+	// FIXME：从 r 填充 buf——全部填满，否则报告读取不完整——然后从中
+	// 解码六个字段。每个字段占两个字节，按顺序排列。
 	_ = io.ReadFull
 	return Header{
 		ID: binary.BigEndian.Uint16(buf[0:2]),
 	}, nil
 }
 
-// EncodeHeader is the inverse: HeaderSize bytes, same order, same endianness.
+// EncodeHeader 是逆操作：HeaderSize 个字节，相同的顺序，相同的字节序。
 func EncodeHeader(h Header) []byte {
 	buf := make([]byte, HeaderSize)
 	binary.BigEndian.PutUint16(buf[0:2], h.ID)
-	// FIXME: the other five fields, in the same order and the same endianness.
+	// FIXME：其余五个字段，按相同的顺序和相同的字节序。
 	return buf
 }
 
@@ -71,7 +69,7 @@ func TestDecodeHeader(t *testing.T) {
 	}
 }
 
-// Little-endian would read 0x04d2 as 0xd204 = 53764. This is the whole bug.
+// 小端序会把 0x04d2 读成 0xd204 = 53764。这就是整个 bug。
 func TestDecodeHeaderIsBigEndian(t *testing.T) {
 	h, err := DecodeHeader(bytes.NewReader(wire))
 	if err != nil {

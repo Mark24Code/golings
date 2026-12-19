@@ -1,7 +1,7 @@
 // errors3
-// A custom error type is any type implementing the error interface.
-// errors.As extracts a wrapped error of a concrete type.
-// Implement ValidationError.Error so the message is built from its field.
+// 自定义错误类型是任何实现了 error 接口的类型。
+// errors.As 提取具体类型的包装错误。
+// 实现 ValidationError.Error，让消息由其字段构建。
 
 // I AM NOT DONE
 package main_test
@@ -12,14 +12,14 @@ import (
 	"testing"
 )
 
-// ValidationError is a custom error type carrying the offending field.
+// ValidationError 是携带出错字段的自定义错误类型。
 type ValidationError struct {
 	Field string
 }
 
-// Error implements the error interface.
+// Error 实现 error 接口。
 func (e *ValidationError) Error() string {
-	// FIXME: build the message from the field with fmt.
+	// FIXME：用 fmt 从字段构建消息。
 	return ""
 }
 

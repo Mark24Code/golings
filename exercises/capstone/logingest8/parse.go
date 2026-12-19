@@ -1,4 +1,4 @@
-// Carried forward, already solved. Read it, do not edit it.
+// 从前面的阶段沿用，已经解答完成。请阅读，不要修改。
 package logingest
 
 import (
@@ -7,11 +7,11 @@ import (
 	"time"
 )
 
-// LineSeparator divides the fields of a plain-text log line.
+// LineSeparator 分隔纯文本日志行的各个字段。
 const LineSeparator = "|"
 
-// ParseLine parses a line of the form "source|level|message" into an Event
-// stamped with at. It never panics.
+// ParseLine 解析 "source|level|message" 形式的行，生成一个时间戳为 at 的
+// Event。它永远不会 panic。
 func ParseLine(line string, at time.Time) (Event, error) {
 	parts := strings.SplitN(line, LineSeparator, 3)
 	if len(parts) != 3 {

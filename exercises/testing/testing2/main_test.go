@@ -1,8 +1,8 @@
 // testing2
-// Make the test pass!
+// 让测试通过！
 //
-// abs is correct. The test fails every time because it reports a failure
-// without checking anything first. Make it fail only when abs is wrong.
+// abs 是正确的。这个测试每次都失败，因为它未经任何检查就报告失败。
+// 让它只在 abs 错误时才失败。
 
 // I AM NOT DONE
 package main_test
@@ -18,6 +18,6 @@ func abs(n int) int {
 
 func TestAbs(t *testing.T) {
 	got := abs(-3)
-	// FIXME: compare got with the value you expect before reporting.
+	// FIXME：在报告之前先将 got 与你期望的值进行比较。
 	t.Errorf("abs(-3) = %d, want 3", got)
 }

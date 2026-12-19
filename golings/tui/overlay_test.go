@@ -8,9 +8,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-// TestOverlayKeepsTheFrameSize is the contract: a composite one line taller or
-// one column wider than the frame wraps, and a wrapped frame scrolls the header
-// off the top.
+// TestOverlayKeepsTheFrameSize 是约定：比帧高一行或宽一列的合成结果会
+// 换行，而换行的帧会把 header 滚出顶部。
 func TestOverlayKeepsTheFrameSize(t *testing.T) {
 	base := strings.TrimRight(strings.Repeat(strings.Repeat("x", 60)+"\n", 20), "\n")
 	box := modal("help", "body text", "esc close", 40)
@@ -28,7 +27,7 @@ func TestOverlayKeepsTheFrameSize(t *testing.T) {
 	}
 }
 
-// TestOverlayKeepsTheEdges: the frame either side of a pop-up must survive.
+// TestOverlayKeepsTheEdges：弹窗两侧的帧必须保留下来。
 func TestOverlayKeepsTheEdges(t *testing.T) {
 	base := strings.TrimRight(strings.Repeat("LLLLLLLLLLMMMMMMMMMMRRRRRRRRRR\n", 6), "\n")
 	lines := strings.Split(overlay(base, "[box]", 10, 2), "\n")
@@ -54,7 +53,7 @@ func TestElapsed(t *testing.T) {
 	}
 }
 
-// TestHelpPopupDocumentsTheKeymap keeps `?` honest as bindings change.
+// TestHelpPopupDocumentsTheKeymap 确保 `?` 帮助在按键绑定变化时仍然准确。
 func TestHelpPopupDocumentsTheKeymap(t *testing.T) {
 	for _, k := range []string{"`↵`", "`e`", "`h`", "`x`", "`r`", "`n`", "`/`", "`?`", "`q`"} {
 		if !strings.Contains(helpText, k) {

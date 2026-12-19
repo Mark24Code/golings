@@ -1,5 +1,5 @@
 // process1
-// Run a child process and capture what it printed.
+// 运行一个子进程并捕获它打印的内容。
 
 // I AM NOT DONE
 package main_test
@@ -12,26 +12,24 @@ import (
 	"testing"
 )
 
-// RunAndCapture runs a command and returns its standard output with trailing
-// whitespace removed. Standard error is not part of the result.
+// RunAndCapture 运行一个命令，并返回其标准输出（去除末尾空白）。
+// 标准错误不属于结果的一部分。
 //
-// Output runs the command to completion and collects stdout for you; there is
-// no need to wire up pipes and no need to call Wait. Reading from a pipe
-// yourself and forgetting Wait leaves a zombie child behind.
+// Output 会运行命令直到完成并为你收集 stdout；不需要自己接管道，也不需要
+// 调用 Wait。自己从管道读取却忘记 Wait 会留下一个僵尸子进程。
 func RunAndCapture(name string, args ...string) (string, error) {
 	cmd := exec.Command(name, args...)
-	// FIXME: run cmd and return what it printed on stdout, trailing newline
-	// trimmed. One method on *exec.Cmd runs it and collects stdout for you —
-	// its sibling collects stdout and stderr together, which is not what this
-	// function promises.
+	// FIXME：运行 cmd 并返回它打印到 stdout 的内容（修剪末尾换行）。
+	// *exec.Cmd 上的一个方法就能运行它并为你收集 stdout——它的兄弟方法会
+	// 同时收集 stdout 和 stderr，那不是这个函数所承诺的行为。
 	_ = cmd
 	return "", nil
 }
 
-// The tests need a real child process, and the most portable one available is
-// this test binary itself: re-run it with an environment marker, and the
-// marker makes it behave as the child. It is the pattern os/exec's own tests
-// use — no shell, no coreutils, works wherever `go test` works.
+// 测试需要一个真实的子进程，而最可移植的选择就是这个测试二进制自身：
+// 带着一个环境变量标记重新运行它，该标记会让它表现得像子进程。这是
+// os/exec 自身测试使用的模式——无需 shell，无需 coreutils，在 `go test`
+// 能运行的任何地方都能工作。
 const helperEnv = "GOLINGS_PROCESS1_HELPER"
 
 func TestHelperProcess(t *testing.T) {
@@ -43,7 +41,7 @@ func TestHelperProcess(t *testing.T) {
 	os.Exit(0)
 }
 
-// helper returns the command that re-runs this binary as the child.
+// helper 返回将本二进制作为子进程重新运行的命令。
 func helper() (string, []string) {
 	return os.Args[0], []string{"-test.run=^TestHelperProcess$"}
 }

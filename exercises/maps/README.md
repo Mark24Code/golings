@@ -1,69 +1,64 @@
-# Maps
+# 映射
 
-A map is Go's hash table: `map[K]V` associates keys of one type with values of
-another, with average O(1) lookup, insert, and delete. Two of its behaviours
-catch newcomers out, and both are deliberate — reading a missing key returns the
-**zero value** rather than an error, and iteration order is **deliberately
-randomised**.
+映射是 Go 的哈希表：`map[K]V` 把一种类型的键与另一种类型的值关联起来，
+平均查找、插入和删除都是 O(1)。它有两种行为容易让新手踩坑，而且都是
+有意为之的——读取不存在的键会返回**零值**而不是错误，并且迭代顺序是
+**有意随机化**的。
 
-These three exercises cover declaring one, filling one from a literal, and the
-missing-key case that quietly returns `""`.
+这三个练习涵盖声明映射、用字面量填充映射，以及静默返回 `""` 的缺失键
+情况。
 
-## 1. Creating and using
+## 1. 创建和使用
 
 ```go
-m := make(map[string]int)          // empty, ready to write
-ages := map[string]int{            // literal
+m := make(map[string]int)          // 空映射，可以写入
+ages := map[string]int{            // 字面量
     "John": 30,
     "Ana":  21,
 }
 
-ages["Carl"] = 42      // insert or overwrite
-n := ages["John"]      // read: 30
-delete(ages, "Ana")    // remove; no-op if absent
+ages["Carl"] = 42      // 插入或覆盖
+n := ages["John"]      // 读取：30
+delete(ages, "Ana")    // 删除；不存在时无操作
 len(ages)              // 2
 ```
 
-Both type parameters are required — `make(map)` in `maps1` and `map{}` in
-`maps2` are incomplete types. The key type must be **comparable** (`==` must
-work on it): strings, numbers, booleans, pointers, channels, interfaces, and
-structs or arrays of comparable fields. Slices, maps, and functions cannot be
-keys.
+两个类型参数都是必需的——`maps1` 中的 `make(map)` 和 `maps2` 中的
+`map{}` 都是不完整的类型。键类型必须是**可比较**的（`==` 必须能作用于
+它）：字符串、数字、布尔值、指针、通道、接口，以及由可比较字段组成的
+结构体或数组。切片、映射和函数不能作为键。
 
-## 2. The zero value, and comma-ok
+## 2. 零值与逗号-ok
 
 ```go
-phone := phoneBook["Anna"]        // "" — no such key, no error
+phone := phoneBook["Anna"]        // "" —— 没有这个键，也不报错
 phone, ok := phoneBook["Anna"]    // "", false
 ```
 
-A read never fails. A missing key yields the value type's zero value, which is
-indistinguishable from a stored zero unless you ask for the second result. That
-is `maps3`: a typo'd key silently produces `""`, and the test failure is the
-only signal.
+读取永远不会失败。缺失的键会产生值类型的零值，除非你请求第二个返回值，
+否则它与存储的零值无法区分。这就是 `maps3`：拼错的键会静默产生 `""`，
+而测试失败是唯一的信号。
 
 ```ascii
 m := map[string]int{"a": 0}
 
-m["a"]        -> 0        v, ok := m["a"]  -> 0, true   <- stored zero
-m["missing"]  -> 0        v, ok := m["x"]  -> 0, false  <- absent
+m["a"]        -> 0        v, ok := m["a"]  -> 0, true   <- 存储的零值
+m["missing"]  -> 0        v, ok := m["x"]  -> 0, false  <- 不存在
 ```
 
-Use comma-ok whenever "absent" and "zero" mean different things — which is most
-of the time for counters, flags, and caches. A `map[string]bool` used as a set
-is the common exception: `if set[k]` reads correctly because absent and false
-are the same answer.
+只要"不存在"和"零值"含义不同，就使用逗号-ok——对于计数器、标志和缓存
+来说大多数情况都是如此。用作集合的 `map[string]bool` 是常见的例外：
+`if set[k]` 读起来是正确的，因为不存在和 false 是同一个答案。
 
-## 3. Order is random on purpose
+## 3. 顺序是有意随机的
 
 ```go
-for k, v := range m { … }   // different order every run
+for k, v := range m { … }   // 每次运行顺序都不同
 ```
 
-The runtime starts each iteration at a random bucket. This is not an
-implementation accident you might get away with — it was added so that nobody
-can depend on an order the implementation is free to change. If you need a
-stable order, take the keys and sort them:
+运行时每次迭代都从一个随机的桶开始。这不是那种你可以寄希望于
+侥幸躲过的实现细节——这样设计是为了让任何人都无法依赖某个实现
+可随意改变的顺序。如果你需要稳定的顺序，就取出所有键并排序：
 
 ```go
 keys := slices.Sorted(maps.Keys(m))   // Go 1.23
@@ -72,56 +67,53 @@ for _, k := range keys {
 }
 ```
 
-## 4. What a map is underneath
+## 4. 映射的底层是什么
 
-A map value is a **pointer to a runtime structure**, not the table itself. Two
-consequences follow immediately:
+映射值是一个**指向运行时结构的指针**，而不是表本身。这立刻带来
+两个后果：
 
-- Passing a map to a function does **not** copy the contents. The function can
-  insert and delete, and the caller sees it — unlike a slice, where appends do
-  not propagate.
-- The zero value of a map type is `nil`, and a `nil` map is **readable but not
-  writable**: `m["k"]` returns the zero value, `m["k"] = 1` panics with
-  `assignment to entry in nil map`. `make` or a literal before writing.
+- 把映射传给函数**不会**复制其内容。函数可以插入和删除，调用方
+  也能看到——这与切片不同，对切片的追加不会传递出去。
+- 映射类型的零值是 `nil`，而 `nil` 映射**可读但不可写**：`m["k"]`
+  返回零值，`m["k"] = 1` 会以 `assignment to entry in nil map` 触发
+  panic。写入前先用 `make` 或字面量。
 
-Go's implementation (a Swiss-table design since Go 1.24) stores entries in
-groups and grows by rehashing when the load factor gets high — which is why
-elements have no stable address: **you cannot take `&m[k]`**, and a map of
-structs cannot have a field assigned in place (`m[k].n = 1` does not compile).
-Store pointers, or read-modify-write the whole value.
+Go 的实现（自 Go 1.24 起采用 Swiss-table 设计）把条目按组存储，
+并在负载因子过高时通过重新哈希来扩容——这就是为什么元素没有稳定
+地址：**你不能取 `&m[k]`**，结构体映射也不能就地给字段赋值
+（`m[k].n = 1` 无法编译）。请存储指针，或者对整个值做读-改-写。
 
-Maps are also **not safe for concurrent use**. Concurrent writes are detected by
-the runtime and abort the process with `fatal error: concurrent map writes` —
-not a panic, not recoverable. Guard with a mutex, or see `safety2`.
+映射也**不是并发安全的**。并发写入会被运行时检测到并以
+`fatal error: concurrent map writes` 中止进程——不是 panic，也无法
+recover。请用互斥锁保护，或者参见 `safety2`。
 
-## Gotchas
+## 常见陷阱
 
-- **`make(map[K]V)` before writing.** A `nil` map panics on assignment.
-- **A read of a missing key is not an error** — use comma-ok when it matters.
-- **Iteration order is randomised**; sort the keys when output must be stable.
-- **No `&m[k]`, and no assigning to a field of a struct value in a map.**
-- **`len(m)` is the count; there is no `cap`.** `make(map[K]V, hint)` takes a
-  size hint that only preallocates.
-- **Concurrent writes crash the program**, hard. One writer, or a lock.
-- **Deleting during `range` is safe** — the entry simply is not produced if not
-  yet reached — but adding during `range` may or may not be visited.
+- **写入前先 `make(map[K]V)`。** `nil` 映射在赋值时会 panic。
+- **读取缺失的键不是错误**——在需要区分时使用逗号-ok。
+- **迭代顺序是随机的**；当输出必须稳定时，对键排序。
+- **不能取 `&m[k]`，也不能给映射中的结构体值的字段赋值。**
+- **`len(m)` 是计数；没有 `cap`。** `make(map[K]V, hint)` 接受一个
+  大小提示，仅用于预分配。
+- **并发写入会让程序崩溃**，而且是硬崩溃。要么只有一个写入者，
+  要么加锁。
+- **在 `range` 期间删除是安全的**——如果尚未到达该条目，它就不会
+  被产生出来——但在 `range` 期间添加可能被访问，也可能不被访问。
 
-## The exercises
+## 练习列表
 
-- **maps1** — `make(map[string]int)`: both type parameters are part of the type.
-- **maps2** — build the same map with a literal.
-- **maps3** — a mistyped key returns `""`, not an error; fix the lookup and add
-  the missing entry.
+- **maps1** —— `make(map[string]int)`：两个类型参数都是类型的一部分。
+- **maps2** —— 用字面量构建相同的映射。
+- **maps3** —— 拼错的键返回 `""` 而不是错误；修正查找并补上缺失的条目。
 
-## Source references
+## 来源参考
 
-- [Go blog: Go maps in action](https://go.dev/blog/maps) — comma-ok, sets, and
-  ordering
-- [Go spec: Map types](https://go.dev/ref/spec#Map_types) ·
-  [Index expressions](https://go.dev/ref/spec#Index_expressions)
-- [Go 1.24 release notes: Swiss-table maps](https://go.dev/doc/go1.24#performance)
-- [pkg.go.dev: maps](https://pkg.go.dev/maps) — `Keys`, `Values`, `Clone`
-- [pkg.go.dev: sync.Map](https://pkg.go.dev/sync#Map) — the concurrent case
+- [Go 博客：Go 映射实战](https://go.dev/blog/maps) —— 逗号-ok、集合与顺序
+- [Go 规范：映射类型](https://go.dev/ref/spec#Map_types) ·
+  [索引表达式](https://go.dev/ref/spec#Index_expressions)
+- [Go 1.24 发行说明：Swiss-table 映射](https://go.dev/doc/go1.24#performance)
+- [pkg.go.dev：maps](https://pkg.go.dev/maps) —— `Keys`、`Values`、`Clone`
+- [pkg.go.dev：sync.Map](https://pkg.go.dev/sync#Map) —— 并发场景
 
-**Next: [range](../range/) →** — the loop that walks all of these, and the copy
-it hands you each iteration.
+**下一章：[range](../range/) →** —— 遍历这一切的循环，以及它在每次迭代中
+交给你的副本。

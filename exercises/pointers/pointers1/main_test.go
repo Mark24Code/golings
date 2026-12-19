@@ -1,15 +1,15 @@
 // pointers1
-// A pointer holds the address of a value. &x takes the address; *p reads or
-// writes the value at that address. Modify the caller's int through a pointer.
+// 指针保存一个值的地址。&x 取得地址；*p 读取或
+// 写入该地址上的值。通过指针修改调用者的 int。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// double multiplies the value that p points to by 2, in place.
+// double 将 p 指向的值原地乘以 2。
 func double(p *int) {
-	// FIXME: write through the pointer to change the caller's value.
+	// FIXME：通过指针写入以改变调用者的值。
 }
 
 func TestDouble(t *testing.T) {

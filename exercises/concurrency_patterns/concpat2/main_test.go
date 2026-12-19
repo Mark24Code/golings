@@ -1,6 +1,6 @@
 // concpat2 — fan-in
-// Fan-in merges values from several input channels into one output channel.
-// Implement merge so it copies every input into out and closes out when done.
+// Fan-in 把来自多个输入通道的值合并到一个输出通道。
+// 实现 merge，让它把每个输入复制到 out，并在完成后关闭 out。
 
 // I AM NOT DONE
 package main_test
@@ -11,17 +11,17 @@ import (
 	"testing"
 )
 
-// merge fans several channels into one, closing the result once all are drained.
+// merge 把多个通道扇入到一个通道，在所有输入都排空后关闭结果通道。
 func merge(chans ...<-chan int) <-chan int {
 	out := make(chan int)
 	var wg sync.WaitGroup
 
-	// FIXME: fan each input channel into out via its own goroutine; close out once all finish.
+	// FIXME：通过各自的 goroutine 把每个输入通道扇入到 out；所有输入完成后关闭 out。
 
 	return out
 }
 
-// gen returns a buffered channel emitting vals, already closed.
+// gen 返回一个发出 vals 的带缓冲通道，且已关闭。
 func gen(vals ...int) <-chan int {
 	ch := make(chan int, len(vals))
 	for _, v := range vals {

@@ -1,5 +1,5 @@
-// Package email registers the "email" delivery channel. It exports nothing:
-// importing it is how a program opts in.
+// Package email 注册 "email" 投递通道。它不导出任何东西：
+// 程序通过导入它来选择启用。
 package email
 
 import "example.com/notify/sender"

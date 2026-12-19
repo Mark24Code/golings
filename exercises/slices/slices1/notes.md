@@ -1,35 +1,35 @@
-## slices1 — make needs the element type
+## slices1 — make 需要元素类型
 
 ```go
-a := make([]int, 3, 10) // len 3, cap 10
+a := make([]int, 3, 10) // 长度 3，容量 10
 fmt.Println(len(a), cap(a)) // 3 10
 ```
 
-**Why it works**
+**为什么可行**
 
-- `make` builds a slice from three parts: the **type** (`[]int`), the length, and
-  an optional capacity. Leaving the type out gives it nothing to allocate.
+- `make` 从三个部分构建切片：**类型**（`[]int`）、长度，以及可选的
+  容量。漏掉类型就没有任何东西可分配。
 
-**Under the hood**
+**底层原理**
 
-- The result is a three-word header — pointer, length, capacity — over a backing
-  array of 10 zeroed ints. `len` is what you may index (`a[3]` panics); `cap` is
-  how far `append` can grow before it must allocate a new array and copy.
+- 结果是一个三字长的头 —— 指针、长度、容量 —— 位于一个包含 10 个
+  零值 int 的底层数组之上。`len` 是你可以索引的范围（`a[3]` 会 panic）；
+  `cap` 是 `append` 在必须分配新数组并复制之前能增长到的范围。
 
-**Common mistake**
+**常见错误**
 
-- Confusing the two arguments. `make([]int, 10)` gives ten **zero elements**, not
-  an empty slice with room for ten. For "empty but preallocated" the form is
-  `make([]int, 0, 10)` — the one that makes an append loop allocate exactly once.
+- 混淆两个参数。`make([]int, 10)` 给出十个**零值元素**，而不是一个
+  有十个空位的空切片。要“空但预分配”的形式是
+  `make([]int, 0, 10)` —— 这能让 append 循环恰好只分配一次。
 
-**Key detail:** the zero value of a slice is `nil`, and it is usable —
-`len`, `range`, and `append` all work on it. Prefer `var s []int` to
-`[]int{}` for an empty slice.
+**关键细节：** 切片的零值是 `nil`，并且它可用 ——
+`len`、`range` 和 `append` 都能用于它。对于空切片，优先使用
+`var s []int` 而不是 `[]int{}`。
 
-**See also:** slices3 (`append` and growth) · slices4 (bounds) ·
-maps1 (`make` for maps) · the [chapter](../README.md)
+**另见：** slices3（`append` 与增长）· slices4（边界）·
+maps1（用于 map 的 `make`）· [本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go blog — Go Slices: usage and internals: https://go.dev/blog/slices-intro
-- Go spec — Making slices, maps and channels: https://go.dev/ref/spec#Making_slices_maps_and_channels
+- Go 博客 — Go Slices: usage and internals: https://go.dev/blog/slices-intro
+- Go 规范 — 创建切片、映射与通道: https://go.dev/ref/spec#Making_slices_maps_and_channels

@@ -1,4 +1,4 @@
-## logingest8 — pprof on a mux you own, and the finished service
+## logingest8 — 在你自己的 mux 上使用 pprof，以及完成后的服务
 
 ```go
 func WithPprof(mux *http.ServeMux) *http.ServeMux {
@@ -18,44 +18,20 @@ func NewService(store *Store, log *slog.Logger) http.Handler {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `net/http/pprof` is written around a global. Its `init()` registers the
-  handlers on `http.DefaultServeMux`, which is why the usual advice is the
-  one-line blank import — and why that advice does nothing for a mux you built
-  yourself.
-- Registering the five entry points explicitly gives you the profiles without
-  adopting whatever else has been attached to the default mux by a transitive
-  dependency. `pprof.Index` covers the named profiles (`heap`, `goroutine`,
-  `allocs`, `block`, `mutex`, `threadcreate`) on its own, so five registrations
-  is the whole surface.
-- `ServeMux` matches the **longest** pattern, not the first registered. That is
-  what lets `mux.Handle("/", …)` sit under `"/debug/pprof/"` without shadowing
-  it, and it is why the order of the two registrations does not matter.
-- Wrapping outermost puts every request through the logger — profile fetches
-  included, which is what you want when someone is pulling a 30-second CPU
-  profile off a production box.
+- `net/http/pprof` 是围绕一个全局变量编写的。它的 `init()` 把处理器注册到 `http.DefaultServeMux` 上，这就是为什么通常的建议是一行空白导入——也是为什么该建议对你自行构建的 mux 毫无作用。
+- 显式注册五个入口点，可以让你获得这些 profile，而不必接纳传递依赖挂在默认 mux 上的其他任何东西。`pprof.Index` 本身就能覆盖命名 profile（`heap`、`goroutine`、`allocs`、`block`、`mutex`、`threadcreate`），因此五次注册就是全部接口面。
+- `ServeMux` 匹配的是**最长**的模式，而不是最先注册的模式。这正让 `mux.Handle("/", …)` 可以与 `"/debug/pprof/"` 共存而不会遮蔽它，也正因如此，两次注册的顺序无关紧要。
+- 把日志中间件包在最外层，会让每个请求都经过日志器——包括拉取 profile 的请求，这在有人从生产机器上拉取 30 秒 CPU profile 时正是你想要的。
 
-**Key detail:** the alternative you will see in the wild is
-`mux.Handle("/debug/pprof/", http.DefaultServeMux)`, forwarding the whole
-default mux under that prefix. It is shorter and it works, but it exposes
-everything anything else has ever registered on the default mux, reachable
-under `/debug/pprof/`. Explicit registration is a few more lines for a surface
-you can actually enumerate.
+**关键细节：**你在生产代码中会看到的替代方案是 `mux.Handle("/debug/pprof/", http.DefaultServeMux)`，把整个默认 mux 转发到该前缀下。它更短且可行，但会暴露其他任何东西曾经注册到默认 mux 上的所有内容，使其可在 `/debug/pprof/` 下访问。显式注册只多几行，换来一个你确实可以枚举的接口面。
 
-**Key detail:** these endpoints are not safe to expose publicly. `/debug/pprof/
-cmdline` leaks the process arguments, `profile` will happily consume 30 seconds
-of CPU per request, and the goroutine dump describes your internals in detail.
-In a real deployment they belong on a separate listener bound to localhost or to
-an internal interface — the same handlers, a different `http.Server`.
+**关键细节：**这些端点不适合公开暴露。`/debug/pprof/cmdline` 会泄漏进程参数，`profile` 会乐于在每个请求中消耗 30 秒 CPU，而 goroutine dump 会详细描述你的内部结构。在真实部署中，它们应放在绑定到 localhost 或内部接口的独立监听器上——相同的处理器，不同的 `http.Server`。
 
-**And that is the capstone.** An event model with a sentinel error, a
-concurrency-safe store, method-pattern routing, a bounded worker pool, graceful
-shutdown, structured logging, a fuzz-tested parser, and runtime profiling —
-assembled by `NewService` into one `http.Handler` that stage five's `Serve` can
-run until it is told to stop.
+**这就是 capstone。** 带哨兵错误的事件模型、并发安全的存储、方法模式路由、有界工作池、优雅停机、结构化日志、经模糊测试的解析器，以及运行时性能分析——由 `NewService` 组装成一个 `http.Handler`，第五阶段的 `Serve` 可以运行它，直到被告知停止。
 
-**References**
+**参考资料**
 
 - pkg.go.dev — net/http/pprof: https://pkg.go.dev/net/http/pprof
 - Go blog — Profiling Go Programs: https://go.dev/blog/pprof

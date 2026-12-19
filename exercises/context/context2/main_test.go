@@ -1,6 +1,6 @@
 // context2
-// context.WithTimeout cancels itself after a duration.
-// Make doWork abort early and return ctx.Err() when the context is done.
+// context.WithTimeout 会在一段时间后自行取消。
+// 让 doWork 在 context 完成时提前中止并返回 ctx.Err()。
 
 // I AM NOT DONE
 package main_test
@@ -11,10 +11,10 @@ import (
 	"time"
 )
 
-// doWork simulates work that takes d, but must stop early and return ctx.Err()
-// if the context is cancelled first. Returns nil when the work finishes in time.
+// doWork 模拟耗时 d 的工作，但如果 context 先被取消，必须提前停止并返回
+// ctx.Err()。工作按时完成时返回 nil。
 func doWork(ctx context.Context, d time.Duration) error {
-	// FIXME: select between the work finishing and the context being done.
+	// FIXME：在工作完成和 context 完成之间做 select。
 	time.Sleep(d)
 	return nil
 }

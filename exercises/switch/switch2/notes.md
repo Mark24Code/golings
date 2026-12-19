@@ -1,4 +1,4 @@
-## switch2 — the conditionless switch needs `default`
+## switch2 — 无条件的 switch 需要 `default`
 
 ```go
 switch {
@@ -9,33 +9,30 @@ default:
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- With no expression after `switch`, every case is a boolean condition. `case:`
-  with nothing after it has nothing to evaluate; the catch-all branch is spelled
-  `default`.
+- `switch` 后面没有表达式时，每个 case 都是布尔条件。后面什么都没有的
+  `case:` 没有可求值的内容；兜底分支应该写成 `default`。
 
-**Under the hood**
+**深入理解**
 
-- The conditionless form is shorthand for `switch true`, so each case is
-  compared against `true` in order. That makes it the direct replacement for an
-  `if / else if` ladder — with the conditions in a column instead of drifting
-  right one indent at a time.
+- 无条件形式是 `switch true` 的简写，所以每个 case 会按顺序与 `true`
+  比较。这使它成为 `if / else if` 链的直接替代写法——条件排成一列，
+  而不是一次缩进一级地向右漂移。
 
-**Common mistake**
+**常见错误**
 
-- Assuming `default` has to come last. It can appear anywhere in the case list
-  and still runs only when nothing else matched — though last is the
-  conventional place.
+- 认为 `default` 必须放在最后。它可以出现在 case 列表的任何位置，
+  并且仍然只在其他 case 都没有匹配时才执行——不过按惯例放在最后。
 
-**Key detail:** a switch may also run a statement first —
-`switch v := compute(); { case v > 100: … }` — scoping `v` to the switch.
+**关键细节：** switch 也可以先执行一条语句——
+`switch v := compute(); { case v > 100: … }`——将 `v` 的作用域限定在 switch 内。
 
-**See also:** switch1 (expression form) · if2 (the ladder this replaces) ·
-select1 (a switch-shaped statement that picks at random) ·
-the [chapter](../README.md)
+**另见：** switch1（表达式形式） · if2（它所替代的链） ·
+select1（一种随机选择的 switch 形状语句） ·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go spec — Expression switches: https://go.dev/ref/spec#Expression_switches
 - Effective Go — Switch: https://go.dev/doc/effective_go#switch

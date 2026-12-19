@@ -9,17 +9,17 @@ import (
 	"time"
 )
 
-// hangFixture is an exercise that never terminates. Before RunContext existed,
-// selecting it in the TUI wedged the whole program with no way out.
+// hangFixture 是一个永不终止的练习。在 RunContext 出现之前，
+// 在 TUI 里选中它会把整个程序卡死，且无路可退。
 var hangFixture = Exercise{
 	Name: "hang1",
 	Path: "../fixtures/hang1/main.go",
 	Mode: "compile",
 }
 
-// pkgFixture spans two files: Greet lives in greet.go, not in main_test.go. A
-// runner that hands `go test` a single-file list fails here with
-// "undefined: Greet", which is exactly the regression package mode prevents.
+// pkgFixture 跨两个文件：Greet 位于 greet.go，而不是 main_test.go。
+// 只把单文件列表交给 `go test` 的 runner 会在这里以
+// "undefined: Greet" 失败，这正是包模式所防止的回归。
 var pkgFixture = Exercise{
 	Name: "pkg1",
 	Path: "../fixtures/pkg1/main_test.go",
@@ -27,8 +27,8 @@ var pkgFixture = Exercise{
 	Pkg:  true,
 }
 
-// modFixture is its own module: run from the repo root, `go test` reports that
-// the main module does not contain the package.
+// modFixture 是它自己的模块：从仓库根目录运行时，`go test` 会报告
+// 主模块不包含该包。
 var modFixture = Exercise{
 	Name: "mod1",
 	Path: "../fixtures/mod1/mod1_test.go",
@@ -39,8 +39,8 @@ func TestRunContextHonoursDeadline(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go toolchain not on PATH")
 	}
-	// Generous enough to cover compiling the fixture, short enough that a
-	// regression fails the test rather than hanging it.
+	// 足够宽裕以覆盖编译 fixture 的时间，又足够短，使回归会令测试失败
+	// 而不是一直挂起。
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 
@@ -52,7 +52,7 @@ func TestRunContextHonoursDeadline(t *testing.T) {
 
 	select {
 	case res := <-done:
-		if !strings.Contains(res.Err, "cancelled") && !strings.Contains(res.Err, "timed out") {
+		if !strings.Contains(res.Err, "已取消") && !strings.Contains(res.Err, "运行超时") {
 			t.Errorf("run ended without a cancellation note; stderr = %q", res.Err)
 		}
 	case <-time.After(60 * time.Second):
@@ -72,7 +72,7 @@ func TestRunContextCancelReturnsPromptly(t *testing.T) {
 		close(done)
 	}()
 
-	// Give it long enough to compile and start looping, then pull the plug.
+	// 给它足够时间编译并开始循环，然后拔掉插头。
 	time.Sleep(8 * time.Second)
 	cancel()
 
@@ -91,14 +91,14 @@ func TestCappedBufferTruncates(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Write: %v", err)
 		}
-		// A short write would make exec treat the stream as a broken pipe and
-		// fail the run for the wrong reason.
+		// 短写会让 exec 把流视为损坏的管道，从而因错误的原因导致
+		// 运行失败。
 		if n != len(chunk) {
 			t.Fatalf("Write returned %d, want %d", n, len(chunk))
 		}
 	}
 	out := b.String()
-	if !strings.Contains(out, "output truncated") {
+	if !strings.Contains(out, "输出已截断") {
 		t.Error("oversized output was not marked as truncated")
 	}
 	if len(out) > maxOutput+256 {

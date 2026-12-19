@@ -1,11 +1,10 @@
-# Errors
+# 错误
 
-Go has no exceptions. A function that can fail returns an `error` as its last
-result, and the caller decides what to do with it on the very next line. That is
-the whole model, and the `if err != nil` blocks it produces are the most
-recognisable thing about the language.
+Go 没有异常。可能失败的函数会把 `error` 作为最后一个返回值，调用者则在
+紧接着的下一行决定如何处理它。这就是全部模型，它产生的 `if err != nil`
+代码块是这门语言最容易辨认的特征。
 
-The type behind it is tiny:
+背后的类型非常小：
 
 ```go
 type error interface {
@@ -13,11 +12,11 @@ type error interface {
 }
 ```
 
-Anything with an `Error() string` method is an error. Everything else — the
-sentinels, the wrapping, `Is`, `As`, `Join` — is convention and standard-library
-helpers built on that one method. These six exercises cover the whole toolkit.
+任何带有 `Error() string` 方法的类型都是 error。其余的一切——哨兵错误、
+包装、`Is`、`As`、`Join`——都是建立在这一个方法之上的约定和标准库辅助
+函数。这六个练习覆盖整套工具。
 
-## 1. Errors are values
+## 1. 错误是值
 
 ```go
 func divide(a, b int) (int, error) {
@@ -33,21 +32,19 @@ if err != nil {
 }
 ```
 
-`errors.New` makes a value; `fmt.Errorf` makes one with formatting. Both return
-an `error` you can compare, store, log, or return upward. The rules of the road:
+`errors.New` 创建一个值；`fmt.Errorf` 创建一个带格式化的值。两者都返回一个
+`error`，你可以比较、存储、记录日志或向上返回。行为准则：
 
-- **Return `nil` on success** — the zero value of the interface, meaning "no
-  error".
-- **The error is the last result**, and the other results are meaningless when
-  it is non-nil.
-- **Handle or return, never both.** Logging an error *and* returning it produces
-  the same failure printed five times up the stack.
-- **Error strings are lowercase and unpunctuated** (`"connection refused"`, not
-  `"Connection refused."`), because they get wrapped into larger sentences.
+- **成功时返回 `nil`**——接口的零值，表示“没有错误”。
+- **错误是最后一个返回值**，当它非 nil 时，其他返回值都没有意义。
+- **要么处理要么返回，不要两者都做。** 记录日志*并且*返回错误会把同一个
+  失败在调用栈上打印五次。
+- **错误字符串使用小写且不加标点**（`"connection refused"`，而不是
+  `"Connection refused."`），因为它们会被包装进更大的句子中。
 
-## 2. Wrapping: `%w` builds a chain
+## 2. 包装：`%w` 构建调用链
 
-Every layer wants to add context without destroying what it received:
+每一层都想添加上下文，同时不破坏收到的错误：
 
 ```go
 if err := readFile(name); err != nil {
@@ -55,18 +52,17 @@ if err := readFile(name); err != nil {
 }
 ```
 
-The `%w` verb stores the original error inside the new one. `%v` would flatten
-it to text and cut the chain — which is precisely the bug in `errors6`, where a
-middle layer uses `%v` and `errors.Is` can no longer see through it.
+`%w` 动词把原始错误存进新错误内部。`%v` 会把它压平成文本并切断链条——
+这正是 `errors6` 中的 bug：中间层用了 `%v`，导致 `errors.Is` 无法看穿。
 
 ```ascii
-fmt.Errorf("startup: %w", …)          errors.Is walks this chain:
+fmt.Errorf("startup: %w", …)          errors.Is 沿这条链查找：
    └─ fmt.Errorf("load config: %w", …)
         └─ fmt.Errorf("read file: %w", …)
-             └─ ErrNotFound              <- found
+             └─ ErrNotFound              <- 找到
 
-with %v at any level:
-   "startup: load config: read file: not found"   <- one flat string, chain cut
+任意一层换成 %v：
+   "startup: load config: read file: not found"   <- 一条扁平字符串，链被切断
 ```
 
 ```mermaid
@@ -74,12 +70,12 @@ flowchart LR
   A["startup: %w"] --> B["load config: %w"]
   B --> C["read file: %w"]
   C --> D["ErrNotFound"]
-  E["errors.Is(err, ErrNotFound)"] -.walks.-> D
+  E["errors.Is(err, ErrNotFound)"] -.遍历.-> D
 ```
 
-## 3. Matching: sentinels with `Is`, types with `As`
+## 3. 匹配：哨兵用 `Is`，类型用 `As`
 
-**A sentinel** is a package-level error value callers can test for:
+**哨兵（sentinel）** 是包级别的错误值，供调用者测试：
 
 ```go
 var ErrNotFound = errors.New("not found")
@@ -87,11 +83,11 @@ var ErrNotFound = errors.New("not found")
 if errors.Is(err, ErrNotFound) { … }     // errors2, errors6
 ```
 
-`errors.Is` unwraps repeatedly and compares each link with `==` (or calls the
-error's own `Is` method). Never compare with `err == ErrNotFound` — that works
-only when nothing wrapped it, which is a promise no caller can rely on.
+`errors.Is` 会反复解包并逐环用 `==` 比较（或调用错误自身的 `Is` 方法）。
+绝不要用 `err == ErrNotFound` 比较——它只在没有任何包装时才有效，而调用者
+无法依赖这种保证。
 
-**A custom type** carries data about the failure:
+**自定义类型** 携带关于失败的更多数据：
 
 ```go
 type ValidationError struct{ Field string }
@@ -102,19 +98,17 @@ func (e *ValidationError) Error() string {
 
 var ve *ValidationError
 if errors.As(err, &ve) {
-    log.Println(ve.Field)      // errors3 — the field is recoverable
+    log.Println(ve.Field)      // errors3 — 可以恢复出字段
 }
 ```
 
-`errors.As` walks the same chain looking for something assignable to the
-**pointer you pass**, and assigns it. Note the receiver: `Error()` is declared on
-`*ValidationError`, so the type that satisfies `error` is the pointer — return
-`&ValidationError{…}` and match into a `*ValidationError`.
+`errors.As` 遍历同一条链，寻找可赋值给**你传入的指针**的错误，并将其赋值。
+注意接收者：`Error()` 声明在 `*ValidationError` 上，因此满足 `error` 的
+类型是指针——返回 `&ValidationError{…}`，并匹配到 `*ValidationError`。
 
-Use a sentinel when callers only need to know *which* failure; a type when they
-need details out of it.
+如果调用者只需要知道*哪一种*失败，用哨兵；如果需要从中取出细节，用类型。
 
-## 4. `errors.Join`: several failures at once
+## 4. `errors.Join`：同时处理多个失败
 
 ```go
 var errs []error
@@ -123,16 +117,16 @@ if !strings.ContainsAny(p, "0123456789") { errs = append(errs, ErrNoDigit) }
 return errors.Join(errs...)      // errors5
 ```
 
-`errors.Join` (Go 1.20) returns one error wrapping all of them — `nil` when the
-slice is empty or all-nil, which is what makes the "collect then join" shape
-work without a length check. `errors.Is` matches **any** of the joined errors,
-so validation results can be reported together instead of one per round trip.
+`errors.Join`（Go 1.20）返回一个包装了所有这些错误的错误——当切片为空或
+全为 nil 时返回 `nil`，这让“先收集再合并”的写法无需检查长度即可工作。
+`errors.Is` 会匹配合并错误中的**任意一个**，因此校验结果可以一起报告，
+而不必每轮往返报告一个。
 
-## 5. `panic` / `recover` is not error handling
+## 5. `panic` / `recover` 不是错误处理
 
-A panic unwinds the stack, running deferred calls as it goes, and kills the
-program unless something recovers. Reserve it for **programmer error** — an
-impossible state, a broken invariant — not for a missing file or a bad request.
+panic 会沿栈展开，期间运行 deferred 调用，除非有东西 recover，否则会杀死
+程序。请把它留给**程序员错误**——不可能的状态、被破坏的不变量——而不是
+文件缺失或请求错误。
 
 ```go
 func safeRun(fn func()) (err error) {
@@ -146,56 +140,53 @@ func safeRun(fn func()) (err error) {
 }
 ```
 
-That is `errors4`, and the shape has three requirements: `recover()` must be
-called **directly by a deferred function** (not nested deeper), the result must
-be **named** for the closure to assign to it, and the panic value is an `any`,
-so you format it rather than treating it as an error.
+这就是 `errors4`，这种写法有三个要求：`recover()` 必须**由 deferred 函数
+直接调用**（不能嵌套更深），返回值必须是**具名的**以便闭包赋值，并且
+panic 的值是 `any`，所以你要格式化它，而不是把它当作 error 处理。
 
-Legitimate uses are narrow: a library converting a panic at its own boundary
-(`encoding/json` does this internally), a server's top-level handler keeping one
-bad request from taking the process down, and `MustCompile`-style helpers that
-panic at init time on a programmer's bad input. Everywhere else, return an error.
+正当用途很有限：库在自身边界处转换 panic（`encoding/json` 在内部这样做）、
+服务器的顶层处理器防止一个坏请求拖垮整个进程，以及 `MustCompile` 风格的
+辅助函数在初始化时因程序员的错误输入而 panic。其他所有地方都应返回
+error。
 
-Note that a panic in **any** goroutine takes down the whole process — a
-`recover` in `main` cannot save you from one in a worker. Each goroutine needs
-its own if it needs any.
+注意**任意** goroutine 中的 panic 都会拖垮整个进程——`main` 中的 `recover`
+救不了 worker goroutine 中的 panic。每个 goroutine 如果需要 recover，就得
+自己处理。
 
-## Gotchas
+## 常见陷阱
 
-- **`%v` instead of `%w` silently breaks `errors.Is`** — the message reads the
-  same, so only a test catches it.
-- **A nil pointer of a concrete error type is not a nil error.** Returning
-  `*ValidationError(nil)` as `error` gives `err != nil` with nothing in it —
-  return a literal `nil`.
-- **`err == ErrNotFound` breaks the moment someone wraps it.** Use `errors.Is`.
-- **`errors.As` needs a pointer to the target**: `var ve *ValidationError;
-  errors.As(err, &ve)`.
-- **Don't log and return.** One of the two.
-- **`recover()` outside a deferred function returns nil** and does nothing.
-- **Wrapping is an API decision**: `%w` makes the inner error part of your
-  contract, so callers may depend on it. `%v` when you deliberately do not want
-  that.
+- **用 `%v` 代替 `%w` 会悄悄破坏 `errors.Is`**——消息看起来一样，只有测试
+  能抓到它。
+- **具体错误类型的 nil 指针不是 nil error。** 把 `*ValidationError(nil)`
+  作为 `error` 返回，会得到 `err != nil` 但里面什么都没有——应返回字面量
+  `nil`。
+- **`err == ErrNotFound` 一旦有人包装就会失效。** 用 `errors.Is`。
+- **`errors.As` 需要指向目标的指针**：`var ve *ValidationError;
+  errors.As(err, &ve)`。
+- **不要既记录日志又返回。** 选一个。
+- **deferred 函数之外调用 `recover()` 返回 nil**，什么都不做。
+- **包装是一个 API 决策**：`%w` 让内部错误成为你契约的一部分，调用者可能
+  依赖它。当你刻意不想要这样时，就用 `%v`。
 
-## The exercises
+## 练习列表
 
-- **errors1** — return a real error instead of `nil` on a zero divisor.
-- **errors2** — wrap a sentinel with `%w` so `errors.Is` finds it.
-- **errors3** — implement a custom error type and pull it back out with
-  `errors.As`.
-- **errors4** — recover from a panic in a deferred closure and convert it to a
-  named-result error.
-- **errors5** — combine several validation failures with `errors.Join`.
-- **errors6** — find the `%v` in a three-layer chain that severs `errors.Is`.
+- **errors1** — 除数为零时返回真正的 error 而不是 `nil`。
+- **errors2** — 用 `%w` 包装哨兵错误，让 `errors.Is` 能找到它。
+- **errors3** — 实现自定义错误类型并用 `errors.As` 取出来。
+- **errors4** — 在 deferred 闭包中 recover 一个 panic，并转换为具名返回值
+  错误。
+- **errors5** — 用 `errors.Join` 合并多个校验失败。
+- **errors6** — 找出三层调用链中切断 `errors.Is` 的那个 `%v`。
 
-## Source references
+## 来源参考
 
 - [Go blog: Working with Errors in Go 1.13](https://go.dev/blog/go1.13-errors) —
-  `%w`, `Is`, `As`, and why they exist
+  `%w`、`Is`、`As` 以及它们存在的原因
 - [Go blog: Errors are values](https://go.dev/blog/errors-are-values)
 - [Go blog: Defer, Panic, and Recover](https://go.dev/blog/defer-panic-and-recover)
-- [pkg.go.dev: errors](https://pkg.go.dev/errors) — `Is`, `As`, `Join`, `Unwrap`
+- [pkg.go.dev: errors](https://pkg.go.dev/errors) — `Is`、`As`、`Join`、`Unwrap`
 - [Effective Go: Errors](https://go.dev/doc/effective_go#errors) ·
   [Go Code Review Comments: error strings](https://go.dev/wiki/CodeReviewComments#error-strings)
 
-**Next: [testing](../testing/) →**, writing the checks for the code these
-chapters built, including its error paths.
+**下一篇：[testing](../testing/) →**，为这些章节构建的代码编写检查，
+包括其错误路径。

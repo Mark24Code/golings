@@ -1,16 +1,16 @@
 // structs2
-// Embed a struct instead of adding a plain field.
+// 嵌入一个结构体，而不是添加普通字段。
 //
-// Embedding promotes the inner struct's fields onto the outer one, so they can
-// be read directly — person.phone rather than person.contact.phone.
+// 嵌入会把内层结构体的字段提升到外层，因此可以
+// 直接读取——person.phone 而不是 person.contact.phone。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// FIXME: create a ContactDetails struct with a phone (string) field and EMBED
-// it in Person — don't add a phone field directly to Person.
+// FIXME：创建一个带 phone（string）字段的 ContactDetails 结构体，并将它嵌入
+// Person 中——不要直接给 Person 添加 phone 字段。
 type Person struct {
 	name string
 	age  int

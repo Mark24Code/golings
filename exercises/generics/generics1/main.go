@@ -1,7 +1,7 @@
 // generics1
-// Make me compile!
+// 让我编译通过！
 //
-// Write one function that works for any type.
+// 编写一个适用于任意类型的函数。
 
 // I AM NOT DONE
 package main

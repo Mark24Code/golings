@@ -1,6 +1,6 @@
 // select1
-// select waits on multiple channel operations and proceeds with whichever
-// one is ready. Return the first value available from either channel.
+// select 等待多个通道操作，并采用其中最先就绪的那一个。
+// 返回任一通道中第一个可用的值。
 
 // I AM NOT DONE
 package main_test
@@ -9,10 +9,10 @@ import (
 	"testing"
 )
 
-// firstReady returns the first value available from a or b.
+// firstReady 返回 a 或 b 中第一个可用的值。
 func firstReady(a, b <-chan int) int {
-	// FIXME: use a select with a `case v := <-a:` and a `case v := <-b:`,
-	// returning v from whichever is ready.
+	// FIXME：使用一个 select，包含 `case v := <-a:` 和 `case v := <-b:`，
+	// 从就绪的那个返回 v。
 	return 0
 }
 

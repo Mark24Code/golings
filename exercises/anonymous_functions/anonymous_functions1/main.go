@@ -1,7 +1,7 @@
 // anonymous functions1
-// Make me compile!
+// 让我编译通过！
 //
-// Pass an argument to an anonymous function.
+// 向匿名函数传递一个参数。
 
 // I AM NOT DONE
 package main

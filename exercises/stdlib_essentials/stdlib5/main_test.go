@@ -1,15 +1,15 @@
 // stdlib5 — strconv
-// strconv converts between strings and numbers (and other base types).
+// strconv 在字符串和数字（以及其他基础类型）之间进行转换。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// parseAndDouble parses s as an int and returns it doubled. It returns an
-// error when s is not a valid integer.
+// parseAndDouble 把 s 解析为 int 并返回其两倍值。当 s 不是合法整数时
+// 返回错误。
 func parseAndDouble(s string) (int, error) {
-	// FIXME: convert the string to an int (strconv), handle the error, then double it.
+	// FIXME：把字符串转换为 int（strconv），处理错误，然后将其加倍。
 	return 0, nil
 }
 

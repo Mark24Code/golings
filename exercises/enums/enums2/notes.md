@@ -1,4 +1,4 @@
-## enums2 — give the constants names
+## enums2 — 给常量赋予名字
 
 ```go
 func (c Color) String() string {
@@ -14,33 +14,31 @@ func (c Color) String() string {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `String() string` satisfies `fmt.Stringer`, so `fmt.Println(Red)` prints `Red`
-  rather than `0`. The method is on the named type, which is the reason to
-  declare `type Color int` in the first place.
+- `String() string` 满足了 `fmt.Stringer`，因此 `fmt.Println(Red)` 会打印 `Red`
+  而不是 `0`。该方法位于具名类型上，这正是首先声明 `type Color int` 的理由。
 
-**Under the hood**
+**底层原理**
 
-- `fmt` type-asserts each argument against `Stringer` and calls it when present.
-  Use a **value receiver**: with `func (c *Color) String()`, printing a `Color`
-  value would not use it, since the method would belong to `*Color` only.
+- `fmt` 会对每个参数做针对 `Stringer` 的类型断言，存在时就调用它。
+  请使用**值接收者**：如果用 `func (c *Color) String()`，打印 `Color`
+  值时不会用到它，因为该方法只属于 `*Color`。
 
-**Common mistake**
+**常见错误**
 
-- Returning `""` for an unhandled value, or formatting the receiver with `%v` in
-  the fallback. The first hides bugs; the second calls `String()` again and
-  recurses until the stack overflows. Convert — `int(c)` — in the fallback.
+- 对未处理的值返回 `""`，或者在兜底分支中用 `%v` 格式化接收者。
+  前者掩盖 bug；后者会再次调用 `String()`，不断递归直到栈溢出。
+  在兜底分支中要转换——用 `int(c)`。
 
-**Key detail:** the compiler does **not** check exhaustiveness. Adding a fourth
-colour will not break this switch or any other; the `exhaustive` linter adds
-that check, and `stringer` (`//go:generate stringer -type=Color`) writes the
-method for you once the list grows.
+**关键细节：** 编译器**不会**检查穷尽性。添加第四种颜色不会破坏这个 switch
+或任何其他 switch；`exhaustive` linter 可补上这项检查，而当列表变长时，
+`stringer`（`//go:generate stringer -type=Color`）可以替你写出该方法。
 
-**See also:** enums1 (`iota`) · interfaces2 (`Stringer`) · typealias2 (the same
-method on a float type) · the [chapter](../README.md)
+**另见：** enums1（`iota`）· interfaces2（`Stringer`）· typealias2（浮点类型上的
+同一方法）· [章节](../README.md)
 
-**References**
+**参考资料**
 
-- pkg.go.dev — fmt.Stringer: https://pkg.go.dev/fmt#Stringer
-- pkg.go.dev — stringer: https://pkg.go.dev/golang.org/x/tools/cmd/stringer
+- pkg.go.dev — fmt.Stringer：https://pkg.go.dev/fmt#Stringer
+- pkg.go.dev — stringer：https://pkg.go.dev/golang.org/x/tools/cmd/stringer

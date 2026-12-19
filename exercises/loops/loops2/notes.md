@@ -1,4 +1,4 @@
-## loops2: a while loop is a `for`
+## loops2：while 循环就是 `for`
 
 ```go
 func halvings(n int) int {
@@ -11,22 +11,22 @@ func halvings(n int) int {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- `for n > 1` checks the condition before every iteration, exactly like
-  `while (n > 1)` elsewhere. Each pass halves `n`, so the condition is
-  guaranteed to become false.
+- `for n > 1` 在每次迭代之前检查条件，与其他语言中的
+  `while (n > 1)` 完全一样。每一轮都会将 `n` 减半，因此条件
+  保证会变为假。
 
-**Common mistake**
+**常见错误**
 
-- Forgetting `n /= 2`. The condition never changes and the test hangs until
-  golings times it out.
+- 忘记 `n /= 2`。条件永远不变，测试会挂起直到
+  golings 将其超时。
 
-**Key detail:** changing `n` inside the function is safe. Go passes the
-argument by value, so the caller's variable is untouched.
+**关键细节：** 在函数内修改 `n` 是安全的。Go 按值传递
+参数，因此调用者的变量不受影响。
 
-**See also:** loops1 · loops3 · the [chapter](../README.md)
+**另见：** loops1 · loops3 · [章节](../README.md)
 
-**References**
+**参考资料**
 
-- A Tour of Go, For is Go's "while": https://go.dev/tour/flowcontrol/3
+- Go 语言之旅，“For is Go's 'while'”：https://go.dev/tour/flowcontrol/3

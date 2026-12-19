@@ -1,5 +1,5 @@
 // httpsrv1
-// Write an http.HandlerFunc and test it with httptest, no real network needed.
+// 编写一个 http.HandlerFunc，并用 httptest 测试它，无需真实网络。
 
 // I AM NOT DONE
 package main_test
@@ -11,10 +11,10 @@ import (
 	"testing"
 )
 
-// greetHandler responds with "Hello, <name>!", where name comes from the
-// "name" query parameter and defaults to "world".
+// greetHandler 响应 "Hello, <name>!"，其中 name 来自
+// "name" 查询参数，默认为 "world"。
 func greetHandler(w http.ResponseWriter, r *http.Request) {
-	// FIXME: read the name query param (default "world") and write the greeting.
+	// FIXME：读取 name 查询参数（默认 "world"）并写出问候语。
 	_ = w
 	_ = r
 }

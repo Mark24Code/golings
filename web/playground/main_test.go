@@ -2,8 +2,8 @@ package main
 
 import "testing"
 
-// The playground answering at all — even with a compile error or a failing
-// test — means the snippet is runnable. Only the sandbox giving up counts.
+// playground 只要作出响应——即使出现编译错误或测试失败——
+// 就说明片段可运行。只有沙箱放弃才算。
 func TestTimedOut(t *testing.T) {
 	ev := func(msgs ...string) result {
 		r := result{}

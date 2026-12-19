@@ -1,5 +1,5 @@
 // cli1
-// Parse command-line flags with the flag package.
+// 用 flag 包解析命令行标志。
 
 // I AM NOT DONE
 package main_test
@@ -9,12 +9,12 @@ import (
 	"testing"
 )
 
-// parseGreeting parses args like ["-name", "Go", "-count", "3"] and returns the
-// values of the name and count flags. Using a FlagSet (rather than the global
-// flag funcs) keeps it testable.
+// parseGreeting 解析形如 ["-name", "Go", "-count", "3"] 的 args，并返回
+// name 和 count 标志的值。使用 FlagSet（而不是全局的 flag 函数）
+// 可以保持可测试性。
 func parseGreeting(args []string) (string, int) {
 	fs := flag.NewFlagSet("greet", flag.ContinueOnError)
-	// FIXME: define the name and count flags, parse the args, and return their values.
+	// FIXME：定义 name 和 count 标志，解析 args，并返回它们的值。
 	_ = fs
 	return "", 0
 }

@@ -3,598 +3,598 @@ name = "variables1"
 path = "exercises/variables/variables1/main.go"
 mode = "compile"
 hint = """
-Variables must have names."""
+变量必须要有名字。"""
 nudge = '''
-`unexpected =, expected name`: the parser read `var` and wanted the variable's name next, but found `=` straight away.'''
+`unexpected =, expected name`：解析器读取了 `var`，接下来需要变量名，却直接遇到了 `=`。'''
 stronger = '''
-The `var` line is missing one word between `var` and `=`. Look at the `Printf` below it to see which name the rest of `main` already uses.'''
+`var` 那一行在 `var` 和 `=` 之间少了一个词。看看下面的 `Printf`，了解 `main` 其余部分已经在使用哪个名字。'''
 
 [[exercises]]
 name = "variables2"
 path = "exercises/variables/variables2/main.go"
 mode = "compile"
 hint = """
-It is missing a symbol used to declare and initialize variables."""
+缺少一个用于声明并初始化变量的符号。"""
 nudge = '''
-`undefined: x`: `x = 5` is a plain assignment, and you can only assign to a variable that already exists. Nothing has declared `x` yet.'''
+`undefined: x`：`x = 5` 只是普通赋值，你只能给已经存在的变量赋值。目前还没有任何东西声明过 `x`。'''
 stronger = '''
-Go has a short form that declares a variable and gives it a value in one step. Change the assignment on the `x = 5` line to that form; one extra character is enough.'''
+Go 有一种简短形式，可以在一步中声明变量并赋予初值。把 `x = 5` 那一行的赋值改成这种形式；多一个字符就够了。'''
 
 [[exercises]]
 name = "variables3"
 path = "exercises/variables/variables3/main.go"
 mode = "compile"
 hint = """
-Could it be missing the variable type?"""
+是不是缺少变量类型？"""
 nudge = '''
-`unexpected newline, expected type`: `var x` on its own gives Go nothing to infer a type from, so the line has to name one.'''
+`unexpected newline, expected type`：单独写 `var x` 无法让 Go 推断类型，所以这一行必须指定一个类型。'''
 stronger = '''
-Either add a type after `x`, or give `x` an initial value so Go infers the type. The `%d` verb in the `Printf` tells you which kind of value it should hold.'''
+在 `x` 后面加一个类型，或者给 `x` 一个初始值让 Go 推断类型。`Printf` 中的 `%d` 动词告诉你它应该存放哪种值。'''
 
 [[exercises]]
 name = "variables4"
 path = "exercises/variables/variables4/main.go"
 mode = "compile"
 hint = """
-Variables can be redeclared in new blocks, but it is missing something. What is it?"""
+变量可以在新的代码块中重新声明，但这里少了一点东西。是什么？"""
 nudge = '''
-`cannot use 1 ... as string value`: inside the `if` block, `x = 1` assigns to the outer `x`, which is a `string`. Plain `=` never creates a new variable.'''
+`cannot use 1 ... as string value`：在 `if` 代码块内，`x = 1` 赋值给了外层的 `x`，而它是 `string`。普通的 `=` 永远不会创建新变量。'''
 stronger = '''
-Leave the outer `x` alone (its line says not to change it). Inside the block, declare a new `x` that shadows the outer one, using the operator that both declares and assigns.'''
+不要动外层的 `x`（那一行说不要修改它）。在代码块内声明一个新 `x` 遮蔽外层的 `x`，使用既能声明又能赋值的运算符。'''
 
 [[exercises]]
 name = "variables5"
 path = "exercises/variables/variables5/main.go"
 mode = "compile"
 hint = """
-Constants need initialization."""
+常量需要初始化。"""
 nudge = '''
-`missing init expr for Pi`: a constant is fixed when the program compiles, so it has to be given its value where it is declared.'''
+`missing init expr for Pi`：常量在程序编译时就已固定，所以必须在声明的地方给出它的值。'''
 stronger = '''
-Finish the `const Pi` line with `=` and a value. Constants cannot be set later, so the value must go on that line.'''
+用 `=` 和一个值补全 `const Pi` 这一行。常量之后不能再赋值，所以值必须写在这一行。'''
 
 [[exercises]]
 name = "variables6"
 path = "exercises/variables/variables6/main.go"
 mode = "compile"
 hint = """
-Constants can't be changed."""
+常量不能被修改。"""
 nudge = '''
-`cannot assign to x`: `x` is a constant, and a constant can never be the target of an assignment.'''
+`cannot assign to x`：`x` 是常量，而常量永远不能作为赋值的目标。'''
 stronger = '''
-If `x` needs to change, it has to be a variable rather than a constant. Change how `x` is declared, not the line that adds 1.'''
+如果 `x` 需要改变，它必须是变量而不是常量。改变 `x` 的声明方式，而不是加 1 的那一行。'''
 
 [[exercises]]
 name = "primitive_types1"
 path = "exercises/primitive_types/primitive_types1/main_test.go"
 mode = "test"
-hint = "Assign storeIsOpen a new value (false) so the store ends up closed."
+hint = "给 storeIsOpen 赋一个新值（false），让商店最终处于关闭状态。"
 nudge = '''
-`storeIsOpen ... is not used`: the line under the FIXME is just the bare name of the variable. An expression on its own line is not a statement Go accepts.'''
+`storeIsOpen ... is not used`：FIXME 下面那一行只有变量名。单独一行表达式不是 Go 接受的语句。'''
 stronger = '''
-That line should assign a new value to `storeIsOpen`. The store closes there, so think about which `bool` value makes the `if !storeIsOpen` check fire.'''
+那一行应该给 `storeIsOpen` 赋一个新值。商店在这里关门，所以想想哪个 `bool` 值能让 `if !storeIsOpen` 检查成立。'''
 
 [[exercises]]
 name = "primitive_types2"
 path = "exercises/primitive_types/primitive_types2/main.go"
 mode = "compile"
-hint = "Make sure 'who' is declared and assigned a value before using it."
+hint = "确保在使用 'who' 之前已经声明并赋值。"
 nudge = '''
-`undefined: who`: the `Printf` uses `who`, but nothing in `main` declares it.'''
+`undefined: who`：`Printf` 使用了 `who`，但 `main` 中没有任何地方声明它。'''
 stronger = '''
-Declare `who` above the `Printf` and give it a value. The `%s` verb tells you its type should be `string`.'''
+在 `Printf` 之前声明 `who` 并给它一个值。`%s` 动词表明它的类型应该是 `string`。'''
 
 [[exercises]]
 name = "primitive_types3"
 path = "exercises/primitive_types/primitive_types3/main.go"
 mode = "compile"
-hint = "fmt.Printf() can take multiple variables as parameters. Try declaring those variables."
+hint = "fmt.Printf() 可以接受多个变量作为参数。试着声明这些变量。"
 nudge = '''
-`undefined: who` and `undefined: country`: `Printf` is passed two variables that were never declared.'''
+`undefined: who` 和 `undefined: country`：传给 `Printf` 的两个变量从未声明过。'''
 stronger = '''
-Declare both above the `Printf`. Each one fills a `%s`, so both are strings, and they go in the same order as the verbs.'''
+在 `Printf` 之前声明两者。每个都对应一个 `%s`，所以它们都是字符串，并且顺序与动词一致。'''
 
 [[exercises]]
 name = "primitive_types4"
 path = "exercises/primitive_types/primitive_types4/main.go"
 mode = "compile"
 hint = """
-byte can hold values from 0 to 255. Could it store a character?"""
+byte 可以存放 0 到 255 的值。它能存储一个字符吗？"""
 nudge = '''
-`empty rune literal`: `''` is a character literal with nothing between the quotes. Go has no empty character.'''
+`empty rune literal`：`''` 是引号之间什么都没有的字符字面量。Go 没有空字符。'''
 stronger = '''
-Put exactly one character between the single quotes. An ASCII character fits in a `byte`, and printing it shows its numeric code.'''
+在单引号之间放恰好一个字符。ASCII 字符可以放进 `byte`，打印它会显示其数字编码。'''
 
 [[exercises]]
 name = "primitive_types5"
 path = "exercises/primitive_types/primitive_types5/main.go"
 mode = "compile"
 hint = """
-These names seem misleading, no? But they are close to being correct.
-Check this documentation to understand the variety of
-numeric data types: https://go.dev/ref/spec#Numeric_types"""
+这些名字似乎有误导性，对吧？但它们已经接近正确。
+查看这份文档以了解各种
+数值数据类型：https://go.dev/ref/spec#Numeric_types"""
 nudge = '''
-`undefined: integer` and `undefined: float`: those aren't Go type names. Go spells its numeric types differently.'''
+`undefined: integer` 和 `undefined: float`：这些不是 Go 的类型名。Go 对数值类型的拼写方式不同。'''
 stronger = '''
-Go's whole-number type is a shorter word than `integer`, and its float types always include a bit size (32 or 64) in the name. Rename both types on their declaration lines.'''
+Go 的整数类型名字比 `integer` 更短，浮点类型名字里总是包含位宽（32 或 64）。在声明行上重命名这两个类型。'''
 
 [[exercises]]
 name = "if1"
 path = "exercises/if/if1/main_test.go"
 mode = "test"
-hint = "Use an if statement to compare a and b, and return the larger number."
+hint = "使用 if 语句比较 a 和 b，并返回较大的数。"
 nudge = '''
-The tests expect the larger number back, but `bigger` always returns `0`.'''
+测试期望返回较大的数，但 `bigger` 总是返回 `0`。'''
 stronger = '''
-Inside `bigger`, compare `a` and `b` with an `if` and return whichever is larger. One `if` with a return in it, plus a fallback return after it, is enough.'''
+在 `bigger` 内部用 `if` 比较 `a` 和 `b`，返回较大的那个。一个带 return 的 `if`，再加一个兜底的 return 就足够了。'''
 
 [[exercises]]
 name = "if2"
 path = "exercises/if/if2/main_test.go"
 mode = "test"
-hint = "Implement fooIfFizz function by using if and else statements."
+hint = "使用 if 和 else 语句实现 fooIfFizz 函数。"
 nudge = '''
-"fuzz" and "random stuff" both come back as `complete me`: the `else` branch handles every input that isn't "fizz".'''
+"fuzz" 和 "random stuff" 都返回 `complete me`：`else` 分支处理所有不是 "fizz" 的输入。'''
 stronger = '''
-Add an `else if` for the "fuzz" case between the two branches, and make the final `else` return the default value the third test expects.'''
+在两个分支之间为 "fuzz" 情况添加一个 `else if`，并让最后的 `else` 返回第三个测试期望的默认值。'''
 
 [[exercises]]
 name = "switch1"
 path = "exercises/switch/switch1/main.go"
 mode = "compile"
 hint = """
-Switch flow is missing a variable to evaluate the statement."""
+switch 流程缺少一个用于判断语句的变量。"""
 nudge = '''
-`cannot convert "open" ... to type bool`: a `switch` with nothing after the keyword compares each case to `true`, so its cases have to be bools, not strings.'''
+`cannot convert "open" ... to type bool`：关键字后面什么都没有的 `switch` 会把每个 case 与 `true` 比较，所以它的 case 必须是布尔值，而不是字符串。'''
 stronger = '''
-Name the value being switched on right after `switch`. Then each `case` is compared to that value, and `status` is no longer unused.'''
+在 `switch` 后紧接着写出被判断的值。这样每个 `case` 都会与该值比较，`status` 也不会再是未使用状态。'''
 
 [[exercises]]
 name = "switch2"
 path = "exercises/switch/switch2/main.go"
 mode = "compile"
 hint = """
-Switch without a condition is possible, but that case statement needs a boolean evaluation."""
+不带条件的 switch 是可行的，但那个 case 语句需要布尔求值。"""
 nudge = '''
-`unexpected :, expected expression`: the second `case` has no expression. In a switch without a condition, every `case` must be a boolean test.'''
+`unexpected :, expected expression`：第二个 `case` 没有表达式。在没有条件的 switch 中，每个 `case` 必须是布尔测试。'''
 stronger = '''
-Either give that `case` a boolean condition that's true here, or swap it for the keyword that catches everything no other case matched.'''
+要么给那个 `case` 一个在此处为真的布尔条件，要么把它换成能捕获所有其他 case 都未匹配情况的关键字。'''
 
 [[exercises]]
 name = "switch3"
 path = "exercises/switch/switch3/main_test.go"
 mode = "test"
-hint = "Ensure that each case statement in a switch block has a condition."
+hint = "确保 switch 块中的每个 case 语句都有条件。"
 nudge = '''
-Every day comes back as `Sunday`: `weekDay` ignores its argument and returns a fixed value.'''
+每天都会返回 `Sunday`：`weekDay` 忽略了它的参数并返回固定值。'''
 stronger = '''
-Replace the fixed return with a `switch` on `day`: one `case` per number from 0 to 6, each returning that day's name. The test table lists the pairs.'''
+把固定返回替换为对 `day` 的 `switch`：0 到 6 每个数字一个 `case`，各自返回当天名称。测试表列出了这些对应关系。'''
 
 [[exercises]]
 name = "functions1"
 path = "exercises/functions/functions1/main.go"
 mode = "compile"
 hint = """
-The main function is calling another function that it expects to exist.
-It expects a function named `call_me` to exist and receive no arguments."""
+main 函数正在调用另一个它期望存在的函数。
+它期望存在一个名为 `call_me` 的函数，并且不接受任何参数。"""
 nudge = '''
-`undefined: call_me`: `main` calls a function that hasn't been written yet.'''
+`undefined: call_me`：`main` 调用了一个尚未编写的函数。'''
 stronger = '''
-Declare a function named `call_me` at package level, outside `main`. It takes no parameters, and its body can be as small as you like.'''
+在包级别（`main` 之外）声明一个名为 `call_me` 的函数。它不接受参数，函数体可以任意简单。'''
 
 [[exercises]]
 name = "functions2"
 path = "exercises/functions/functions2/main.go"
 mode = "compile"
 hint = """
-Function parameters need to have their types explicitly declared."""
+函数参数需要显式声明类型。"""
 nudge = '''
-`undefined: num`: in the signature `callMe(num)`, Go reads `num` as a type with no parameter name. Every parameter needs a name and a type.'''
+`undefined: num`：在签名 `callMe(num)` 中，Go 把 `num` 当作没有参数名的类型。每个参数都需要名字和类型。'''
 stronger = '''
-Add a type after `num` in the signature. The loop compares it with an `int` counter, which tells you which type it needs.'''
+在签名中 `num` 后面加上一个类型。循环会把它与 `int` 计数器比较，这告诉你它需要哪种类型。'''
 
 [[exercises]]
 name = "functions3"
 path = "exercises/functions/functions3/main.go"
 mode = "compile"
 hint = """
-When a function expects arguments, you must pass values to them."""
+当函数期望参数时，你必须向它们传递值。"""
 nudge = '''
-`not enough arguments in call to call_me / have () / want (int)`: the function needs an `int`, but `main` calls it with nothing.'''
+`not enough arguments in call to call_me / have () / want (int)`：函数需要一个 `int`，但 `main` 调用它时什么都没传。'''
 stronger = '''
-Pass an integer in the call inside `main`. Its value sets how many lines the loop prints.'''
+在 `main` 的调用中传入一个整数。它的值决定循环打印多少行。'''
 
 [[exercises]]
 name = "functions4"
 path = "exercises/functions/functions4/main.go"
 mode = "compile"
 hint = """
-Functions that return values must have return types declared in the function signature."""
+返回值的函数必须在函数签名中声明返回类型。"""
 nudge = '''
-`(no value) used as value` and `too many return values`: `addNumbers` returns `a + b`, but its signature doesn't declare that it returns anything.'''
+`(no value) used as value` 和 `too many return values`：`addNumbers` 返回 `a + b`，但它的签名没有声明返回任何东西。'''
 stronger = '''
-Declare the result type after the parameter list in the signature. The caller's line must stay as it is, so this is the only thing to change.'''
+在签名中的参数列表后面声明结果类型。调用方的行必须保持不变，所以这是唯一要改的地方。'''
 
 [[exercises]]
 name = "morefn1"
 path = "exercises/more_functions/morefn1/main_test.go"
 mode = "test"
 hint = """
-Recurse with a base case:
+用基线情况递归：
 
 if n <= 1 { return 1 }
 return n * factorial(n-1)
 """
 nudge = '''
-`factorial` returns 0 for every input. A recursive function needs two things: a case that stops, and a case that calls itself on a smaller input.'''
+`factorial` 对每个输入都返回 0。递归函数需要两样东西：一个停止的情况，以及一个在更小输入上调用自身的情况。'''
 stronger = '''
-First handle the smallest inputs (0 and 1 both give 1). Otherwise, multiply `n` by the factorial of the next smaller number.'''
+先处理最小的输入（0 和 1 都得到 1）。否则，将 `n` 乘以次小数字的阶乘。'''
 
 [[exercises]]
 name = "morefn2"
 path = "exercises/more_functions/morefn2/main_test.go"
 mode = "test"
 hint = """
-A variadic parameter is a slice inside the function:
+可变参数在函数内部是一个切片：
 
 for _, n := range nums { total += n }
 """
 nudge = '''
-`sum` returns 0 for every call because nothing is ever added to `total`.'''
+`sum` 每次调用都返回 0，因为从未向 `total` 添加任何东西。'''
 stronger = '''
-Inside the function, `nums` is an ordinary `[]int`. Loop over it with `range` and add each value to `total` before the return.'''
+在函数内部，`nums` 是普通的 `[]int`。用 `range` 遍历它，并在返回前把每个值加到 `total`。'''
 
 [[exercises]]
 name = "strings1"
 path = "exercises/strings/strings1/main_test.go"
 mode = "test"
 hint = """
-Chain two strings helpers:
+串联两个 strings 辅助函数：
 
 return strings.ReplaceAll(strings.ToLower(s), " ", "-")
 """
 nudge = '''
-`slugify` returns its input unchanged, so the capitals and the spaces are both still there.'''
+`slugify` 原样返回输入，所以大写字母和空格都还在。'''
 stronger = '''
-Two `strings` helpers do this: one lowercases a string and one replaces every match of a substring. Apply both and return the result, and remember to import `strings`.'''
+两个 `strings` 辅助函数可以做到：一个把字符串转为小写，另一个替换子串的每个匹配项。应用两者并返回结果，记得导入 `strings`。'''
 
 [[exercises]]
 name = "strings2"
 path = "exercises/strings/strings2/main_test.go"
 mode = "test"
 hint = """
-len counts bytes; count runes instead:
+len 计算字节数；应改为计算 rune 数：
 
 return utf8.RuneCountInString(s)
 """
 nudge = '''
-`accented: want 5, got 6`: `len(s)` counts bytes, and `é` takes two bytes in UTF-8. The CJK case is worse because each character takes three.'''
+`accented: want 5, got 6`：`len(s)` 计算字节数，而 `é` 在 UTF-8 中占两个字节。CJK 情况更糟，因为每个字符占三个字节。'''
 stronger = '''
-Count runes instead of bytes. The `unicode/utf8` package has a function that counts runes in a string, and a `for range` loop over a string also steps one rune at a time.'''
+计算 rune 数而不是字节数。`unicode/utf8` 包有一个计算字符串中 rune 数的函数，而对字符串使用 `for range` 循环也会一次步进一个 rune。'''
 
 [[exercises]]
 name = "arrays1"
 path = "exercises/arrays/arrays1/main_test.go"
 mode = "test"
 hint = """
-Arrays use zero-based indexing."""
+数组使用从零开始的索引。"""
 nudge = '''
-`expected operand, found ']'`: `colors[]` has no index inside the brackets.'''
+`expected operand, found ']'`：`colors[]` 的方括号里没有索引。'''
 stronger = '''
-Put an index in each pair of brackets. Indexes start at 0, so for a 3-element array the first index is 0 and the last is one less than the length.'''
+在每一对方括号中放入一个索引。索引从 0 开始，所以对于 3 个元素的数组，第一个索引是 0，最后一个是长度减一。'''
 
 [[exercises]]
 name = "arrays2"
 path = "exercises/arrays/arrays2/main.go"
 mode = "compile"
 hint = """
-Unlike languages like Python or Ruby, Go does not allow arrays with mixed data types."""
+与 Python 或 Ruby 等语言不同，Go 不允许混合数据类型的数组。"""
 nudge = '''
-`cannot use 10 ... as string value`: the array is declared `[4]string`, so every element must be a string, and `10` is an int.'''
+`cannot use 10 ... as string value`：数组声明为 `[4]string`，所以每个元素都必须是字符串，而 `10` 是 int。'''
 stronger = '''
-Arrays in Go hold one type only. Make the fourth element a string: quote it, or replace it with another name.'''
+Go 中的数组只能存放一种类型。让第四个元素成为字符串：给它加引号，或者用另一个名字替换它。'''
 
 [[exercises]]
 name = "slices1"
 path = "exercises/slices/slices1/main.go"
 mode = "compile"
 hint = """
-Slices can be created with the `make` function and must have a specified type."""
+切片可以用 `make` 函数创建，并且必须指定类型。"""
 nudge = '''
-`unexpected comma, expected expression`: `make` was called with nothing before the first comma. Its first argument has to be the type to build.'''
+`unexpected comma, expected expression`：调用 `make` 时第一个逗号前什么都没有。它的第一个参数必须是要构建的类型。'''
 stronger = '''
-Pass a slice type such as `[]int` as the first argument to `make`. The two numbers after it are the length and the capacity.'''
+把切片类型（如 `[]int`）作为 `make` 的第一个参数传入。后面的两个数字是长度和容量。'''
 
 [[exercises]]
 name = "slices2"
 path = "exercises/slices/slices2/main_test.go"
 mode = "test"
 hint = """
-Slices can be created from arrays using the [low:high] syntax."""
+切片可以通过 [low:high] 语法从数组创建。"""
 nudge = '''
-`expected operand, found ']'`: `names[]` is a slice expression with no bounds in it.'''
+`expected operand, found ']'`：`names[]` 是一个没有边界的切片表达式。'''
 stronger = '''
-Use `[low:high]`. `low` is included and `high` isn't, so to get the last two elements of a 4-element array, start at index 2 and stop at the length.'''
+使用 `[low:high]`。`low` 包含在内，`high` 不包含，所以要得到 4 元素数组的最后两个元素，从索引 2 开始，到长度结束。'''
 
 [[exercises]]
 name = "slices3"
 path = "exercises/slices/slices3/main_test.go"
 mode = "test"
 hint = """
-Use the `append` function to add elements to an existing slice.
-Check the output after adding some elements.
+使用 `append` 函数向现有切片添加元素。
+添加一些元素后检查输出。
 
-For more on the `append` function, refer to: https://go.dev/ref/spec#Appending_and_copying_slices"""
+有关 `append` 函数的更多信息，请参考：https://go.dev/ref/spec#Appending_and_copying_slices"""
 nudge = '''
-`not enough arguments for append()`: `append` needs to know which slice to add to, and what to add.'''
+`not enough arguments for append()`：`append` 需要知道要添加到哪个切片，以及要添加什么。'''
 stronger = '''
-The first argument to `append` is the existing slice and the rest are the new elements. Return what `append` gives back.'''
+`append` 的第一个参数是现有切片，其余是新元素。返回 `append` 返回的结果。'''
 
 [[exercises]]
 name = "slices4"
 path = "exercises/slices/slices4/main_test.go"
 mode = "test"
 hint = """
-Check the slice indices to ensure they fall within the bounds of the names slice.
+检查切片索引，确保它们落在 names 切片的边界内。
 
-For more information: https://go.dev/ref/spec#Appending_and_copying_slices"""
+更多信息：https://go.dev/ref/spec#Appending_and_copying_slices"""
 nudge = '''
-Two problems. `names[3]` is the last element, not the first. `names[5:10]` panics with `slice bounds out of range [:10] with capacity 4` because the slice only has 4 elements.'''
+有两个问题。`names[3]` 是最后一个元素，不是第一个。`names[5:10]` 会 panic，报错 `slice bounds out of range [:10] with capacity 4`，因为切片只有 4 个元素。'''
 stronger = '''
-Indexes run from 0 to 3. Fix the single index in the first test, then choose `[low:high]` bounds in the other two: `high` is excluded and can be at most 4.'''
+索引范围从 0 到 3。修复第一个测试中的单个索引，然后在另外两个测试中选择 `[low:high]` 边界：`high` 不包含在内，且最大为 4。'''
 
 [[exercises]]
 name = "loops1"
 path = "exercises/loops/loops1/main_test.go"
 mode = "test"
 hint = """
-The loop condition decides the last value of i. Should n itself be included?"""
+循环条件决定 i 的最后一个值。n 本身是否应该包含在内？"""
 nudge = '''
-`sumTo(4) = 6, want 10`: 6 is 1+2+3, so the loop ran for every number except the last one.'''
+`sumTo(4) = 6, want 10`：6 是 1+2+3，所以循环跑了除最后一个数之外的每个数字。'''
 stronger = '''
-Look at the condition in the `for` line. `i < n` stops before `i` reaches `n`. Change the comparison so the loop also runs when `i` equals `n`.'''
+查看 `for` 行中的条件。`i < n` 在 `i` 到达 `n` 之前就停止了。改变比较方式，让循环在 `i` 等于 `n` 时也执行。'''
 
 [[exercises]]
 name = "loops2"
 path = "exercises/loops/loops2/main_test.go"
 mode = "test"
 hint = """
-Go's while loop is a for with only a condition: for n > 1 { ... }"""
+Go 的 while 循环就是一个只带条件的 for 循环：for n > 1 { ... }"""
 nudge = '''
-`halvings(2) = 0, want 1`: nothing changes `steps`, so every call returns 0. The function needs a loop.'''
+`halvings(2) = 0, want 1`：没有任何代码修改 `steps`，所以每次调用都返回 0。这个函数需要一个循环。'''
 stronger = '''
-Replace the FIXME with `for n > 1 { ... }`. Inside it, halve `n` with `n /= 2` and add one to `steps`. The loop stops by itself once the condition is false.'''
+把 FIXME 替换为 `for n > 1 { ... }`。在循环体内用 `n /= 2` 将 `n` 减半，并给 `steps` 加一。条件变为假时循环会自动停止。'''
 
 [[exercises]]
 name = "loops3"
 path = "exercises/loops/loops3/main_test.go"
 mode = "test"
 hint = """
-continue jumps to the next iteration; break leaves the loop."""
+continue 跳到下一次迭代；break 离开循环。"""
 nudge = '''
-`sumUntilNegative([3 0 4 -1 100]) = 106, want 7`: the loop added every number, including the -1 and the 100 after it.'''
+`sumUntilNegative([3 0 4 -1 100]) = 106, want 7`：循环把每个数字都加上了，包括 -1 以及它后面的 100。'''
 stronger = '''
-Before the `total +=` line, add two `if` checks: one that skips the rest of this iteration when the number is 0 (`continue`), and one that leaves the loop when it is negative (`break`).'''
+在 `total +=` 这一行之前添加两个 `if` 判断：一个在数字为 0 时跳过本次迭代的剩余部分（`continue`），另一个在数字为负数时离开循环（`break`）。'''
 
 [[exercises]]
 name = "maps1"
 path = "exercises/maps/maps1/main.go"
 mode = "compile"
 hint = """
-Maps have types for both keys and values.
+映射的键和值都有类型。
 
-Define these types to make the code compile.
+定义这些类型以使代码编译通过。
 
-Indexing in maps is similar to setting values.
+映射中的索引与设置值类似。
 
-Check the spec for more info: https://go.dev/ref/spec#Map_types"""
+更多信息请查看规范：https://go.dev/ref/spec#Map_types"""
 nudge = '''
-`unexpected ), expected [`: `make(map)` doesn't say what the map holds. A map type always names its key type and its value type.'''
+`unexpected ), expected [`：`make(map)` 没有说明映射里存放什么。映射类型总是要写明键类型和值类型。'''
 stronger = '''
-Write the full map type inside `make`: names are strings and ages are ints. Then put the lookup keys inside the empty `m[]` brackets in the `Printf`.'''
+在 `make` 中写出完整的映射类型：名字是字符串，年龄是整数。然后在 `Printf` 里把查找键放入空的 `m[]` 方括号中。'''
 
 [[exercises]]
 name = "maps2"
 path = "exercises/maps/maps2/main_test.go"
 mode = "test"
 hint = """
-Similar to `maps1`, but you can initialize a new map in the same line using a different syntax."""
+与 `maps1` 类似，但你可以使用不同的语法在同一行初始化一个新映射。"""
 nudge = '''
-`expected '[', found '{'`: `map{}` is missing its key and value types. A map literal needs the full type before the braces.'''
+`expected '[', found '{'`：`map{}` 缺少键和值类型。映射字面量需要在花括号前写出完整类型。'''
 stronger = '''
-Write the map type from the function's return type before the `{`, and add the two `key: value` pairs from the FIXME inside the braces.'''
+在 `{` 之前写出函数返回类型中的映射类型，并在花括号内添加 FIXME 里的两个 `key: value` 键值对。'''
 
 [[exercises]]
 name = "maps3"
 path = "exercises/maps/maps3/main_test.go"
 mode = "test"
 hint = """
-Verify that the keys used to access map values match the keys defined in the phoneBook map."""
+验证用于访问映射值的键与 phoneBook 映射中定义的键一致。"""
 nudge = '''
-Three tests fail. Looking up a key that isn't in a map gives the zero value (`""`) rather than an error, so the first lookup misspells a name, Laura is never added, and nothing is ever removed.'''
+三个测试失败。查找映射中不存在的键会得到零值（`""`）而不是错误，所以第一次查找拼错了名字，Laura 从未被添加，也没有任何内容被删除。'''
 stronger = '''
-Fix the spelling of the first key. In the second test, add a "Laura" entry before the lookup line. In the third, use the built-in that removes a key from a map before `len` is called.'''
+修正第一个键的拼写。在第二个测试中，在查找那一行之前添加一个 "Laura" 条目。在第三个测试中，在调用 `len` 之前使用从映射中删除键的内置函数。'''
 
 [[exercises]]
 name = "range1"
 path = "exercises/range/range1/main.go"
 mode = "compile"
 hint = """
-Use the `range` keyword to iterate over collections like arrays, slices, and maps."""
+使用 `range` 关键字遍历数组、切片和映射等集合。"""
 nudge = '''
-`unexpected {, expected expression`: `for _, v := {` has nothing to loop over. `range` and the collection are missing.'''
+`unexpected {, expected expression`：`for _, v := {` 没有可遍历的对象。缺少 `range` 和集合。'''
 stronger = '''
-After `:=`, write the `range` keyword and then the slice to iterate. The blank `_` already throws away the index.'''
+在 `:=` 之后，写出 `range` 关键字，然后写上要遍历的切片。空标识符 `_` 已经丢弃了索引。'''
 
 [[exercises]]
 name = "range2"
 path = "exercises/range/range2/main.go"
 mode = "compile"
 hint = """
-Use the `range` keyword to iterate over map values. Unlike arrays and slices, maps are iterated over by keys and values."""
+使用 `range` 关键字遍历映射的值。与数组和切片不同，映射按键和值进行遍历。"""
 nudge = '''
-`unexpected :=, expected expression`: the loop has no variables on the left of `:=` and nothing to range over on the right.'''
+`unexpected :=, expected expression`：循环在 `:=` 左侧没有变量，在右侧也没有可遍历的对象。'''
 stronger = '''
-Ranging over a map gives a key and a value on each iteration. Name them to match what the `Printf` uses, and range over `phoneBook`.'''
+遍历映射时每次迭代会得到一个键和一个值。为它们命名以匹配 `Printf` 中使用的变量，并遍历 `phoneBook`。'''
 
 [[exercises]]
 name = "range3"
 path = "exercises/range/range3/main_test.go"
 mode = "test"
 hint = """
-Use a `for` loop with `range` to check if each number is even and append it to the `evenNumbers` slice."""
+使用带 `range` 的 `for` 循环检查每个数字是否为偶数，并将其追加到 `evenNumbers` 切片中。"""
 nudge = '''
-`got []`: the loop runs, but it neither looks at the numbers nor adds anything to `evenNumbers`.'''
+`got []`：循环在运行，但它既没有检查这些数字，也没有向 `evenNumbers` 添加任何内容。'''
 stronger = '''
-Have the `range` clause give you each value. Inside the loop, test whether it's even with `%`, and when it is, add it to the slice with `append`.'''
+让 `range` 子句给出每个值。在循环内，用 `%` 判断它是否为偶数，如果是，就用 `append` 将其添加到切片中。'''
 
 [[exercises]]
 name = "structs1"
 path = "exercises/structs/structs1/main_test.go"
 mode = "test"
 hint = """
-Structs are created using the `type structName struct {}` syntax.
-Fields inside the brackets must have their types declared along with their names."""
+结构体使用 `type structName struct {}` 语法创建。
+花括号内的字段必须同时声明名称和类型。"""
 nudge = '''
-`unknown field name in struct literal of type Person`: `Person` is an empty struct, so `name` and `age` don't exist on it.'''
+`unknown field name in struct literal of type Person`：`Person` 是一个空结构体，所以它上面不存在 `name` 和 `age`。'''
 stronger = '''
-Declare the two fields inside the struct braces, each with a name and a type. Their names must match the ones the test uses.'''
+在结构体花括号内声明这两个字段，每个字段都要有名称和类型。它们的名称必须与测试中使用的名称一致。'''
 
 [[exercises]]
 name = "structs2"
 path = "exercises/structs/structs2/main_test.go"
 mode = "test"
 hint = """
-Embedding a struct is done using just the struct name.
+嵌入结构体只需使用结构体名称。
 
-After embedding, fields can be accessed directly through the base struct without specifying the full path, but you can if needed."""
+嵌入后，可以直接通过外层结构体访问字段，而无需指定完整路径；不过如有需要，也可以写完整路径。"""
 nudge = '''
-`undefined: ContactDetails`: the test builds a `ContactDetails` and reads `person.phone`, but that struct doesn't exist and `Person` has no `phone` field.'''
+`undefined: ContactDetails`：测试构建了一个 `ContactDetails` 并读取 `person.phone`，但该结构体不存在，而且 `Person` 也没有 `phone` 字段。'''
 stronger = '''
-Declare a `ContactDetails` struct with a `phone` field. Then embed it in `Person` by writing only the type name, with no field name, so its fields are promoted.'''
+声明一个带有 `phone` 字段的 `ContactDetails` 结构体。然后通过在 `Person` 中只写类型名（不写字段名）来嵌入它，这样它的字段会被提升。'''
 
 [[exercises]]
 name = "structs3"
 path = "exercises/structs/structs3/main_test.go"
 mode = "test"
 hint = """
-Add a function to a struct by defining it as follows:
+按如下方式定义，为结构体添加一个函数：
 
 func (s *StructHere) doSomething() {
 
 }
 """
 nudge = '''
-`person.FullName undefined`: the test calls a method that hasn't been defined on `Person`.'''
+`person.FullName undefined`：测试调用了尚未在 `Person` 上定义的方法。'''
 stronger = '''
-Write a method with a `Person` receiver, named `FullName`, that returns a string. Join the two name fields with exactly one space; `+` or `fmt.Sprintf` both work.'''
+编写一个接收者为 `Person`、名为 `FullName` 并返回字符串的方法。用恰好一个空格连接两个姓名字段；`+` 或 `fmt.Sprintf` 都可以。'''
 
 [[exercises]]
 name = "pointers1"
 path = "exercises/pointers/pointers1/main_test.go"
 mode = "test"
 hint = """
-Dereference with * to write through the pointer:
+使用 * 解引用以通过指针写入：
 
 *p = *p * 2
 """
 nudge = '''
-`want 42, got 21`: `double` receives the address of `n` but never writes through it, so the caller's value is unchanged.'''
+`want 42, got 21`：`double` 接收到 `n` 的地址，但从未通过它写入，所以调用方的值保持不变。'''
 stronger = '''
-Inside `double`, `p` is the address and `*p` is the value stored there. Assign twice the current value back through `*p`.'''
+在 `double` 内部，`p` 是地址，`*p` 是存储在那里的值。通过 `*p` 将当前值的两倍写回去。'''
 
 [[exercises]]
 name = "pointers2"
 path = "exercises/pointers/pointers2/main_test.go"
 mode = "test"
 hint = """
-Go auto-dereferences a struct pointer for field access:
+Go 在访问字段时会自动解引用结构体指针：
 
 a.Balance += amount
 """
 nudge = '''
-`want 150, got 100`: `deposit` is given a pointer to the account but never touches its balance.'''
+`want 150, got 100`：`deposit` 获得了指向账户的指针，但从未修改它的余额。'''
 stronger = '''
-Go dereferences struct pointers automatically when you access a field. Add `amount` to the `Balance` field of `a` inside `deposit`.'''
+访问字段时 Go 会自动解引用结构体指针。在 `deposit` 内部将 `amount` 加到 `a` 的 `Balance` 字段上。'''
 
 [[exercises]]
 name = "pointers3"
 path = "exercises/pointers/pointers3/main_test.go"
 mode = "test"
 hint = """
-Increment the field through the pointer receiver:
+通过指针接收者递增该字段：
 
 c.N++
 """
 nudge = '''
-`pointer should mutate caller; want 1, got 0`: `incPointer` has an empty body. The value version passing is expected, because it only changes a copy.'''
+`pointer should mutate caller; want 1, got 0`：`incPointer` 的函数体为空。值接收者版本能通过是意料之中的，因为它只修改了一个副本。'''
 stronger = '''
-In `incPointer`, increment the `N` field of `c`. Since `c` is a pointer, the change reaches the caller's struct. `incValue` shows the same operation.'''
+在 `incPointer` 中，递增 `c` 的 `N` 字段。由于 `c` 是指针，这一修改会作用到调用方的结构体。`incValue` 展示了相同的操作。'''
 
 [[exercises]]
 name = "methods1"
 path = "exercises/methods/methods1/main_test.go"
 mode = "test"
 hint = """
-Value receiver reads; pointer receiver mutates:
+值接收者用于读取；指针接收者用于修改：
 
 func (r Rectangle) Area() float64 { return r.Width * r.Height }
 func (r *Rectangle) Scale(f float64) { r.Width *= f; r.Height *= f }
 """
 nudge = '''
-`Area` returns 0, and `Scale` leaves the rectangle at 3x4. Neither method uses its receiver yet.'''
+`Area` 返回 0，而 `Scale` 让矩形保持 3x4。两个方法目前都没有使用它们的接收者。'''
 stronger = '''
-In `Area`, return the product of the receiver's two sides. In `Scale`, multiply each side by `factor` through the pointer receiver so the original rectangle changes.'''
+在 `Area` 中，返回接收者两条边的乘积。在 `Scale` 中，通过指针接收者将每条边乘以 `factor`，从而修改原始矩形。'''
 
 [[exercises]]
 name = "methods2"
 path = "exercises/methods/methods2/main_test.go"
 mode = "test"
 hint = """
-Convert the named type to its underlying type for arithmetic:
+进行算术运算前，将命名类型转换为其底层类型：
 
 return float64(c)*9/5 + 32
 """
 nudge = '''
-`100C: want 212F, got 0`: the method body is just `return 0`.'''
+`100C: want 212F, got 0`：方法体只有 `return 0`。'''
 stronger = '''
-`c` has type `Celsius`, so convert it to `float64` before doing arithmetic. Then apply the formula from the doc comment and return the result.'''
+`c` 的类型是 `Celsius`，因此在进行算术运算前先将其转换为 `float64`。然后应用文档注释中的公式并返回结果。'''
 
 [[exercises]]
 name = "interfaces1"
 path = "exercises/interfaces/interfaces1/main_test.go"
 mode = "test"
 hint = """
-Add an Area method to each type — no implements keyword needed:
+为每个类型添加一个 Area 方法——不需要 implements 关键字：
 
 func (r Rectangle) Area() float64 { return r.W * r.H }
 func (c Circle) Area() float64    { return math.Pi * c.R * c.R }
 """
 nudge = '''
-`Rectangle does not implement Shape (missing method Area)`: to satisfy `Shape`, a type needs an `Area() float64` method, and neither type has one.'''
+`Rectangle does not implement Shape (missing method Area)`：要满足 `Shape`，类型需要一个 `Area() float64` 方法，而这两个类型都没有。'''
 stronger = '''
-Write one `Area` method for each type, with exactly the signature in the interface. A rectangle multiplies its sides; a circle uses `math.Pi` and its radius.'''
+为每个类型编写一个 `Area` 方法，签名与接口中的完全一致。矩形将两条边相乘；圆使用 `math.Pi` 和它的半径。'''
 
 [[exercises]]
 name = "interfaces2"
 path = "exercises/interfaces/interfaces2/main_test.go"
 mode = "test"
 hint = """
-Implement String() string to satisfy fmt.Stringer:
+实现 String() string 以满足 fmt.Stringer：
 
 func (p Point) String() string { return fmt.Sprintf("(%d, %d)", p.X, p.Y) }
 """
 nudge = '''
-`Point does not implement fmt.Stringer (missing method String)`: the compile-time check needs a `String() string` method on `Point`.'''
+`Point does not implement fmt.Stringer (missing method String)`：编译期检查需要 `Point` 上有 `String() string` 方法。'''
 stronger = '''
-Add a `String` method with a value receiver that formats the coordinates as `(X, Y)`. `fmt.Sprintf` builds the string, and `%v` will use your method from then on.'''
+添加一个值接收者的 `String` 方法，将坐标格式化为 `(X, Y)`。`fmt.Sprintf` 用于构建字符串，此后 `%v` 将使用你的方法。'''
 
 [[exercises]]
 name = "interfaces3"
 path = "exercises/interfaces/interfaces3/main_test.go"
 mode = "test"
 hint = """
-Type switch extracts the concrete type (import "fmt"):
+类型 switch 用于提取具体类型（import "fmt"）：
 
 switch x := v.(type) {
 case int:    return fmt.Sprintf("int: %d", x)
@@ -603,342 +603,342 @@ default:     return "unknown"
 }
 """
 nudge = '''
-All three cases come back as `""`: `describe` never inspects the dynamic type of `v`.'''
+三种情况都返回 `""`：`describe` 从未检查 `v` 的动态类型。'''
 stronger = '''
-Use a type switch, `switch x := v.(type)`, with an `int` case, a `string` case and a `default`. Format each with `fmt` (add the import) to match the test's expected strings.'''
+使用类型 switch，`switch x := v.(type)`，包含 `int` 分支、`string` 分支和 `default`。用 `fmt`（添加导入）格式化每个结果，以匹配测试期望的字符串。'''
 
 [[exercises]]
 name = "interfaces4"
 path = "exercises/interfaces/interfaces4/main_test.go"
 mode = "test"
 hint = """
-Implement both methods on *Buffer to satisfy the embedded interface:
+在 *Buffer 上实现两个方法以满足嵌入的接口：
 
 func (b *Buffer) Read() string   { return b.data }
 func (b *Buffer) Write(s string) { b.data += s }
 """
 nudge = '''
-`*Buffer does not implement ReadWriter (missing method Read)`: `ReadWriter` embeds `Reader` and `Writer`, so `*Buffer` needs both of their methods.'''
+`*Buffer does not implement ReadWriter (missing method Read)`：`ReadWriter` 嵌入了 `Reader` 和 `Writer`，所以 `*Buffer` 需要它们两个的方法。'''
 stronger = '''
-Add `Read` and `Write` with `*Buffer` as the receiver, so `Write` can change `data`. `Write` appends to the stored string, and `Read` returns it.'''
+添加以 `*Buffer` 为接收者的 `Read` 和 `Write`，这样 `Write` 才能修改 `data`。`Write` 向存储的字符串追加内容，`Read` 返回它。'''
 
 [[exercises]]
 name = "enums1"
 path = "exercises/enums/enums1/main_test.go"
 mode = "test"
 hint = """
-After the first iota line, list the rest and iota increments automatically:
+在第一行 iota 之后列出其余项，iota 会自动递增：
 
 const ( Sunday Weekday = iota; Monday; Tuesday; Wednesday; Thursday; Friday; Saturday )
 """
 nudge = '''
-`undefined: Monday` and `undefined: Saturday`: the const block declares only `Sunday`.'''
+`undefined: Monday` 和 `undefined: Saturday`：const 块只声明了 `Sunday`。'''
 stronger = '''
-List the other six days on their own lines inside the same `const (...)` block. A line with only a name reuses the type and `iota` expression of the line above, so each one counts up.'''
+在同一个 `const (...)` 块内将其余六天分行列出。只有名称的行会复用上一行的类型和 `iota` 表达式，因此每个值都会递增。'''
 
 [[exercises]]
 name = "enums2"
 path = "exercises/enums/enums2/main_test.go"
 mode = "test"
 hint = """
-Switch on the receiver:
+对接收者进行 switch：
 
 switch c { case Red: return "Red"; case Green: return "Green"; case Blue: return "Blue"; default: return "Unknown" }
 """
 nudge = '''
-`Color(0).String() = ""`: the method returns an empty string whatever the color.'''
+`Color(0).String() = ""`：无论什么颜色，该方法都返回空字符串。'''
 stronger = '''
-Use a `switch` on the receiver `c`, with one case per constant returning its name. Add a `default` for values outside the three constants.'''
+对接收者 `c` 使用 `switch`，每个常量一个 case，返回其名称。为三个常量之外的值添加一个 `default`。'''
 
 [[exercises]]
 name = "anonymous_functions1"
 path = "exercises/anonymous_functions/anonymous_functions1/main.go"
 mode = "compile"
 hint = """
-The function needs a string to print."""
+这个函数需要一个字符串来打印。"""
 nudge = '''
-`not enough arguments in call to func(name string)`: the function literal is called straight away with `()`, but it takes a `string`.'''
+`not enough arguments in call to func(name string)`：函数字面量直接用 `()` 调用，但它接受一个 `string` 参数。'''
 stronger = '''
-The trailing `()` is the call. Put a string argument inside it.'''
+末尾的 `()` 是调用。在括号里放一个字符串参数。'''
 
 [[exercises]]
 name = "anonymous_functions2"
 path = "exercises/anonymous_functions/anonymous_functions2/main.go"
 mode = "compile"
 hint = """
-You should call the function with a parameter."""
+你应该带一个参数调用该函数。"""
 nudge = '''
-`cannot use func() {…} ... as func(name string) value`: `sayBye` is declared as taking a name, but the function literal assigned to it takes nothing, and `n` is undefined.'''
+`cannot use func() {…} ... as func(name string) value`：`sayBye` 声明为接受一个名字参数，但赋给它的函数字面量不接受任何参数，并且 `n` 未定义。'''
 stronger = '''
-Give the function literal the same parameter as the declared type, and use that parameter in the `Printf`. Then call `sayBye` with a name so it's no longer unused.'''
+让函数字面量拥有与声明类型相同的参数，并在 `Printf` 中使用该参数。然后用一个名字调用 `sayBye`，这样它就不再是未使用的。'''
 
 [[exercises]]
 name = "anonymous_functions3"
 path = "exercises/anonymous_functions/anonymous_functions3/main.go"
 mode = "compile"
 hint = """
-1 - The `updateStatus()` function should return an order status index like `orderStatus[index]`.
-2 - You may need to call `anonymous_func` once more."""
+1 - `updateStatus()` 函数应返回类似 `orderStatus[index]` 的订单状态索引。
+2 - 你可能需要再调用一次 `anonymous_func`。"""
 nudge = '''
-`declared and not used: orderStatus`: the closure counts with `index` but never looks up the map, so it always returns the placeholder string.'''
+`declared and not used: orderStatus`：闭包用 `index` 计数，但从未查找该映射，所以它总是返回占位字符串。'''
 stronger = '''
-Have the closure return `orderStatus` at the current `index`. Then count the calls in `main`: the status has to reach "DONE", which is key 3.'''
+让闭包返回当前 `index` 处的 `orderStatus`。然后数一下 `main` 中的调用次数：状态必须达到 "DONE"，即键 3。'''
 
 [[exercises]]
 name = "defer1"
 path = "exercises/defer/defer1/main_test.go"
 mode = "test"
 hint = """
-Defers run LIFO. With a named return seq, deferred appends mutate it:
+defer 按后进先出（LIFO）顺序执行。对于命名返回值 seq，延迟执行的 append 会修改它：
 
 defer func() { seq = append(seq, 1) }()
 defer func() { seq = append(seq, 2) }()
-defer func() { seq = append(seq, 3) }()  // runs first -> [3,2,1]
+defer func() { seq = append(seq, 3) }()  // 最先运行 -> [3,2,1]
 """
 nudge = '''
-`want [3 2 1], got []`: `order` returns without deferring anything, so `seq` stays empty.'''
+`want [3 2 1], got []`：`order` 返回时没有延迟执行任何操作，所以 `seq` 保持为空。'''
 stronger = '''
-Defer three function literals that append 1, then 2, then 3 to `seq`. Because `seq` is a named result, appends that run after `return` still change the returned value, and deferred calls run in reverse order.'''
+延迟执行三个函数字面量，依次向 `seq` 追加 1、2、3。由于 `seq` 是命名返回值，在 `return` 之后运行的 append 仍会修改返回值，并且 deferred 调用按相反顺序执行。'''
 
 [[exercises]]
 name = "defer2"
 path = "exercises/defer/defer2/main_test.go"
 mode = "test"
 hint = """
-Defer the cleanup at the top so it runs on every return:
+在开头延迟执行清理操作，使其在每次返回时都会运行：
 
 defer r.Close()
 """
 nudge = '''
-`resource not closed` on both paths: nothing in `process` ever calls `Close`.'''
+两条路径上都出现 `resource not closed`：`process` 中没有任何地方调用 `Close`。'''
 stronger = '''
-Under the FIXME at the top of `process`, defer the call to `r`'s `Close` method. A deferred call runs on every return, so both the early and the normal path close the resource.'''
+在 `process` 顶部的 FIXME 下方，延迟执行对 `r` 的 `Close` 方法的调用。延迟调用会在每次返回时运行，因此提前返回和正常返回两条路径都会关闭资源。'''
 
 [[exercises]]
 name = "errors1"
 path = "exercises/errors/errors1/main_test.go"
 mode = "test"
 hint = """
-Errors are values. Return them, do not throw them.
+错误是值。应当返回错误，而不是抛出错误。
 
-Import "errors" and return errors.New("...") when b == 0.
-Check the result at the call site with `if err != nil`.
+导入 "errors"，并在 b == 0 时返回 errors.New("...")。
+在调用点用 `if err != nil` 检查结果。
 """
 nudge = '''
-`expected an error when dividing by zero`: the zero branch returns `nil` as its error, which tells the caller everything went fine.'''
+`expected an error when dividing by zero`：零值分支把 `nil` 作为错误返回，这等于告诉调用方一切正常。'''
 stronger = '''
-In the `b == 0` branch, return a non-nil error as the second value, created with the `errors` package (add the import).'''
+在 `b == 0` 分支中，用 `errors` 包创建一个非 nil 错误作为第二个返回值（记得添加导入）。'''
 
 [[exercises]]
 name = "errors2"
 path = "exercises/errors/errors2/main_test.go"
 mode = "test"
 hint = """
-The %w verb wraps an error so errors.Is can unwrap and match it.
+%w 动词会包装错误，使 errors.Is 能够解包并匹配它。
 
 fmt.Errorf("lookup %q: %w", id, ErrNotFound)
 """
 nudge = '''
-`expected the error to wrap ErrNotFound, got lookup failed`: the error is new text with no link to the sentinel, so `errors.Is` can't find it.'''
+`expected the error to wrap ErrNotFound, got lookup failed`：这个错误只是新的文本，与哨兵错误没有关联，所以 `errors.Is` 找不到它。'''
 stronger = '''
-Pass `ErrNotFound` to the `fmt.Errorf` call and refer to it with the verb that wraps errors, not the one that only formats them.'''
+把 `ErrNotFound` 传给 `fmt.Errorf` 调用，并使用能包装错误的动词来引用它，而不是只用它来格式化的动词。'''
 
 [[exercises]]
 name = "errors3"
 path = "exercises/errors/errors3/main_test.go"
 mode = "test"
 hint = """
-Any type with an Error() string method satisfies the error interface.
+任何拥有 Error() string 方法的类型都满足 error 接口。
 
-Build the message from e.Field, e.g. fmt.Sprintf("%s is required", e.Field).
-errors.As walks the wrap chain to find a *ValidationError.
+根据 e.Field 构造消息，例如 fmt.Sprintf("%s is required", e.Field)。
+errors.As 会沿着包装链查找 *ValidationError。
 """
 nudge = '''
-`want message "name is required", got ""`: `errors.As` finds the `*ValidationError`, but its `Error` method returns an empty string.'''
+`want message "name is required", got ""`：`errors.As` 找到了 `*ValidationError`，但它的 `Error` 方法返回空字符串。'''
 stronger = '''
-Build the message in `Error` from `e.Field` plus the fixed suffix the test expects. `fmt.Sprintf` with `%s` does it.'''
+在 `Error` 中根据 `e.Field` 加上测试期望的固定后缀来构造消息。使用带 `%s` 的 `fmt.Sprintf` 即可。'''
 
 [[exercises]]
 name = "errors4"
 path = "exercises/errors/errors4/main_test.go"
 mode = "test"
 hint = """
-recover() only works inside a deferred function.
+recover() 只有在被 defer 的函数内部才有效。
 
 defer func() { if r := recover(); r != nil { err = fmt.Errorf("recovered: %v", r) } }()
-A named return value (err) can be set from inside the deferred func.
+具名返回值（err）可以在 defer 的函数内部被设置。
 """
 nudge = '''
-`panic: boom`: the panic in `fn` goes straight through `safeRun`. Nothing recovers it, so the test crashes.'''
+`panic: boom`：`fn` 中的 panic 直接穿过了 `safeRun`。没有任何地方恢复它，所以测试崩溃了。'''
 stronger = '''
-`recover` only works when called from a deferred function. At the top of `safeRun`, defer a closure that calls `recover()` and, when it gets a non-nil value, sets the named result `err`.'''
+`recover` 只有在被 defer 的函数中调用时才有效。在 `safeRun` 顶部 defer 一个闭包，在其中调用 `recover()`，并在得到非 nil 值时设置具名结果 `err`。'''
 
 [[exercises]]
 name = "errors5"
 path = "exercises/errors/errors5/main_test.go"
 mode = "test"
 hint = """
-errors.Join bundles many errors; errors.Is matches any of them:
+errors.Join 可以捆绑多个错误；errors.Is 能匹配其中任意一个：
 
 return errors.Join(errs...)
 """
 nudge = '''
-Both checks fail because `validatePassword` returns `nil` even after collecting errors in `errs`.'''
+两项检查都失败了，因为 `validatePassword` 即使在 `errs` 中收集了错误之后仍返回 `nil`。'''
 stronger = '''
-Replace the final `return nil` with the `errors` function that combines a list of errors into one. It returns nil by itself when the list is empty.'''
+把最后的 `return nil` 换成将错误列表合并为一个错误的 `errors` 函数。当列表为空时，它自身会返回 nil。'''
 
 [[exercises]]
 name = "errors6"
 path = "exercises/errors/errors6/main_test.go"
 mode = "test"
 hint = """
-errors.Is walks the whole wrap chain, but only through %w links. %v flattens the
-error to text and breaks the chain — change the middle Errorf to use %w.
+errors.Is 会遍历整个包装链，但只沿着 %w 链接。%v 会把
+错误展平为文本并打断链条 —— 把中间的 Errorf 改为使用 %w。
 """
 nudge = '''
-`errors.Is should reach ErrNotFound through the wrap chain`: the message contains "not found", but one layer turned the error into plain text, so the chain to the sentinel is broken.'''
+`errors.Is should reach ErrNotFound through the wrap chain`：消息中包含 "not found"，但某一层把错误变成了纯文本，因此通往哨兵错误的链条被打破了。'''
 stronger = '''
-Check the verb in each `fmt.Errorf`. The middle layer formats `level1` with a verb that copies only its text. Use the wrapping verb there, like the other two layers.'''
+检查每个 `fmt.Errorf` 中的动词。中间层用只复制其文本的动词格式化了 `level1`。在该处改用包装动词，就像另外两层那样。'''
 
 [[exercises]]
 name = "testing1"
 path = "exercises/testing/testing1/main_test.go"
 mode = "test"
 hint = """
-A test function takes a pointer to testing.T, not the struct itself."""
+测试函数接收的是 *testing.T 的指针，而不是结构体本身。"""
 nudge = '''
-`wrong signature for TestDouble, must be: func TestDouble(t *testing.T)`: `go test` found a function named like a test, but refused to run it because its parameter is the wrong type.'''
+`wrong signature for TestDouble, must be: func TestDouble(t *testing.T)`：`go test` 找到了一个名字像测试的函数，但因为它的参数类型不对而拒绝运行它。'''
 stronger = '''
-The error message spells out the signature `go test` wants. Compare it with the `func TestDouble` line: one character is missing from the parameter's type.'''
+错误消息明确写出了 `go test` 期望的签名。把它与 `func TestDouble` 这一行比较：参数类型中少了一个字符。'''
 
 [[exercises]]
 name = "testing2"
 path = "exercises/testing/testing2/main_test.go"
 mode = "test"
 hint = """
-t.Errorf marks the test as failed every time it runs. Only call it when the result is wrong."""
+每次运行时 t.Errorf 都会把测试标记为失败。只在结果不正确时才调用它。"""
 nudge = '''
-`abs(-3) = 3, want 3`: the result is right, yet the test failed. The message comes from a `t.Errorf` that runs whatever `got` is.'''
+`abs(-3) = 3, want 3`：结果是对的，但测试还是失败了。这条消息来自一个无论 `got` 是什么都会执行的 `t.Errorf`。'''
 stronger = '''
-Wrap the `t.Errorf` line in an `if` that is true only when `got` differs from the expected value. The message already names the input, the result, and the expected value, so keep it as it is.'''
+用 `if` 包裹 `t.Errorf` 这一行，使其仅在 `got` 与期望值不同时为真。消息里已经写明了输入、结果和期望值，所以保持不变即可。'''
 
 [[exercises]]
 name = "testing3"
 path = "exercises/testing/testing3/main_test.go"
 mode = "test"
 hint = """
-For the empty name, an error is the correct result. Fail when the error is not ErrEmptyName, using errors.Is."""
+对于空名字，返回错误才是正确结果。当错误不是 ErrEmptyName 时让测试失败，使用 errors.Is。"""
 nudge = '''
-`greet("") error: empty name`: greet did the right thing and returned its sentinel error, but the test treats any error as a failure.'''
+`greet("") error: empty name`：greet 做对了，返回了它的哨兵错误，但测试把任何错误都当作失败。'''
 stronger = '''
-Change the condition in TestGreetEmpty so it fails when `err` is not `ErrEmptyName`. Use `errors.Is` from the errors chapter. Also update the message so it says which error was expected.'''
+修改 TestGreetEmpty 中的条件，使其在 `err` 不是 `ErrEmptyName` 时失败。使用 errors 章节中的 `errors.Is`。同时更新消息，说明期望的是哪个错误。'''
 
 [[exercises]]
 name = "generics1"
 path = "exercises/generics/generics1/main.go"
 mode = "compile"
 hint = """
-Generic functions prevent code duplication by allowing the same function to handle different types.
+泛型函数通过让同一个函数能处理不同类型来避免代码重复。
 
-Types are defined using syntax like:
+类型使用如下语法定义：
 
 func FuncName[T any](value T) {
 
 }
 """
 nudge = '''
-`undefined: value`: in `print(value)`, Go reads `value` as a type with no parameter name. The function has to accept both a string and an int.'''
+`undefined: value`：在 `print(value)` 中，Go 把 `value` 当成了一个没有参数名的类型。这个函数必须同时接受 string 和 int。'''
 stronger = '''
-Give `print` a type parameter in square brackets after its name, constrained by `any`, and use it as the type of `value`.'''
+在 `print` 名字后面的方括号中为其添加受 `any` 约束的类型参数，并用它作为 `value` 的类型。'''
 
 [[exercises]]
 name = "generics2"
 path = "exercises/generics/generics2/main_test.go"
 mode = "test"
 hint = """
-Type mismatches in arithmetic operations are not allowed, but generics enable functions to handle different types while maintaining the same logic.
+算术运算中不允许类型不匹配，但泛型让函数能够保持相同逻辑的同时处理不同类型。
 
-In Go, type constraints can be declared. For this exercise, the `Number` interface is an example.
+在 Go 中，可以声明类型约束。对于本练习，`Number` 接口就是一个例子。
 
-Ensure you include the appropriate type signature.
+确保你写上了合适的类型签名。
 """
 nudge = '''
-`undefined: T` and `(no value) used as value`: `addNumbers` uses a type parameter it never declares, and it has no return type.'''
+`undefined: T` 和 `(no value) used as value`：`addNumbers` 使用了它从未声明的类型参数，而且它没有返回类型。'''
 stronger = '''
-Allow floats in the `Number` constraint as well, joined to `int` with `|`. Then declare `[T Number]` after the function name and return `T`.'''
+在 `Number` 约束中也允许浮点类型，用 `|` 与 `int` 连接。然后在函数名后声明 `[T Number]` 并返回 `T`。'''
 
 [[exercises]]
 name = "generics3"
 path = "exercises/generics/generics3/main_test.go"
 mode = "test"
 hint = """
-Push appends; Pop guards the empty case:
+Push 负责追加；Pop 负责处理空栈的情况：
 
 func (s *Stack[T]) Push(x T) { s.items = append(s.items, x) }
-// Pop: if len(s.items)==0 return zero,false; else take the last, shrink, return it,true"""
+// Pop：若 len(s.items)==0 返回零值和 false；否则取出最后一个、缩短切片、返回该值,true"""
 nudge = '''
-`want len 3, got 0`: `Push` does nothing, so the stack stays empty and every `Pop` reports false.'''
+`want len 3, got 0`：`Push` 什么也没做，所以栈一直是空的，每次 `Pop` 都返回 false。'''
 stronger = '''
-In `Push`, append `x` to `s.items`. In `Pop`, return the zero value and false when the stack is empty; otherwise take the last item, shrink the slice by one, and return the item with true.'''
+在 `Push` 中，把 `x` 追加到 `s.items`。在 `Pop` 中，栈为空时返回零值和 false；否则取出最后一个元素，把切片缩短一个元素，并返回该元素和 true。'''
 
 [[exercises]]
 name = "generics4"
 path = "exercises/generics/generics4/main_test.go"
 mode = "test"
 hint = """
-Fold left over the slice:
+对切片进行左折叠：
 
 acc := init
 for _, item := range items { acc = f(acc, item) }
 return acc"""
 nudge = '''
-`want 10, got 0`: `Reduce` returns `init` without looking at any of the items.'''
+`want 10, got 0`：`Reduce` 直接返回 `init`，没有查看任何元素。'''
 stronger = '''
-Keep an accumulator that starts at `init`, range over `items`, and on each step replace the accumulator with `f(accumulator, item)`. Return it at the end.'''
+保留一个从 `init` 开始的累加器，遍历 `items`，每一步都把累加器替换为 `f(accumulator, item)`。最后返回它。'''
 
 [[exercises]]
 name = "modern1"
 path = "exercises/modern/modern1/main_test.go"
 mode = "test"
 hint = """
-Use the Go 1.21 builtins (no import):
+使用 Go 1.21 的内置函数（无需导入）：
 
 lo = min(a, b, c)
 hi = max(a, b, c)
 clear(m)
 """
 nudge = '''
-`want lo=1 hi=3, got lo=0 hi=0`, and the map is still full: neither function does any work yet.'''
+`want lo=1 hi=3, got lo=0 hi=0`，而且 map 仍然是满的：两个函数目前都还没有做任何工作。'''
 stronger = '''
-Since Go 1.21, `min`, `max` and `clear` are built in and need no import. Pass all three numbers to the first two, and pass the map to `clear`.'''
+从 Go 1.21 起，`min`、`max` 和 `clear` 都是内置的，无需导入。把三个数字都传给前两个，把 map 传给 `clear`。'''
 
 [[exercises]]
 name = "modern2"
 path = "exercises/modern/modern2/main_test.go"
 mode = "test"
 hint = """
-Go 1.22 lets you range over an int:
+Go 1.22 允许对整数进行 range：
 
 for i := range n { total += i }
 """
 nudge = '''
-`want 10, got 0`: no loop runs, so `total` stays 0.'''
+`want 10, got 0`：没有循环运行，所以 `total` 保持为 0。'''
 stronger = '''
-Since Go 1.22, `for i := range n` counts `i` from 0 to n-1. Add each `i` to `total` inside that loop.'''
+从 Go 1.22 起，`for i := range n` 会让 `i` 从 0 计数到 n-1。在那个循环中把每个 `i` 加到 `total` 上。'''
 
 [[exercises]]
 name = "modern3"
 path = "exercises/modern/modern3/main_test.go"
 mode = "test"
 hint = """
-Call yield for each value; stop early if it returns false:
+对每个值调用 yield；如果它返回 false 就提前停止：
 
 for i := 1; i <= n; i++ { if !yield(i) { return } }
 """
 nudge = '''
-`want [1 2 3], got []`: the iterator function never calls `yield`, so the `for range` loop sees no values.'''
+`want [1 2 3], got []`：迭代器函数从未调用 `yield`，所以 `for range` 循环看不到任何值。'''
 stronger = '''
-Inside the returned function, loop from 1 to `n` and call `yield` with each value. If `yield` returns false the caller has stopped, so return right away.'''
+在返回的函数内部，从 1 循环到 `n`，并对每个值调用 `yield`。如果 `yield` 返回 false，说明调用方已停止，应立即返回。'''
 
 [[exercises]]
 name = "modern4"
@@ -946,153 +946,153 @@ path = "exercises/modern/modern4/main_test.go"
 mode = "test"
 race = true
 hint = """
-Go 1.25: wg.Go(f) does Add(1) + go + defer Done() for you. Replace the bare
-`go func(){...}()` with wg.Go(func() { total.Add(int64(n)) }).
+Go 1.25：wg.Go(f) 会替你完成 Add(1) + go + defer Done()。把裸的
+`go func(){...}()` 替换成 wg.Go(func() { total.Add(int64(n)) })。
 """
 nudge = '''
-`want 15, got 0`: nothing calls `wg.Add`, so `wg.Wait()` returns before any goroutine has run.'''
+`want 15, got 0`：没有任何地方调用 `wg.Add`，所以 `wg.Wait()` 在任何 goroutine 运行之前就返回了。'''
 stronger = '''
-Replace the bare `go func(){...}()` with a call to the `WaitGroup` method added in Go 1.25 that starts the goroutine and does the counting for you. The function body stays the same.'''
+把裸的 `go func(){...}()` 替换为对 Go 1.25 新增的 `WaitGroup` 方法的调用，它会启动 goroutine 并替你完成计数。函数体保持不变。'''
 
 [[exercises]]
 name = "modern5"
 path = "exercises/modern/modern5/main_test.go"
 mode = "test"
 hint = """
-Per-iteration variables only apply when the LOOP declares the variable. Drop the
-hoisted `var item string` and let the range clause declare it:
+每次迭代的变量只在循环自身声明该变量时才生效。去掉提升到外部的
+`var item string`，让 range 子句来声明它：
 
 for _, item := range items {
 """
 nudge = '''
-`got [gamma gamma gamma]`: every closure captures the same `item` variable, and by the time they run it holds the last value.'''
+`got [gamma gamma gamma]`：每个闭包都捕获了同一个 `item` 变量，等到它们运行时它保存的是最后一个值。'''
 stronger = '''
-Go 1.22's per-iteration variables only apply when the loop itself declares the variable. Delete the hoisted `var item string` and have the range clause declare `item` with `:=`.'''
+Go 1.22 的每次迭代变量只在循环自身声明变量时才生效。删掉提升到外部的 `var item string`，让 range 子句用 `:=` 来声明 `item`。'''
 
 [[exercises]]
 name = "modules1"
 path = "exercises/modules/modules1/go.mod"
 mode = "test"
 hint = """
-A go.mod starts with a module directive naming the module path:
+go.mod 以一条 module 指令开头，用来指定模块路径：
 
 	module example.com/hello
 
-In a fresh directory, `go mod init example.com/hello` writes it for you."""
+在全新的目录中，`go mod init example.com/hello` 会替你写好它。"""
 nudge = '''
-`missing module declaration` means go.mod has a `go` line but never says what the module is called. The test imports the package as `example.com/hello`, so the module has to carry exactly that name.'''
+`missing module declaration` 表示 go.mod 有一行 `go`，但从未说明模块叫什么。测试以 `example.com/hello` 导入该包，所以模块名必须正好是这个名字。'''
 stronger = '''
-In a new project, `go mod init <path>` writes this line for you. Here you add it by hand above the `go` line; the line starts with the same word as the second word of that command.'''
+在新项目中，`go mod init <path>` 会替你写好这一行。这里你需要手动把它加在 `go` 行上方；这一行的第一个词与该命令的第二个词相同。'''
 
 [[exercises]]
 name = "modules2"
 path = "exercises/modules/modules2/shop.go"
 mode = "test"
 hint = """
-Import path = module path + directory. The module is example.com/shop and the
-package lives in ./cart, so the import is "example.com/shop/cart"."""
+导入路径 = 模块路径 + 目录。模块是 example.com/shop，而
+包位于 ./cart，所以导入路径是 "example.com/shop/cart"。"""
 nudge = '''
-An import path with no dot in its first element, like `"cart"`, is looked up in the standard library, the same place `fmt` comes from. Go does not search relative to the current folder.'''
+如果导入路径的第一个元素不含点，比如 `"cart"`，它会在标准库中查找，也就是 `fmt` 来自的地方。Go 不会相对于当前文件夹进行搜索。'''
 stronger = '''
-An import path for your own code is the module path from the `module` line in go.mod, then a `/`, then the package's folder. The `cart.Total` call does not change: the package is still called `cart`.'''
+自己代码的导入路径由 go.mod 中 `module` 行的模块路径、一个 `/`，以及包所在的文件夹组成。`cart.Total` 调用不变：包名仍然是 `cart`。'''
 
 [[exercises]]
 name = "modules3"
 path = "exercises/modules/modules3/temp.go"
 mode = "test"
 hint = """
-Capitalise the names the tests use: the field celsius → Celsius and the
-function fahrenheit → Fahrenheit. Update every use inside the package too."""
+把测试使用的名字改为大写：字段 celsius → Celsius，以及
+函数 fahrenheit → Fahrenheit。包内的每一处使用也都要更新。"""
 nudge = '''
-The tests live in a separate package, `temp_test`, so they use `temp` the way any other importer would. Only names starting with an upper-case letter are visible outside their package, and the field and function here both start lower-case.'''
+测试位于独立的包 `temp_test` 中，因此它们像任何其他导入方一样使用 `temp`。只有以大写字母开头的名字在包外可见，而这里的字段和函数都以小写字母开头。'''
 stronger = '''
-Export two names in `temp.go`, the struct field and the function, spelled the way the test uses them. The function body reads the field too, so rename that use as well.'''
+在 `temp.go` 中导出这两个名字，即结构体字段和函数，拼写与测试中使用的一致。函数体也会读取该字段，所以那处使用也要重命名。'''
 
 [[exercises]]
 name = "modules4"
 path = "exercises/modules/modules4/report.go"
 mode = "test"
 hint = """
-Import "example.com/bank/ledger" instead and call ledger.Format(cents). It also
-handles negative balances, which money.Dollars never did."""
+改为导入 "example.com/bank/ledger" 并调用 ledger.Format(cents)。它
+也能处理负余额，而 money.Dollars 从来不能。"""
 nudge = '''
-A package inside an `internal/` folder can only be imported from under that folder's parent, here `ledger/`. `report.go` sits at the module root, outside it.'''
+位于 `internal/` 文件夹中的包只能从其父目录之下导入，这里是 `ledger/`。`report.go` 位于模块根目录，在它外面。'''
 stronger = '''
-Do not move `money` out of `internal/`. Use the function `ledger/ledger.go` exports for formatting a balance, changing both the import and the call. It also handles overdrafts, which the `-150` test case checks and `money.Dollars` does not.'''
+不要把 `money` 移出 `internal/`。使用 `ledger/ledger.go` 导出的用于格式化余额的函数，同时修改导入和调用。它也能处理透支，`-150` 测试用例检查了这一点，而 `money.Dollars` 做不到。'''
 
 [[exercises]]
 name = "modules5"
 path = "exercises/modules/modules5/go.mod"
 mode = "test"
 hint = """
-Add both directives to go.mod:
+把两条指令都加到 go.mod 中：
 
 	require example.com/mathx v0.0.0
 
 	replace example.com/mathx => ./mathx
 
-The version is a placeholder: a replace with a directory ignores it."""
+版本只是一个占位符：指向目录的 replace 会忽略它。"""
 nudge = '''
-Every import has to come from a module listed in go.mod, and `example.com/mathx` is not listed. The suggested `go get` cannot help: mathx is not published anywhere, it only exists as the local folder `./mathx`.'''
+每个导入都必须来自 go.mod 中列出的模块，而 `example.com/mathx` 没有被列出。建议的 `go get` 也帮不上忙：mathx 没有发布在任何地方，它只存在于本地文件夹 `./mathx` 中。'''
 stronger = '''
-go.mod needs two directives: one declaring the dependency (any placeholder version, since a folder has no version) and one telling the go command to read that module from `./mathx` instead of downloading it. Neither fixes the build alone.'''
+go.mod 需要两条指令：一条声明依赖（任意占位版本即可，因为文件夹没有版本），另一条告诉 go 命令从 `./mathx` 读取该模块而不是下载它。只靠其中任何一条都无法修复构建。'''
 
 [[exercises]]
 name = "modules6"
 path = "exercises/modules/modules6/weather.go"
 mode = "test"
 hint = """
-Import "example.com/units/v2". The package name is still units, so the code
-that calls units.CToF does not change."""
+导入 "example.com/units/v2"。包名仍然是 units，所以调用
+units.CToF 的代码不需要修改。"""
 nudge = '''
-go.mod requires a module, but not under the path `weather.go` imports. Do not run `go get`: the dependency is already there under another name.'''
+go.mod 要求了一个模块，但路径不是 `weather.go` 导入的那个。不要运行 `go get`：依赖已经以另一个名字存在了。'''
 stronger = '''
-Compare the import in `weather.go`, the `require` line in go.mod and the `module` line in `units/go.mod`. From v2 on the major version is part of the path. Only the import changes; the package is still `units`, so `units.CToF` stays.'''
+比较 `weather.go` 中的导入、go.mod 中的 `require` 行，以及 `units/go.mod` 中的 `module` 行。从 v2 开始，主版本号是路径的一部分。只有导入需要修改；包名仍然是 `units`，所以 `units.CToF` 保持不变。'''
 
 [[exercises]]
 name = "modules7"
 path = "exercises/modules/modules7/go.mod"
 mode = "test"
 hint = """
-Ranging over an int arrived in Go 1.22. Raise the go line to at least that —
-the rest of the repo uses go 1.26.0."""
+对整数进行 range 是在 Go 1.22 引入的。把 go 行提升到至少这个版本 ——
+仓库其余部分使用的是 go 1.26.0。"""
 nudge = '''
-Your installed Go supports `for i := range n`; the module says it is written in an older language version, and the compiler follows the module. Nothing is wrong with `countdown.go`.'''
+你安装的 Go 支持 `for i := range n`；但该模块声明的语言版本较旧，编译器会遵循模块的设置。`countdown.go` 没有任何问题。'''
 stronger = '''
-The fix goes in go.mod. The `go` line sets the language version, and ranging over an int needs 1.22 or later. A `toolchain` line would not change the language version.'''
+修复在 go.mod 中。`go` 行设置了语言版本，而对整数进行 range 需要 1.22 或更高版本。添加 `toolchain` 行不会改变语言版本。'''
 
 [[exercises]]
 name = "modules8"
 path = "exercises/modules/modules8/notify.go"
 mode = "test"
 hint = """
-A blank import links a package in for its side effects only:
+空白导入（blank import）引入一个包只是为了它的副作用：
 
 	import _ "example.com/notify/sender/email"
 
-Its init function then runs before Send is ever called."""
+随后它的 init 函数会在 Send 被调用之前运行。"""
 nudge = '''
-It compiles; the test fails because nothing ever registered "email". The email package registers itself in its `init` function, which only runs if the package is part of the program, and nothing imports it.'''
+代码能编译通过；测试失败是因为从未注册过 "email"。email 包在它的 `init` 函数中注册自己，而这个函数只有在包成为程序的一部分时才会运行，但现在没有任何地方导入它。'''
 stronger = '''
-`notify.go` has to import `example.com/notify/sender/email` purely for its side effect; the package exports nothing to call, so a normal import fails with "imported and not used". Go has an import form that binds no name, the one `database/sql` drivers use.'''
+`notify.go` 必须纯粹为了副作用而导入 `example.com/notify/sender/email`；该包没有导出任何可调用的东西，所以普通导入会报 "imported and not used" 错误。Go 有一种不绑定名字的导入写法，`database/sql` 的驱动正是这样使用的。'''
 
 [[exercises]]
 name = "modules9"
 path = "exercises/modules/modules9/go.work"
 mode = "test"
 hint = """
-List greet next to app in the use directive:
+在 use 指令中把 greet 列在 app 旁边：
 
 	use (
 		./app
 		./greet
 	)
 
-`go work use ./greet`, run in this directory, makes the same edit."""
+在这个目录下运行 `go work use ./greet`，也能完成同样的修改。"""
 nudge = '''
-app requires the published `greet v1.0.0`, so the go command tries to download it. The workspace only lists `./app`, so it has no idea the greet folder next to it is the code you mean.'''
+app 依赖已发布的 `greet v1.0.0`，因此 go 命令会尝试下载它。工作区只列出了 `./app`，所以它完全不知道旁边的 greet 文件夹就是你要用的代码。'''
 stronger = '''
-Edit `go.work`, not `app/go.mod`. Every module in a `use` directive joins the workspace and wins over any published version. A `go work` subcommand run from the modules9 folder can make the edit for you.'''
+要编辑 `go.work`，而不是 `app/go.mod`。`use` 指令中的每个模块都会加入工作区，并优先于任何已发布的版本。在 modules9 文件夹下运行某个 `go work` 子命令也可以替你完成修改。'''
 
 [[exercises]]
 name = "modules10"
@@ -1100,100 +1100,100 @@ path = "exercises/modules/modules10/go.mod"
 mode = "test"
 noplay = true
 hint = """
-From the exercise directory:
+在练习目录下运行：
 
 	cd exercises/modules/modules10
 	go mod tidy
 
-tidy drops the unused requirement and adds pad as // indirect. The test runs
-`go mod tidy -diff`, which fails while there is anything left to change."""
+tidy 会移除未使用的依赖，并把 pad 添加为 // indirect。测试会运行
+`go mod tidy -diff`，只要还有任何需要改动的地方就会失败。"""
 nudge = '''
-go.mod no longer matches the imports: it still requires oldfmt, which nothing imports, and never recorded pad, which table uses.'''
+go.mod 已经和导入不再匹配：它仍然依赖没有任何地方导入的 oldfmt，而且从未记录 table 所用到的 pad。'''
 stronger = '''
-Do not edit the require block by hand; the error already names the tool that rewrites go.mod to match the imports. Run it from inside `exercises/modules/modules10`, not the repo root. `TestTidy` fails until that tool has nothing left to change. Local only: there is no go command in the playground.'''
+不要手动编辑 require 块；错误信息已经指出那个能重写 go.mod 使其与导入匹配的工具。请在 `exercises/modules/modules10` 目录内运行它，而不是在仓库根目录。在该工具没有任何需要改动之前，`TestTidy` 都会失败。仅限本地：playground 中没有 go 命令。'''
 
 [[exercises]]
 name = "modules11"
 path = "exercises/modules/modules11/blog.go"
 mode = "test"
 hint = """
-From the exercise directory:
+在练习目录下运行：
 
 	cd exercises/modules/modules11
 	go mod vendor
 
-It rewrites vendor/modules.txt and copies slug into vendor/. Re-run it every
-time go.mod changes."""
+它会重写 vendor/modules.txt，并把 slug 复制到 vendor/ 中。每次 go.mod
+发生变化后都要重新运行它。"""
 nudge = '''
-Because a `vendor/` folder exists, Go builds only from it, after checking that `vendor/modules.txt` records everything go.mod requires. That file is empty.'''
+因为存在 `vendor/` 文件夹，Go 只会从其中构建，而且会先检查 `vendor/modules.txt` 是否记录了 go.mod 所需的一切。但那个文件现在是空的。'''
 stronger = '''
-The code and go.mod are fine; `vendor/` is stale. Do not hand-edit modules.txt or reach for `-mod=mod`. Run the `go mod` subcommand that rebuilds vendor/ from go.mod, from inside the modules11 folder. Local only.'''
+代码和 go.mod 都没问题；是 `vendor/` 过期了。不要手动编辑 modules.txt，也不要用 `-mod=mod`。请在 modules11 文件夹内运行那个能根据 go.mod 重建 vendor/ 的 `go mod` 子命令。仅限本地。'''
 
 [[exercises]]
 name = "di1"
 path = "exercises/dependency_injection/di1/main_test.go"
 mode = "test"
 hint = """
-fmt.Fprintf writes formatted output to any io.Writer:
+fmt.Fprintf 可以把格式化输出写入任何 io.Writer：
 
 fmt.Fprintf(w, "Hello, %s!", name)"""
 nudge = '''
-`Greet` is handed an `io.Writer` named `w` and never writes to it. The test passes a `*bytes.Buffer`, so whatever Greet writes is what the test reads back.'''
+`Greet` 接收了一个名为 `w` 的 `io.Writer`，却从不向它写入内容。测试传入的是一个 `*bytes.Buffer`，所以 Greet 写入什么，测试就读回什么。'''
 stronger = '''
-`fmt.Printf` always writes to the screen. The fmt package has a sibling that writes the same formatted text to any `io.Writer` you give it: it takes the writer first and its name starts with F.'''
+`fmt.Printf` 总是输出到屏幕。fmt 包有一个兄弟函数，能把同样的格式化文本写入你给定的任何 `io.Writer`：它把 writer 作为第一个参数，而且名字以 F 开头。'''
 
 [[exercises]]
 name = "di2"
 path = "exercises/dependency_injection/di2/main_test.go"
 mode = "test"
 hint = """
-Read the hour with c.Now().Hour() and branch on whether it is < 12."""
+用 c.Now().Hour() 读取小时数，并根据它是否 < 12 来分支。"""
 nudge = '''
-`Greeting` never asks the clock for the time. It takes a `Clock` instead of calling `time.Now()` so the test can pass fake clocks stuck at 9:00 and 20:00.'''
+`Greeting` 从不向时钟询问时间。它接收一个 `Clock`，而不是调用 `time.Now()`，这样测试才能传入分别停在 9:00 和 20:00 的假时钟。'''
 stronger = '''
-Ask the injected clock for the time and read just the hour from that `time.Time`; it has a method for that. Before 12 is morning, anything else is evening.'''
+向注入的时钟询问时间，再从那个 `time.Time` 中只读取小时数；它有对应的方法。12 点之前是上午，其他情况是晚上。'''
 
 [[exercises]]
 name = "di3"
 path = "exercises/dependency_injection/di3/main_test.go"
 mode = "test"
 hint = """
-Delegate to the injected store, then build the greeting:
+先委托给注入的 store，再构造问候语：
 
 g.store.Save(name)
 return "Hi, " + name"""
 nudge = '''
-Two checks fail: the greeting is empty, and nothing was saved. The test handed Greeter an in-memory store when it built it, and counts what lands in it.'''
+有两项检查失败：问候语为空，并且什么也没有保存。测试在构造 Greeter 时传入了一个内存 store，并统计写入其中的内容。'''
 stronger = '''
-Greet has two jobs, in order: record the name through the store in Greeter's `store` field, using one of the `Store` methods, then return the greeting. Use the injected store; a new one would hide the save from the test.'''
+Greet 有两项按顺序完成的任务：先通过 Greeter 的 `store` 字段中的 store（使用某个 `Store` 方法）记录名字，然后返回问候语。请使用注入的 store；新建一个 store 会让测试看不到这次保存。'''
 
 [[exercises]]
 name = "mock1"
 path = "exercises/mocking/mock1/main_test.go"
 mode = "test"
 hint = """
-Only notify when temp is greater than threshold:
+仅当 temp 大于 threshold 时才通知：
 
 if temp > threshold { n.Notify("too hot") }"""
 nudge = '''
-Only the too-hot test fails; the silent test already passes because an empty Alert never sends anything. The spy records every `Notify` call, and the failing test expects exactly one message with exact text.'''
+只有“过热”的测试失败；静默的那个测试已经通过，因为空的 Alert 从不发送任何东西。spy 会记录每一次 `Notify` 调用，而失败的测试期望恰好收到一条具有确切文本的消息。'''
 stronger = '''
-Alert decides whether to call `Notify` on the Notifier it was given. The doc comment says when; the failing test says what text to send. Send it once, only in the hot case.'''
+由 Alert 决定是否对传入的 Notifier 调用 `Notify`。文档注释说明了何时调用；失败的测试说明了要发送什么文本。只在过热的情况下发送一次。'''
 
 [[exercises]]
 name = "mock2"
 path = "exercises/mocking/mock2/main_test.go"
 mode = "test"
 hint = """
-Fetch returns (string, error). Check the error first:
+Fetch 返回 (string, error)。先检查错误：
 
 name, err := f.Fetch(id)
 if err != nil { return "Welcome, guest!" }
 return "Welcome, " + name + "!\""""
 nudge = '''
-Both paths return nothing. The fake answers `Fetch(1)` with "Go" and anything else with an error, so the two tests cover success and failure without a real database.'''
+两条路径都没有返回任何内容。这个 fake 对 `Fetch(1)` 返回 "Go"，对其他输入返回错误，因此两个测试无需真实数据库就覆盖了成功与失败两种情况。'''
 stronger = '''
-`Fetch` returns a name and an error. Check the error first and fall back to the guest greeting; otherwise build the greeting from the name. Match the expected strings exactly, `!` included.'''
+`Fetch` 返回一个名字和一个错误。先检查错误，有错则回退到访客问候语；否则根据名字构造问候语。要精确匹配期望的字符串，包括 `!`。'''
 
 [[exercises]]
 name = "concurrent1"
@@ -1201,14 +1201,14 @@ path = "exercises/concurrent/concurrent1/main_test.go"
 mode = "test"
 race = true
 hint = """
-We have multiple printers (though these may also be non-functional).
+我们有多个打印机（虽然它们也可能是坏的）。
 
-Our goal is to print something, but what exactly should be printed?
+我们的目标是打印一些东西，但究竟应该打印什么呢？
 """
 nudge = '''
-The goroutines start and finish, but the buffer is empty: nothing inside them actually writes anything.'''
+goroutine 启动并结束了，但缓冲区是空的：里面没有任何地方真正写入内容。'''
 stronger = '''
-Look inside the goroutine in `print`, between `mu.Lock()` and `mu.Unlock()`: the write to `buf` is commented out. Restore it with `fmt.Fprintf`, keeping it inside the lock so the shared buffer is written by one goroutine at a time. A plain `go test` can pass by luck; the race detector (`-race`) is the real judge.'''
+看看 `print` 中 goroutine 内部、`mu.Lock()` 与 `mu.Unlock()` 之间：向 `buf` 写入的那行被注释掉了。用 `fmt.Fprintf` 恢复它，并保持在锁内，这样共享缓冲区一次只会被一个 goroutine 写入。普通的 `go test` 可能靠运气通过；真正的裁判是竞态检测器（`-race`）。'''
 
 [[exercises]]
 name = "concurrent2"
@@ -1216,16 +1216,16 @@ path = "exercises/concurrent/concurrent2/main_test.go"
 mode = "test"
 race = true
 hint = """
-Updating a variable from multiple goroutines can lead to a data race. A data race occurs when multiple goroutines read and write the same variable simultaneously without proper synchronization.
+从多个 goroutine 更新同一个变量可能导致数据竞争。当多个 goroutine 在没有适当同步的情况下同时读写同一个变量时，就会发生数据竞争。
 
-Consider a counter as an example: concurrent updates can lead to unexpected results.
+以计数器为例：并发更新可能带来意想不到的结果。
 
-Learn more about mutexes to handle this issue: https://pkg.go.dev/sync#Mutex.
+了解有关互斥锁（mutex）的更多信息，用它来处理这个问题：https://pkg.go.dev/sync#Mutex。
 """
 nudge = '''
-The race detector caught 100 goroutines reading and writing `counter` at the same time with nothing coordinating them, so increments can be lost.'''
+竞态检测器发现 100 个 goroutine 在没有任何协调的情况下同时读写 `counter`，因此自增可能丢失。'''
 stronger = '''
-Protect the `counter++` inside the goroutine in `updateCounter` with a `sync.Mutex`: declare one next to the WaitGroup and hold it (`Lock`/`Unlock`) around the increment. A plain `go test` can pass by luck; the race detector (`-race`) is the real judge.'''
+用 `sync.Mutex` 保护 `updateCounter` 中 goroutine 内的 `counter++`：在 WaitGroup 旁边声明一个互斥锁，并在自增前后持有它（`Lock`/`Unlock`）。普通的 `go test` 可能靠运气通过；真正的裁判是竞态检测器（`-race`）。'''
 
 [[exercises]]
 name = "concurrent3"
@@ -1233,51 +1233,51 @@ path = "exercises/concurrent/concurrent3/main_test.go"
 mode = "test"
 race = true
 hint = """
-Writing messages to closed channels will cause a panic.
+向已关闭的通道写入消息会导致 panic。
 
-To prevent panics, avoid sending messages to channels that have been closed.
+为了避免 panic，不要向已关闭的通道发送消息。
 
-Note: Channels can be iterated using `for-range` loops.
+注意：可以使用 `for-range` 循环遍历通道。
 """
 nudge = '''
-Only the first message reaches the buffer. The second receive pulls "World" off the channel but throws it away with `_`.'''
+只有第一条消息进入了缓冲区。第二次接收从通道中取出 "World"，却用 `_` 把它丢弃了。'''
 stronger = '''
-In `sendAndReceive`, replace the single-receive-and-`ok` check with a `for ... range messages` loop that writes every value; it stops on its own once the sender calls `close`. Mind the separator: the test wants exactly "Hello World", so add the space between messages, not after the last one. A plain `go test` can pass by luck; the race detector (`-race`) is the real judge.'''
+在 `sendAndReceive` 中，把“单次接收并检查 `ok`”替换为 `for ... range messages` 循环，写入每一个值；一旦发送方调用 `close`，循环就会自行停止。注意分隔符：测试想要的正好是 "Hello World"，所以要在消息之间加空格，而不是在最后一条消息之后加。普通的 `go test` 可能靠运气通过；真正的裁判是竞态检测器（`-race`）。'''
 
 [[exercises]]
 name = "channels1"
 path = "exercises/channels/channels1/main_test.go"
 mode = "test"
 hint = """
-Give the channel a buffer so sends do not block:
+给通道加一个缓冲区，这样发送就不会阻塞：
 
 ch := make(chan int, len(vals))
 """
 nudge = '''
-The test hangs until the 30s timeout. `collect` sends on an unbuffered channel from the same goroutine that would later receive, so the very first send waits forever for a receiver that never comes.'''
+测试会挂起直到 30s 超时。`collect` 在同一个 goroutine 中向无缓冲通道发送，而这个 goroutine 之后才接收，所以第一次发送就会永远等待一个永远不会到来的接收方。'''
 stronger = '''
-Change how `ch` is created in `collect`: `make` takes an optional capacity argument that lets a channel hold values with no receiver ready. Size it so every value in `vals` fits.'''
+修改 `collect` 中 `ch` 的创建方式：`make` 接受一个可选的容量参数，让通道在没有接收方就绪时也能保存值。容量要足够容纳 `vals` 中的每一个值。'''
 
 [[exercises]]
 name = "channels2"
 path = "exercises/channels/channels2/main_test.go"
 mode = "test"
 hint = """
-Drain the receive-only channel with range:
+用 range 排空只接收通道：
 
 for v := range in { got = append(got, v) }
 """
 nudge = '''
-`consume` returns its empty slice without ever reading from `in`, so the values `produce` sends are never collected.'''
+`consume` 直接返回空切片，从不读取 `in`，因此 `produce` 发送的值永远不会被收集。'''
 stronger = '''
-Fill in the FIXME in `consume`: use a `for ... range` over the receive-only channel `in`, appending each value to `got`. The range ends when `produce` closes the channel.'''
+补全 `consume` 中的 FIXME：对只接收通道 `in` 使用 `for ... range`，把每个值追加到 `got`。当 `produce` 关闭通道时，range 就会结束。'''
 
 [[exercises]]
 name = "select1"
 path = "exercises/select/select1/main_test.go"
 mode = "test"
 hint = """
-select chooses whichever case can proceed:
+select 会选择能够执行的那个分支：
 
 select {
 case v := <-a: return v
@@ -1285,16 +1285,16 @@ case v := <-b: return v
 }
 """
 nudge = '''
-`firstReady` returns 0 immediately without looking at either channel, so whichever channel holds a value is ignored.'''
+`firstReady` 立即返回 0，完全不看两个通道，所以持有值的那个通道被忽略了。'''
 stronger = '''
-Replace the `return 0` in `firstReady` with a `select` statement that has one receive case for `a` and one for `b`, each returning the value it received.'''
+把 `firstReady` 中的 `return 0` 替换为 `select` 语句，其中为 `a` 和 `b` 各写一个接收分支，各自返回收到的值。'''
 
 [[exercises]]
 name = "select2"
 path = "exercises/select/select2/main_test.go"
 mode = "test"
 hint = """
-time.After(d) returns a channel that fires after d. Race it:
+time.After(d) 返回一个在 d 之后触发的通道。让它参与竞速：
 
 select {
 case v := <-ch: return v, true
@@ -1302,16 +1302,16 @@ case <-time.After(d): return 0, false
 }
 """
 nudge = '''
-The timeout test hangs: `recvOrTimeout` does a plain `<-ch` receive, and nothing is ever sent on that channel, so it waits forever and `d` is never used.'''
+超时测试挂起了：`recvOrTimeout` 执行的是普通的 `<-ch` 接收，而那个通道上永远不会发送任何值，所以它会一直等待，`d` 也从未被使用。'''
 stronger = '''
-In `recvOrTimeout`, wrap the receive in a `select` and add a second case that receives from a channel which fires after `d` (see `time.After`). Each case returns its own `(value, ok)` pair.'''
+在 `recvOrTimeout` 中，把接收包进一个 `select`，并添加第二个分支，从一个在 `d` 之后触发的通道接收（参见 `time.After`）。每个分支返回各自的 `(value, ok)` 对。'''
 
 [[exercises]]
 name = "select3"
 path = "exercises/select/select3/main_test.go"
 mode = "test"
 hint = """
-A default case runs when no other case is ready, so select never blocks:
+当其他分支都未就绪时，default 分支会执行，因此 select 永远不会阻塞：
 
 select {
 case v := <-ch: return v, true
@@ -1319,9 +1319,9 @@ default: return 0, false
 }
 """
 nudge = '''
-The empty-channel test hangs: `tryReceive` does a plain blocking receive, so with nothing to read it waits forever instead of returning right away.'''
+空通道测试挂起了：`tryReceive` 执行的是普通的阻塞接收，所以没有任何可读内容时它会永远等待，而不是立刻返回。'''
 stronger = '''
-In `tryReceive`, put the receive in a `select` and add a `default` case. `default` runs when no other case is ready, which makes the select non-blocking; return `(0, false)` from it.'''
+在 `tryReceive` 中，把接收放进一个 `select` 并添加 `default` 分支。当其他分支都未就绪时 `default` 会执行，这使 select 变为非阻塞；从它返回 `(0, false)`。'''
 
 [[exercises]]
 name = "sync1"
@@ -1329,16 +1329,16 @@ path = "exercises/sync/sync1/main_test.go"
 mode = "test"
 race = true
 hint = """
-Guard the critical section:
+保护临界区：
 
 c.mu.Lock()
 defer c.mu.Unlock()
 c.n++
 """
 nudge = '''
-`Inc` modifies `c.n` from 1000 goroutines without holding the mutex, so the race detector flags concurrent reads and writes of the same field.'''
+`Inc` 在未持有互斥锁的情况下被 1000 个 goroutine 修改 `c.n`，因此竞态检测器会标记对同一字段的并发读写。'''
 stronger = '''
-Only `Inc` is unprotected; `Value` already shows the pattern. Take `c.mu` at the top of `Inc` and release it with `defer` before touching `c.n`. A plain `go test` can pass by luck; the race detector (`-race`) is the real judge.'''
+只有 `Inc` 没有受保护；`Value` 已经展示了该模式。在 `Inc` 开头获取 `c.mu`，并在访问 `c.n` 之前用 `defer` 释放它。普通的 `go test` 可能靠运气通过；真正的裁判是竞态检测器（`-race`）。'''
 
 [[exercises]]
 name = "sync2"
@@ -1346,14 +1346,14 @@ path = "exercises/sync/sync2/main_test.go"
 mode = "test"
 race = true
 hint = """
-sync.Once.Do runs its function only the first time it is called:
+sync.Once.Do 只会在第一次调用时运行它的函数：
 
 c.once.Do(func() { c.loads++ })
 """
 nudge = '''
-Every one of the 50 goroutines runs `c.loads++`, concurrently and unsynchronized, so the load happens many times and races on the field.'''
+50 个 goroutine 中的每一个都并发地、未同步地执行了 `c.loads++`，所以加载发生了很多次，并在该字段上产生了竞态。'''
 stronger = '''
-In `Load`, move the increment into a function passed to the `Config`'s `once` field (`sync.Once` has a single method, `Do`). It runs the body exactly once and makes the other callers wait for it. A plain `go test` can pass by luck; the race detector (`-race`) is the real judge.'''
+在 `Load` 中，把自增移入传给 `Config` 的 `once` 字段的函数里（`sync.Once` 只有一个方法，`Do`）。它只会精确地运行一次函数体，并让其他调用者等待它完成。普通的 `go test` 可能靠运气通过；真正的裁判是竞态检测器（`-race`）。'''
 
 [[exercises]]
 name = "sync3"
@@ -1361,35 +1361,35 @@ path = "exercises/sync/sync3/main_test.go"
 mode = "test"
 race = true
 hint = """
-Increment without a lock using an atomic operation:
+使用原子操作，在不加锁的情况下自增：
 
 atomic.AddInt64(&hits, 1)
 """
 nudge = '''
-`hits++` is a read-modify-write that is not atomic, so goroutines race on `hits`. Reading it with `atomic.LoadInt64` at the end does not make the writes safe.'''
+`hits++` 是非原子的读-改-写操作，因此 goroutine 会在 `hits` 上产生竞态。最后用 `atomic.LoadInt64` 读取它并不能让这些写入变安全。'''
 stronger = '''
-Replace `hits++` in the goroutine with an add from the `sync/atomic` package (already imported) that takes a pointer to `hits`. Every access to `hits` must be atomic, not just the final read. A plain `go test` can pass by luck; the race detector (`-race`) is the real judge.'''
+把 goroutine 中的 `hits++` 替换为 `sync/atomic` 包（已经导入）中的一个加法操作，它接收 `hits` 的指针。对 `hits` 的每一次访问都必须是原子的，而不仅仅是最后一次读取。普通的 `go test` 可能靠运气通过；真正的裁判是竞态检测器（`-race`）。'''
 
 [[exercises]]
 name = "context1"
 path = "exercises/context/context1/main_test.go"
 mode = "test"
 hint = """
-A select can wait on multiple channels at once.
+select 可以同时等待多个通道。
 
-Add `case <-ctx.Done(): return count` so the loop exits when cancelled.
+添加 `case <-ctx.Done(): return count`，让循环在取消时退出。
 """
 nudge = '''
-The context is cancelled after 10ms, but the loop never checks it, so it keeps counting forever. Cancellation is cooperative: code has to watch for it.'''
+上下文在 10ms 后就被取消了，但循环从不检查它，所以会一直计数下去。取消是协作式的：代码必须主动去观察它。'''
 stronger = '''
-Add a second case to the `select` in `countUntilCancelled` that receives from the channel returned by `ctx.Done()` and returns `count`.'''
+在 `countUntilCancelled` 的 `select` 中添加第二个分支，从 `ctx.Done()` 返回的通道接收，并返回 `count`。'''
 
 [[exercises]]
 name = "context2"
 path = "exercises/context/context2/main_test.go"
 mode = "test"
 hint = """
-Race the work against the context using select:
+使用 select 让工作与上下文竞速：
 
 select {
 case <-time.After(d): return nil
@@ -1397,47 +1397,46 @@ case <-ctx.Done(): return ctx.Err()
 }
 """
 nudge = '''
-`doWork` sleeps the full second and returns nil, ignoring that the context timed out after 10ms.'''
+`doWork` 睡满一整秒并返回 nil，忽略了上下文在 10ms 后已经超时。'''
 stronger = '''
-Replace `time.Sleep(d)` with a `select` that races a timer channel (`time.After(d)`, returning nil) against `ctx.Done()`. When the context wins, return `ctx.Err()`, which is `context.DeadlineExceeded` here.'''
+把 `time.Sleep(d)` 替换为一个 `select`，让定时器通道（`time.After(d)`，返回 nil）与 `ctx.Done()` 竞速。当上下文先到时，返回 `ctx.Err()`，在这里它等于 `context.DeadlineExceeded`。'''
 
 [[exercises]]
 name = "context3"
 path = "exercises/context/context3/main_test.go"
 mode = "test"
 hint = """
-ctx.Value returns interface{}. Use the comma-ok type assertion:
+ctx.Value 返回 interface{}。使用 comma-ok 类型断言：
 
 if u, ok := ctx.Value(userKey).(string); ok { return u }
 return "anonymous"
 """
 nudge = '''
-`userFromContext` always returns an empty string. It never reads the value stored in the context and never falls back to the default.'''
+`userFromContext` 总是返回空字符串。它从不读取存储在上下文中的值，也从不回退到默认值。'''
 stronger = '''
-Look the value up with `ctx.Value(userKey)`. It returns `any`, so use a comma-ok type assertion to `string`: return the user when `ok` is true, otherwise return "anonymous".'''
-
+用 `ctx.Value(userKey)` 查找该值。它返回 `any`，因此对 `string` 使用 comma-ok 类型断言：当 `ok` 为 true 时返回用户，否则返回 "anonymous"。'''
 [[exercises]]
 name = "concpat1"
 path = "exercises/concurrency_patterns/concpat1/main_test.go"
 mode = "test"
 hint = """
-A worker drains its jobs channel until it is closed:
+worker 会持续从它的 jobs 通道接收任务，直到该通道关闭：
 
 for n := range jobs {
     results <- n * n
 }
 """
 nudge = '''
-Every worker calls `wg.Done()` and exits without ever receiving a job, so `wg.Wait()` returns straight away and `results` is closed empty. The producer goroutine is left stuck on its first send.'''
+每个 worker 都会调用 `wg.Done()` 并直接退出，从未收到任何任务，因此 `wg.Wait()` 会立刻返回，`results` 也以空内容被关闭。生产者 goroutine 则卡在第一次发送上。'''
 stronger = '''
-Inside `square`, receive from `jobs` until it is closed (a `for ... range` over the channel) and send each value's square on `results`. `defer wg.Done()` stays as it is.'''
+在 `square` 中，从 `jobs` 接收数据直到它关闭（对通道使用 `for ... range`），并把每个值的平方发送到 `results`。`defer wg.Done()` 保持不变。'''
 
 [[exercises]]
 name = "concpat2"
 path = "exercises/concurrency_patterns/concpat2/main_test.go"
 mode = "test"
 hint = """
-One goroutine per input copies into out; a closer waits for them all:
+每个输入对应一个 goroutine，将数据复制到 out；再由一个收尾 goroutine 等待它们全部完成：
 
 for _, c := range chans {
     wg.Add(1)
@@ -1446,16 +1445,16 @@ for _, c := range chans {
 go func() { wg.Wait(); close(out) }()
 """
 nudge = '''
-Go refuses to compile a local variable that is never used. `merge` declares the `WaitGroup` but never starts the goroutines that need it. Even once it compiles, `out` is never closed, so the test's `range` would block forever.'''
+Go 拒绝编译未使用的局部变量。`merge` 声明了 `WaitGroup` 却从未启动需要它的 goroutine。即便能编译，`out` 也从未关闭，因此测试里的 `range` 会永远阻塞。'''
 stronger = '''
-In `merge`, loop over `chans` and start one goroutine per input, each guarded by `wg.Add`/`wg.Done`, that forwards every value into `out`. Then start one more goroutine that calls `wg.Wait()` and closes `out`. It has to be a separate goroutine because `merge` must return `out` before anything drains it.'''
+在 `merge` 中遍历 `chans`，为每个输入启动一个 goroutine，每个都由 `wg.Add`/`wg.Done` 保护，将每个值转发到 `out`。然后再启动一个 goroutine 调用 `wg.Wait()` 并关闭 `out`。它必须是独立的 goroutine，因为 `merge` 必须在任何东西消费 `out` 之前返回 `out`。'''
 
 [[exercises]]
 name = "concpat3"
 path = "exercises/concurrency_patterns/concpat3/main_test.go"
 mode = "test"
 hint = """
-Transform each value, then close out after the input is drained:
+转换每个值，然后在输入耗尽后关闭 out：
 
 for n := range in {
     out <- n * 2
@@ -1463,282 +1462,282 @@ for n := range in {
 close(out)
 """
 nudge = '''
-The `double` stage closes its output without reading anything from `in`, so the consumer's loop ends at once with no values. `generate` is left blocked on its first send.'''
+`double` 阶段在未从 `in` 读取任何内容的情况下就关闭了输出，因此消费者的循环立即结束，没有收到任何值。`generate` 则卡在第一次发送上。'''
 stronger = '''
-In the goroutine inside `double`, `range` over `in` and send each value times two on `out` before the existing `close(out)`. Closing only after the loop is what passes the shutdown down the pipeline.'''
+在 `double` 内部的 goroutine 中，对 `in` 使用 `range`，并在现有的 `close(out)` 之前把每个值乘以 2 发送到 `out`。只有循环结束后才关闭，才能将关闭信号沿管道向下传递。'''
 
 [[exercises]]
 name = "stdlib1"
 path = "exercises/stdlib_essentials/stdlib1/main_test.go"
 mode = "test"
 hint = """
-Struct tags map JSON keys to fields:
+结构体标签把 JSON 键映射到字段：
 
 Name string `json:"full_name"`
 Age  int    `json:"user_age"`
 """
 nudge = '''
-`json.Unmarshal` succeeded but left both fields at their zero values. It matched no JSON keys, because `full_name` and `user_age` differ from `Name` and `Age` by more than letter case.'''
+`json.Unmarshal` 成功了，但两个字段都保持为零值。它没有匹配到任何 JSON 键，因为 `full_name` 和 `user_age` 与 `Name` 和 `Age` 的差异不止大小写。'''
 stronger = '''
-Add a struct tag to each field of `User` (the backtick `json:"..."` form) naming the JSON key it should map to.'''
+为 `User` 的每个字段添加结构体标签（反引号 `json:"..."` 形式），指定它应映射到的 JSON 键。'''
 
 [[exercises]]
 name = "stdlib2"
 path = "exercises/stdlib_essentials/stdlib2/main_test.go"
 mode = "test"
 hint = """
-io.Copy streams a Reader into a Writer:
+io.Copy 将 Reader 流式复制到 Writer：
 
 if _, err := io.Copy(&buf, r); err != nil { return "", err }
 """
 nudge = '''
-Nothing reads from `r`, so the buffer is still empty when `readAll` returns its contents.'''
+没有任何代码从 `r` 读取，因此当 `readAll` 返回内容时缓冲区仍是空的。'''
 stronger = '''
-Call `io.Copy` with the buffer's address as the destination and the reader as the source. Return `""` and the error if it fails. `io.EOF` is not reported as an error here.'''
+调用 `io.Copy`，将缓冲区的地址作为目标、reader 作为源。如果失败，返回 `""` 和该错误。这里不会把 `io.EOF` 报告为错误。'''
 
 [[exercises]]
 name = "stdlib3"
 path = "exercises/stdlib_essentials/stdlib3/main_test.go"
 mode = "test"
 hint = """
-Sort ascending then reverse:
+先升序排序，再反转：
 
 slices.Sort(out)
 slices.Reverse(out)
 """
 nudge = '''
-`sortDesc` returns the cloned slice in its original order. Nothing has sorted it yet.'''
+`sortDesc` 返回的是按原始顺序克隆的切片。还没有对它排序。'''
 stronger = '''
-Sort `out` in place with the `slices` package. Either call `slices.Sort` and then `slices.Reverse`, or call `slices.SortFunc` with a comparison that puts larger values first (`cmp.Compare` with the arguments swapped).'''
+用 `slices` 包原地排序 `out`。可以调用 `slices.Sort` 再调用 `slices.Reverse`，或者用 `slices.SortFunc` 配合会让较大值排在前面的比较函数（将参数交换后调用 `cmp.Compare`）。'''
 
 [[exercises]]
 name = "stdlib4"
 path = "exercises/stdlib_essentials/stdlib4/main_test.go"
 mode = "test"
 hint = """
-The layout string IS the reference date Mon Jan 2 2006:
+布局字符串本身就是参考时间 Mon Jan 2 2006：
 
 return time.Parse("2006-01-02", s)
 """
 nudge = '''
-`0001-01-01` is the zero `time.Time`, which means `parseDate` never parsed the input. It returns the zero value with a nil error.'''
+`0001-01-01` 是零值 `time.Time`，这意味着 `parseDate` 从未解析输入。它返回了零值和一个 nil 错误。'''
 stronger = '''
-Return the result of `time.Parse`. The layout argument describes Go's reference date (Jan 2 2006) written in the YYYY-MM-DD shape. Strftime codes and `YYYY` placeholders do not work.'''
+返回 `time.Parse` 的结果。布局参数描述的是 Go 的参考日期（Jan 2 2006），写成 YYYY-MM-DD 的形式。Strftime 代码和 `YYYY` 占位符都不起作用。'''
 
 [[exercises]]
 name = "stdlib5"
 path = "exercises/stdlib_essentials/stdlib5/main_test.go"
 mode = "test"
 hint = """
-strconv.Atoi parses a base-10 int:
+strconv.Atoi 解析十进制整数：
 
 n, err := strconv.Atoi(s); if err != nil { return 0, err }; return n*2, nil
 """
 nudge = '''
-`parseAndDouble` always returns `0, nil`. Valid input is never converted, and invalid input never produces an error.'''
+`parseAndDouble` 总是返回 `0, nil`。合法输入从未被转换，非法输入也从未产生错误。'''
 stronger = '''
-Import `strconv` and use `strconv.Atoi` to turn the string into an int. If it returns an error, pass that error back. Otherwise return the doubled number.'''
+导入 `strconv`，使用 `strconv.Atoi` 将字符串转为 int。如果它返回错误，就把该错误传回。否则返回翻倍后的数字。'''
 
 [[exercises]]
 name = "stdlib6"
 path = "exercises/stdlib_essentials/stdlib6/main_test.go"
 mode = "test"
 hint = """
-Compile once, then match:
+编译一次，然后匹配：
 
 re := regexp.MustCompile(`^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$`)
 return re.MatchString(s)
 """
 nudge = '''
-`isEmail` returns false for every input, so the valid address is rejected. Only that check fails because the other two expect false anyway.'''
+`isEmail` 对每个输入都返回 false，因此合法地址被拒绝。只有这个检查失败，因为另外两个测试本来就期望 false。'''
 stronger = '''
-Import `regexp`, compile a pattern with `regexp.MustCompile` (ideally once, as a package-level var), and return its `MatchString` result. Anchor the pattern with `^`...`$` and require a literal `\.` after the `@` part so that `a@b` fails.'''
+导入 `regexp`，用 `regexp.MustCompile` 编译模式（最好只编译一次，作为包级变量），并返回它的 `MatchString` 结果。用 `^`...`$` 锚定模式，并在 `@` 部分之后要求一个字面量 `\.`，以便 `a@b` 失败。'''
 
 [[exercises]]
 name = "stdlib7"
 path = "exercises/stdlib_essentials/stdlib7/main_test.go"
 mode = "test"
 hint = """
-omitempty cannot see inside a struct. Go 1.24's omitzero asks the type (here
-time.Time's IsZero method) instead:
+omitempty 无法查看结构体内部。Go 1.24 的 omitzero 改为询问类型（这里是
+time.Time 的 IsZero 方法）：
 
 At time.Time `json:"at,omitzero"`
 """
 nudge = '''
-`omitempty` never treats a struct as empty, so an unset `time.Time` is still written out as year 1. The set-time test already passes. Only the unset case is wrong.'''
+`omitempty` 从不把结构体视为空，因此未设置的 `time.Time` 仍会被写出为公元 1 年。已设置时间的测试已经通过。只有未设置的情况不对。'''
 stronger = '''
-Change only the option in the `At` field's json tag to the one added in Go 1.24 that asks the type whether it is the zero value (`time.Time` has an `IsZero` method). Leave the field type alone; a pointer is not needed.'''
+只把 `At` 字段的 json 标签中的选项改为 Go 1.24 新增的那个，它会询问类型是否为零值（`time.Time` 有 `IsZero` 方法）。不要改字段类型；不需要指针。'''
 
 [[exercises]]
 name = "reflect1"
 path = "exercises/reflection/reflect1/main_test.go"
 mode = "test"
 hint = """
-TypeOf gives a reflect.Type; Kind() names the underlying kind:
+TypeOf 返回 reflect.Type；Kind() 给出底层的种类名：
 
 return reflect.TypeOf(x).Kind().String()"""
 nudge = '''
-`describe` returns an empty string for every input. The test expects the name of the value's underlying kind, not its type name.'''
+`describe` 对每个输入都返回空字符串。测试期望的是该值底层种类的名称，而不是它的类型名。'''
 stronger = '''
-Import `reflect`. Get the value's `reflect.Type` with `reflect.TypeOf`, ask it for its `Kind()`, and turn that into a string. The `Kind` type has a `String` method.'''
+导入 `reflect`。用 `reflect.TypeOf` 获取值的 `reflect.Type`，向它询问 `Kind()`，再将其转为字符串。`Kind` 类型有 `String` 方法。'''
 
 [[exercises]]
 name = "reflect2"
 path = "exercises/reflection/reflect2/main_test.go"
 mode = "test"
 hint = """
-Iterate the struct's fields and act on the string ones:
+遍历结构体的字段，并对字符串字段做处理：
 
 v := reflect.ValueOf(x)
 for i := 0; i < v.NumField(); i++ {
     if v.Field(i).Kind() == reflect.String { fn(v.Field(i).String()) }
 }"""
 nudge = '''
-`walk` never looks inside `x`, so `fn` is never called. The test wants it called once for each string field, in declaration order.'''
+`walk` 从未查看 `x` 内部，因此 `fn` 从未被调用。测试要求按声明顺序对每个字符串字段调用一次。'''
 stronger = '''
-Import `reflect` and wrap `x` with `reflect.ValueOf`. Loop from 0 to `NumField()`, check each `Field(i)` with `Kind() == reflect.String`, and pass that field's `String()` value to `fn`.'''
+导入 `reflect`，用 `reflect.ValueOf` 包装 `x`。从 0 循环到 `NumField()`，用 `Kind() == reflect.String` 检查每个 `Field(i)`，并把该字段的 `String()` 值传给 `fn`。'''
 
 [[exercises]]
 name = "files1"
 path = "exercises/files/files1/main_test.go"
 mode = "test"
 hint = """
-Whole-file I/O:
+整文件 I/O：
 
 os.WriteFile(path, []byte(content), 0o644)
 data, err := os.ReadFile(path); return string(data), err
 """
 nudge = '''
-Go will not compile a file that imports a package and never uses it. `saveAndLoad` is still a stub, so `os` is never used.'''
+Go 不会编译导入了包却未使用它的文件。`saveAndLoad` 仍是存根，因此 `os` 从未被使用。'''
 stronger = '''
-In `saveAndLoad`, write the content with `os.WriteFile` (convert it to `[]byte` and give a permission mode such as `0o644`), then read it back with `os.ReadFile` and return it as a string. Check and return the error from each call.'''
+在 `saveAndLoad` 中，用 `os.WriteFile` 写入内容（转换为 `[]byte` 并提供例如 `0o644` 的权限模式），然后用 `os.ReadFile` 读回并作为字符串返回。检查并返回每次调用的错误。'''
 
 [[exercises]]
 name = "files2"
 path = "exercises/files/files2/main_test.go"
 mode = "test"
 hint = """
-Scan advances one line per call:
+Scan 每调用一次前进一行：
 
 for scanner.Scan() { n++ }
 """
 nudge = '''
-The scanner is created but never used, and Go refuses to compile an unused local variable. Even if it compiled, `n` would stay 0 because no lines are read.'''
+scanner 创建了却从未使用，而 Go 拒绝编译未使用的局部变量。即便能编译，`n` 也会保持为 0，因为没有读取任何行。'''
 stronger = '''
-Loop on `scanner.Scan()`, which moves to the next line and returns false when the input runs out, and increment `n` once per pass.'''
+循环调用 `scanner.Scan()`（它会移动到下一行，输入耗尽时返回 false），每轮将 `n` 加一。'''
 
 [[exercises]]
 name = "http1"
 path = "exercises/http_client/http1/main_test.go"
 mode = "test"
 hint = """
-GET, close the body, read it:
+发起 GET，关闭响应体，读取内容：
 
 resp, err := http.Get(url); if err != nil { return "", err }
 defer resp.Body.Close()
 body, err := io.ReadAll(resp.Body); return string(body), err
 """
 nudge = '''
-The local test server answers "pong", but `fetch` never contacts it: it returns an empty string and a nil error, so the test sees no body at all.'''
+本地测试服务器会返回 "pong"，但 `fetch` 从未联系它：它返回空字符串和 nil 错误，因此测试完全看不到响应体。'''
 stronger = '''
-In `fetch`, make a GET request with the `net/http` package, propagate any error, close the response body with `defer`, and read the whole body with an `io` helper before converting it to a string.'''
+在 `fetch` 中，使用 `net/http` 包发起 GET 请求，传播任何错误，用 `defer` 关闭响应体，并在转换为字符串之前用 `io` 辅助函数读取整个响应体。'''
 
 [[exercises]]
 name = "httpsrv1"
 path = "exercises/http_server/httpsrv1/main_test.go"
 mode = "test"
 hint = """
-Read the query parameter and default it, then write the greeting:
+读取查询参数并设置默认值，然后写出问候语：
 
 name := r.URL.Query().Get("name")
 if name == "" { name = "world" }
 fmt.Fprintf(w, "Hello, %s!", name)"""
 nudge = '''
-The handler runs but writes nothing to the `ResponseWriter`, so the recorder captures an empty body for both requests.'''
+处理函数运行了但没有向 `ResponseWriter` 写入任何内容，因此 recorder 对两个请求都捕获到空响应体。'''
 stronger = '''
-In `greetHandler`, read the `name` value from the request URL's query (`r.URL.Query()`), fall back to "world" when it is empty, and write the formatted greeting to `w` with an `fmt.Fprint*` function.'''
+在 `greetHandler` 中，从请求 URL 的查询（`r.URL.Query()`）读取 `name` 值，为空时回退到 "world"，并使用 `fmt.Fprint*` 函数把格式化后的问候语写入 `w`。'''
 
 [[exercises]]
 name = "httpsrv2"
 path = "exercises/http_server/httpsrv2/main_test.go"
 mode = "test"
 hint = """
-Register the method+path pattern, and read the wildcard with PathValue:
+注册方法加路径的模式，并用 PathValue 读取通配符：
 
 mux.HandleFunc("GET /users/{id}", userHandler)
-// inside userHandler:
+// 在 userHandler 内：
 fmt.Fprintf(w, "user %s", r.PathValue("id"))"""
 nudge = '''
-A 404 for every request means the mux has no route matching `/users/42`; nothing is registered yet. The 405 test only passes once a route bound to a specific method exists.'''
+每个请求都返回 404 意味着 mux 没有匹配 `/users/42` 的路由；还没有注册任何路由。405 测试只有在存在绑定到特定方法的路由后才会通过。'''
 stronger = '''
-In `newMux`, register `userHandler` with `mux.HandleFunc` using a Go 1.22 pattern that combines the GET method with a path containing an `{id}` wildcard; inside `userHandler`, read that wildcard with `r.PathValue` and write `user <id>` to `w`.'''
+在 `newMux` 中，使用 `mux.HandleFunc` 注册 `userHandler`，模式采用 Go 1.22 的写法，把 GET 方法与包含 `{id}` 通配符的路径组合起来；在 `userHandler` 内，用 `r.PathValue` 读取该通配符，并把 `user <id>` 写入 `w`。'''
 
 [[exercises]]
 name = "httpsrv3"
 path = "exercises/http_server/httpsrv3/main_test.go"
 mode = "test"
 hint = """
-Decode, set the header, encode:
+解码，设置响应头，编码：
 
 var req echoReq
 json.NewDecoder(r.Body).Decode(&req)
 w.Header().Set("Content-Type", "application/json")
 json.NewEncoder(w).Encode(echoResp{Greeting: "Hello, " + req.Name + "!"})"""
 nudge = '''
-The response has no Content-Type header and an empty body, so the test's JSON decoder hits EOF immediately: the handler never reads the request or writes a reply.'''
+响应没有 Content-Type 头且响应体为空，因此测试的 JSON 解码器立即遇到 EOF：处理函数既没有读取请求，也没有写入回复。'''
 stronger = '''
-In `echoHandler`, decode `r.Body` into an `echoReq` with `json.NewDecoder`, set the Content-Type header via `w.Header().Set` before writing, then encode an `echoResp` to `w` with `json.NewEncoder`.'''
+在 `echoHandler` 中，用 `json.NewDecoder` 将 `r.Body` 解码到 `echoReq`，在写入前通过 `w.Header().Set` 设置 Content-Type 头，然后用 `json.NewEncoder` 将 `echoResp` 编码到 `w`。'''
 
 [[exercises]]
 name = "httpsrv4"
 path = "exercises/http_server/httpsrv4/main_test.go"
 mode = "test"
 hint = """
-Set the header, then call the next handler so the chain continues:
+设置响应头，然后调用下一个处理函数以延续处理链：
 
 w.Header().Set("X-App", value)
 next.ServeHTTP(w, r)"""
 nudge = '''
-The middleware's inner handler is empty: it neither sets the header nor passes the request on, so the chain stops at the wrapper and the final handler never runs.'''
+中间件的内部处理函数为空：既不设置响应头，也不传递请求，因此处理链停在包装器处，最终的处理函数从未运行。'''
 stronger = '''
-Inside the `http.HandlerFunc` in `withHeader`, set `X-App` on `w.Header()` to `value` first (headers must be set before the next handler writes the status), then forward the request by calling `ServeHTTP` on `next`.'''
+在 `withHeader` 的 `http.HandlerFunc` 内，先在 `w.Header()` 上将 `X-App` 设置为 `value`（必须在下一个处理函数写入状态码之前设置响应头），然后调用 `next` 的 `ServeHTTP` 转发请求。'''
 
 [[exercises]]
 name = "cli1"
 path = "exercises/cli/cli1/main_test.go"
 mode = "test"
 hint = """
-fs.String/fs.Int return pointers; parse, then dereference:
+fs.String/fs.Int 返回指针；先解析，再解引用：
 
 name := fs.String("name", "world", "")
 count := fs.Int("count", 1, "")
 fs.Parse(args)
 return *name, *count"""
 nudge = '''
-Both the explicit flags and the defaults come back as zero values, so no flags are defined on the FlagSet and the args are never parsed.'''
+显式传入的标志和默认值都返回零值，因此 FlagSet 上没有定义任何标志，参数也从未被解析。'''
 stronger = '''
-On `fs`, define a string flag `name` (default "world") and an int flag `count` (default 1) with `fs.String`/`fs.Int`, call `fs.Parse(args)`, and return the values. Those functions return pointers, so dereference them.'''
+在 `fs` 上，用 `fs.String`/`fs.Int` 定义字符串标志 `name`（默认 "world"）和 int 标志 `count`（默认 1），调用 `fs.Parse(args)`，然后返回这些值。这些函数返回指针，因此需要解引用。'''
 
 [[exercises]]
 name = "cli2"
 path = "exercises/cli/cli2/main_test.go"
 mode = "test"
 hint = """
-Parse, then read the first leftover positional:
+解析，然后读取第一个剩余的位置参数：
 
 fs.Parse(args)
 return fs.Arg(0)"""
 nudge = '''
-`firstArg` always returns "", which happens to satisfy the no-positional case but not `[-v build ./...]`. The args are never parsed, so the FlagSet has no leftovers to report.'''
+`firstArg` 总是返回 ""，这恰好满足没有位置参数的情况，但不满足 `[-v build ./...]`。参数从未被解析，因此 FlagSet 没有剩余参数可报告。'''
 stronger = '''
-Call `fs.Parse(args)` first, then read the first positional argument left over after the flags with `fs.Arg` (it returns "" when there is none, which covers the second test).'''
+先调用 `fs.Parse(args)`，然后用 `fs.Arg` 读取标志之后剩下的第一个位置参数（没有时返回 ""，这覆盖了第二个测试）。'''
 
 [[exercises]]
 name = "testadv1"
 path = "exercises/testing_advanced/testadv1/main_test.go"
 mode = "test"
 hint = """
-Check divisibility by 15 first, then 3, then 5, else strconv.Itoa(n):
+先检查能否被 15 整除，再检查 3，然后是 5，否则用 strconv.Itoa(n)：
 
 switch {
 case n%15 == 0: return "FizzBuzz"
@@ -1748,70 +1747,70 @@ default: return strconv.Itoa(n)
 }
 """
 nudge = '''
-Each table row runs as its own `t.Run` subtest, so you see one failure per case. They all fail because `fizzbuzz` returns "" for every input.'''
+表格中的每一行都作为独立的 `t.Run` 子测试运行，因此每个用例都会看到一次失败。它们全部失败，因为 `fizzbuzz` 对每个输入都返回 ""。'''
 stronger = '''
-Implement the rules in `fizzbuzz` with the `%` operator, testing divisibility by 15 before 3 and 5 so "FizzBuzz" isn't shadowed, and fall back to `strconv.Itoa` (add the `strconv` import) for plain numbers.'''
+在 `fizzbuzz` 中用 `%` 运算符实现规则，在检查 3 和 5 之前先检查能否被 15 整除，以免 "FizzBuzz" 被遮蔽，对于普通数字回退到 `strconv.Itoa`（添加 `strconv` 导入）。'''
 
 [[exercises]]
 name = "testadv2"
 path = "exercises/testing_advanced/testadv2/main_test.go"
 mode = "test"
 hint = """
-Reverse by runes, not bytes:
+按 rune 反转，而不是按字节：
 
 r := []rune(s)
 for i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 { r[i], r[j] = r[j], r[i] }
 return string(r)
 """
 nudge = '''
-Plain `go test` runs the fuzz seed corpus, and seed #3 contains multibyte characters. Reversing the string byte by byte splits each character's UTF-8 encoding, so the result is no longer valid UTF-8.'''
+普通的 `go test` 会运行 fuzz 种子语料，而第 3 个种子包含多字节字符。逐字节反转字符串会拆散每个字符的 UTF-8 编码，因此结果不再是合法的 UTF-8。'''
 stronger = '''
-In `reverse`, convert the string to a slice of `rune` instead of `[]byte`, keep the same two-index swap loop, and convert back to `string`.'''
+在 `reverse` 中，将字符串转换为 `rune` 切片而不是 `[]byte`，保留相同的双索引交换循环，再转换回 `string`。'''
 
 [[exercises]]
 name = "testadv3"
 path = "exercises/testing_advanced/testadv3/main_test.go"
 mode = "test"
 hint = """
-Write the body to the ResponseWriter and check the error:
+将响应体写入 ResponseWriter 并检查错误：
 
 if _, err := w.Write([]byte("pong")); err != nil {
     http.Error(w, err.Error(), http.StatusInternalServerError)
 }
 """
 nudge = '''
-The status is already 200 because a handler that writes nothing defaults to OK, but the body the recorder captured is empty.'''
+状态码已经是 200，因为什么都不写的处理器默认返回 OK，但 recorder 捕获到的响应体是空的。'''
 stronger = '''
-In `pingHandler`, write "pong" as bytes with `w.Write`, check the returned error, and report it with `http.Error` and a 500 status if it fails.'''
+在 `pingHandler` 中，用 `w.Write` 将 "pong" 作为字节写入，检查返回的错误，如果失败则用 `http.Error` 和 500 状态码报告。'''
 
 [[exercises]]
 name = "testadv4"
 path = "exercises/testing_advanced/testadv4/main_test.go"
 mode = "test"
 hint = """
-Implement the sum; the benchmark uses b.Loop():
+实现求和；基准测试使用 b.Loop()：
 
 total := 0; for _, n := range nums { total += n }; return total
 """
 nudge = '''
-Plain `go test` runs only `TestSumSlice`, not the benchmark, and it fails because `sumSlice` always returns 0.'''
+普通的 `go test` 只运行 `TestSumSlice`，不运行基准测试，而且它会失败，因为 `sumSlice` 总是返回 0。'''
 stronger = '''
-In `sumSlice`, keep a running total, add each element in a `for ... range` loop over `nums`, and return it. Leave the `b.Loop()` benchmark as it is and run it separately with `go test -bench=.`.'''
+在 `sumSlice` 中，维护一个累计总和，在遍历 `nums` 的 `for ... range` 循环中逐元素累加，然后返回它。保持 `b.Loop()` 基准测试不变，并用 `go test -bench=.` 单独运行它。'''
 
 [[exercises]]
 name = "applied1"
 path = "exercises/applied/applied1/main_test.go"
 mode = "test"
 hint = """
-Implement the remaining sort.Interface methods:
+实现其余的 sort.Interface 方法：
 
 func (a ByAge) Less(i, j int) bool { return a[i].Age < a[j].Age }
 func (a ByAge) Swap(i, j int)      { a[i], a[j] = a[j], a[i] }
 """
 nudge = '''
-`sort.Sort` takes a `sort.Interface`, which needs three methods. `ByAge` has only `Len`, so it doesn't satisfy the interface and the test won't compile. `Swap` is missing too; the compiler just reports the first gap.'''
+`sort.Sort` 接受一个 `sort.Interface`，它需要三个方法。`ByAge` 只有 `Len`，因此不满足该接口，测试无法编译。`Swap` 也缺失；编译器只会报告第一个缺失处。'''
 stronger = '''
-Add two value-receiver methods on `ByAge` with the signatures `sort.Interface` expects: `Less(i, j int) bool` comparing the `Age` fields, and `Swap(i, j int)` exchanging the two elements with tuple assignment.'''
+为 `ByAge` 添加两个值接收者方法，签名与 `sort.Interface` 期望的一致：`Less(i, j int) bool` 比较 `Age` 字段，以及 `Swap(i, j int)` 使用元组赋值交换两个元素。'''
 
 [[exercises]]
 name = "applied2"
@@ -1819,7 +1818,7 @@ path = "exercises/applied/applied2/main_test.go"
 mode = "test"
 race = true
 hint = """
-Guard the write like the read does:
+像读操作那样保护写操作：
 
 s.mu.Lock()
 defer s.mu.Unlock()
@@ -1828,96 +1827,96 @@ s.m[key] = v
 
 # ── type_aliases ──────────────────────────────────────────────────────────────
 nudge = '''
-`Set` is empty, so after 100 goroutines "set" the key, `Get` still returns `ErrNotFound`. Whatever you write in `Set` will run from many goroutines at once.'''
+`Set` 是空的，所以即使 100 个 goroutine 都 "set" 了这个键，`Get` 仍然返回 `ErrNotFound`。你在 `Set` 中写的任何代码都会同时从多个 goroutine 运行。'''
 stronger = '''
-In `Set`, mirror `Get`: lock `s.mu`, `defer` the unlock, then assign into `s.m`. A map write without the lock can still pass a plain run by luck; the `-race` detector is the real judge here.'''
+在 `Set` 中参照 `Get` 的做法：锁定 `s.mu`，用 `defer` 解锁，然后写入 `s.m`。不加锁的 map 写入可能靠运气通过普通运行；`-race` 检测器才是真正的裁判。'''
 [[exercises]]
 name = "typealias1"
 path = "exercises/type_aliases/typealias1/main.go"
 mode = "compile"
 hint = """
-type Celsius float64 is a distinct type. To pass it to a func taking float64,
-convert explicitly at the call site: toFahrenheit(float64(boiling)).
+type Celsius float64 是一个独立的类型。要将它传给接受 float64 的函数，
+请在调用处显式转换：toFahrenheit(float64(boiling))。
 """
 nudge = '''
-`Celsius` is a defined type whose underlying type is `float64`, but Go treats it as a distinct type, so it can't be passed where a plain `float64` is expected without a conversion.'''
+`Celsius` 是一个底层类型为 `float64` 的定义类型，但 Go 将其视为独立类型，因此在不进行转换的情况下不能传给需要普通 `float64` 的地方。'''
 stronger = '''
-At the `toFahrenheit` call in `main`, apply an explicit type conversion to `boiling` (the `T(x)` form) so the argument is a `float64`. Leave the function signature alone.'''
+在 `main` 中调用 `toFahrenheit` 的地方，对 `boiling` 应用显式类型转换（`T(x)` 形式），使参数成为 `float64`。不要修改函数签名。'''
 
 [[exercises]]
 name = "typealias2"
 path = "exercises/type_aliases/typealias2/main_test.go"
 mode = "test"
 hint = """
-Add a method: func (c Celsius) String() string { return fmt.Sprintf("%g°C", float64(c)) }
-Use float64(c) inside — fmt.Sprint(c) would recurse.
+添加一个方法：func (c Celsius) String() string { return fmt.Sprintf("%g°C", float64(c)) }
+在内部使用 float64(c) —— fmt.Sprint(c) 会导致递归。
 """
 nudge = '''
-`fmt.Sprint` prints `Celsius` like its underlying `float64` because the type has no `String` method, so fmt has no custom format to use.'''
+`fmt.Sprint` 会像打印其底层 `float64` 一样打印 `Celsius`，因为该类型没有 `String` 方法，所以 fmt 没有可用的自定义格式。'''
 stronger = '''
-Give `Celsius` a `String() string` method so it satisfies `fmt.Stringer`, formatting the number with `%g` plus the °C suffix. Convert the receiver to `float64` inside; formatting `c` itself would call `String` again and recurse forever.'''
+为 `Celsius` 添加 `String() string` 方法，使其满足 `fmt.Stringer`，用 `%g` 加 °C 后缀格式化数字。在方法内部将接收者转换为 `float64`；直接格式化 `c` 本身会再次调用 `String`，导致无限递归。'''
 
 [[exercises]]
 name = "typealias3"
 path = "exercises/type_aliases/typealias3/main_test.go"
 mode = "test"
 hint = """
-Write `type MyByte = byte` (with the =). That makes MyByte a true alias — the
-same type as byte — so it passes to asByte with no conversion.
+写 `type MyByte = byte`（带 =）。这会让 MyByte 成为真正的别名 ——
+与 byte 是同一类型 —— 因此无需转换就能传给 asByte。
 """
 
 # ── iterators ─────────────────────────────────────────────────────────────────
 nudge = '''
-As declared, `MyByte` is a new defined type with `byte` as its underlying type, not the same type as `byte`, so it can't be passed to `asByte` without a conversion.'''
+按当前声明，`MyByte` 是一个底层类型为 `byte` 的新定义类型，与 `byte` 不是同一类型，因此不转换就不能传给 `asByte`。'''
 stronger = '''
-Change the `MyByte` declaration from a type definition to a type alias (the declaration form with `=`) so it names the same type as `byte`. Don't add a conversion at the call site; the test is checking for the alias.'''
+将 `MyByte` 的声明从类型定义改为类型别名（带 `=` 的声明形式），使其命名与 `byte` 相同的类型。不要在调用处添加转换；测试检查的就是别名。'''
 [[exercises]]
 name = "iter1"
 path = "exercises/iterators/iter1/main_test.go"
 mode = "test"
 hint = """
-Only forward values that pass the predicate:
+只转发通过谓词的值：
 
 if keep(v) { if !yield(v) { return } }
 """
 nudge = '''
-Every element of the source came out unchanged, so `Filter` is not filtering anything. The `keep` predicate is passed in but never consulted.'''
+源中的每个元素都原样输出，说明 `Filter` 没有过滤任何东西。传入了 `keep` 谓词却从未使用。'''
 stronger = '''
-Inside the `for v := range seq` loop, make the existing `yield` call conditional on the predicate `keep(v)`. Keep the `if !yield(v) { return }` early-exit shape so a consumer that stops early is still honoured.'''
+在 `for v := range seq` 循环内，让现有的 `yield` 调用以谓词 `keep(v)` 为条件。保留 `if !yield(v) { return }` 的提前退出结构，以便仍然尊重提前停止的消费者。'''
 
 [[exercises]]
 name = "iter2"
 path = "exercises/iterators/iter2/main_test.go"
 mode = "test"
 hint = """
-iter.Seq2[K, V] yields (K, V) pairs. For Enumerate the key is the index and the
-value is the element: yield(i, v), not yield(v, i).
+iter.Seq2[K, V] 产出 (K, V) 对。对于 Enumerate，键是索引，
+值是元素：yield(i, v)，而不是 yield(v, i)。
 """
 nudge = '''
-The indexes and values are swapped: the loop's first variable received the elements and the second received the positions. With `iter.Seq2[K, V]`, the first argument to `yield` becomes the first range variable.'''
+索引和值被交换了：循环的第一个变量收到的是元素，第二个收到的是位置。对于 `iter.Seq2[K, V]`，`yield` 的第一个参数会成为第一个 range 变量。'''
 stronger = '''
-Look at the argument order of the `yield` call inside `Enumerate`. For an (index, value) iterator, the index from `range s` must be passed first.'''
+查看 `Enumerate` 内部 `yield` 调用的参数顺序。对于 (index, value) 迭代器，必须先将 `range s` 得到的索引传进去。'''
 
 [[exercises]]
 name = "iter3"
 path = "exercises/iterators/iter3/main_test.go"
 mode = "test"
 hint = """
-Range the pairs and yield only the value, producing an iter.Seq[V]:
+遍历这些对，只产出值，生成 iter.Seq[V]：
 
 for _, v := range seq { if !yield(v) { return } }
 """
 nudge = '''
-`slices.Collect` got an iterator that never calls `yield`, so it collected nothing. `valuesOf` currently ignores its input entirely.'''
+`slices.Collect` 得到的迭代器从未调用 `yield`，所以什么也没收集到。`valuesOf` 目前完全忽略了它的输入。'''
 stronger = '''
-In `valuesOf`, range over the `iter.Seq2` with two loop variables, discard the key, and pass only the value to `yield`. Stop early with `return` if `yield` returns false.'''
+在 `valuesOf` 中，用两个循环变量遍历 `iter.Seq2`，丢弃键，只将值传给 `yield`。如果 `yield` 返回 false，就用 `return` 提前停止。'''
 
 [[exercises]]
 name = "iter4"
 path = "exercises/iterators/iter4/main_test.go"
 mode = "test"
 hint = """
-Pull b once, outside the loop, then take a single value per outer element:
+在循环外只 Pull 一次 b，然后为每个外层元素取一个值：
 
 next, stop := iter.Pull(b)
 defer stop()
@@ -1928,72 +1927,72 @@ if !ok { break }
 
 # ── maps_package ──────────────────────────────────────────────────────────────
 nudge = '''
-Every pair uses b's first element, and the result runs past b's end. Each `for y := range b` starts b over from the beginning, so a push iterator can't be walked in step with another.'''
+每一对都使用了 b 的第一个元素，而且结果会超出 b 的末尾。每次 `for y := range b` 都会从头重新开始遍历 b，因此 push 迭代器无法与另一个迭代器同步推进。'''
 stronger = '''
-Turn b into a pull iterator once, before the outer loop, with `iter.Pull`, and `defer` its stop function. Inside the loop, call next once per element of a and stop when it reports `ok == false`.'''
+在外层循环之前，用 `iter.Pull` 将 b 一次性转换为 pull 迭代器，并用 `defer` 调用其 stop 函数。在循环内部，对 a 的每个元素调用一次 next，当它返回 `ok == false` 时停止。'''
 [[exercises]]
 name = "mapspkg1"
 path = "exercises/maps_package/mapspkg1/main_test.go"
 mode = "test"
 hint = """
-Assigning a map shares it. Use maps.Clone for an independent copy (import "maps"):
+赋值 map 会共享它。使用 maps.Clone 获得独立副本（import "maps"）：
 
 cp := maps.Clone(settings)
 """
 nudge = '''
-The caller's map gained a "theme" key. Assigning one map variable to another copies only the reference, so `cp` and `settings` are the same map.'''
+调用方的 map 多了一个 "theme" 键。将一个 map 变量赋给另一个只复制引用，所以 `cp` 和 `settings` 是同一个 map。'''
 stronger = '''
-Make `cp` an independent shallow copy of `settings` using the `maps` package (add the import). Then the write to `cp` no longer reaches the caller.'''
+使用 `maps` 包（添加导入）让 `cp` 成为 `settings` 的独立浅拷贝。这样对 `cp` 的写入就不会再影响调用方。'''
 
 [[exercises]]
 name = "mapspkg2"
 path = "exercises/maps_package/mapspkg2/main_test.go"
 mode = "test"
 hint = """
-Delete in one pass with maps.DeleteFunc (import "maps"):
+使用 maps.DeleteFunc 一趟删除（import "maps"）：
 
 maps.DeleteFunc(m, func(k string, v int) bool { return v <= 0 })
 """
 
 # ── structured_logging (slog) ─────────────────────────────────────────────────
 nudge = '''
-The expired entries (`b:0`, `d:-1`) are still in the map. The loop collects their keys into `expired`, but nothing ever deletes them.'''
+已过期的条目（`b:0`、`d:-1`）仍在 map 中。循环把它们的键收集到 `expired`，但从未删除它们。'''
 stronger = '''
-Replace the collect-keys loop in `dropExpired` with a single call to `maps.DeleteFunc` (import `maps`). Pass a predicate over `(k, v)` that reports true for a TTL that is zero or below.'''
+将 `dropExpired` 中收集键的循环替换为一次 `maps.DeleteFunc` 调用（导入 `maps`）。传入一个针对 `(k, v)` 的谓词，当 TTL 为零或更小时返回 true。'''
 [[exercises]]
 name = "slog1"
 path = "exercises/structured_logging/slog1/main_test.go"
 mode = "test"
 hint = """
-The handler's Level filters records. Set it to slog.LevelInfo so Info appears:
+处理器的 Level 会过滤记录。将它设为 slog.LevelInfo 以便出现 Info：
 
 &slog.HandlerOptions{Level: slog.LevelInfo}
 """
 nudge = '''
-Nothing was written to the buffer at all. The handler's minimum level is above Info, so it silently drops the record.'''
+缓冲区中根本没有写入任何内容。处理器的最低级别高于 Info，因此它静默丢弃了记录。'''
 stronger = '''
-Look at the `slog.HandlerOptions` passed to `slog.NewTextHandler` in `logInfo`. Lower its `Level` so Info-level records pass the filter.'''
+查看 `logInfo` 中传给 `slog.NewTextHandler` 的 `slog.HandlerOptions`。降低其 `Level`，使 Info 级别的记录能通过过滤。'''
 
 [[exercises]]
 name = "slog2"
 path = "exercises/structured_logging/slog2/main_test.go"
 mode = "test"
 hint = """
-With() returns a NEW logger — assign it back:
+With() 返回一个新的 logger —— 把它赋回去：
 
 logger = logger.With("service", "api")
 """
 nudge = '''
-The log line was written, but without `service=api`. `With` doesn't change the logger you call it on. It returns a new logger, and that result is being thrown away.'''
+日志行已写入，但没有 `service=api`。`With` 不会修改你调用它的那个 logger。它会返回一个新的 logger，而那个返回值被丢弃了。'''
 stronger = '''
-In `logWithService`, keep the logger returned by `logger.With(...)`, for example by assigning it back to `logger`, and log through that one.'''
+在 `logWithService` 中，保留 `logger.With(...)` 返回的 logger，例如将其赋回给 `logger`，然后通过它记录日志。'''
 
 [[exercises]]
 name = "slog3"
 path = "exercises/structured_logging/slog3/main_test.go"
 mode = "test"
 hint = """
-Implement Handle to record the message:
+实现 Handle 以记录消息：
 
 *h.msgs = append(*h.msgs, r.Message)
 return nil
@@ -2001,22 +2000,22 @@ return nil
 
 # ── goroutine_safety ──────────────────────────────────────────────────────────
 nudge = '''
-The logger calls your handler for each record, but `Handle` returns without storing anything, so the slice stays empty.'''
+logger 会为每条记录调用你的处理器，但 `Handle` 直接返回而没存储任何内容，所以切片保持为空。'''
 stronger = '''
-In `MemHandler.Handle`, append the record's `Message` field to the slice that `h.msgs` points to. Dereference the pointer so the caller's slice changes, then return nil.'''
+在 `MemHandler.Handle` 中，将记录的 `Message` 字段追加到 `h.msgs` 指向的切片。解引用指针以便调用方的切片发生变化，然后返回 nil。'''
 [[exercises]]
 name = "safety1"
 path = "exercises/goroutine_safety/safety1/main_test.go"
 mode = "test"
 race = true
 hint = """
-Add a sync.RWMutex field. Lock/Unlock around the write in Inc; RLock/RUnlock
-around the read in Value.
+添加一个 sync.RWMutex 字段。在 Inc 的写操作前后使用 Lock/Unlock；
+在 Value 的读操作前后使用 RLock/RUnlock。
 """
 nudge = '''
-The race detector caught two goroutines touching `c.n` at the same time with no synchronization: `c.n++` is a read and a write, not one atomic step. The count can come out wrong, and the race itself fails the exercise.'''
+竞争检测器发现两个 goroutine 在没有任何同步的情况下同时访问 `c.n`：`c.n++` 是一次读和一次写，不是一个原子步骤。计数可能出错，而竞争本身就会让练习失败。'''
 stronger = '''
-Add a `sync.RWMutex` field to `Counter`. Take the exclusive lock (`Lock`/`Unlock`) around the write in `Inc` and the shared read lock (`RLock`/`RUnlock`) around the read in `Value`. A plain run can pass by luck, so `go test -race` is the real judge.'''
+为 `Counter` 添加 `sync.RWMutex` 字段。在 `Inc` 的写操作前后使用独占锁（`Lock`/`Unlock`），在 `Value` 的读操作前后使用共享读锁（`RLock`/`RUnlock`）。普通运行可能靠运气通过，`go test -race` 才是真正的裁判。'''
 
 [[exercises]]
 name = "safety2"
@@ -2024,170 +2023,169 @@ path = "exercises/goroutine_safety/safety2/main_test.go"
 mode = "test"
 race = true
 hint = """
-Replace the map field with a sync.Map. Set uses m.Store(name, id); Get uses
-v, ok := m.Load(name) then a v.(int) type assertion.
+将 map 字段替换为 sync.Map。Set 使用 m.Store(name, id)；Get 使用
+v, ok := m.Load(name)，然后进行 v.(int) 类型断言。
 """
 nudge = '''
-Fifty goroutines write to one plain Go map at once. Built-in maps aren't safe for concurrent writes: the race detector flags it, and without the detector it can crash with `concurrent map writes`.'''
+五十个 goroutine 同时写入同一个普通 Go map。内置 map 对并发写入不安全：竞争检测器会标记它，而在没有检测器的情况下可能以 `concurrent map writes` 崩溃。'''
 stronger = '''
-Change `Registry.m` to a `sync.Map` and update `NewRegistry`, `Set` and `Get` to match, using its `Store` and `Load` methods. `Load` returns `any`, so `Get` needs a type assertion to `int`. A plain run can pass by luck, so the race detector is the real judge.'''
+将 `Registry.m` 改为 `sync.Map`，并相应更新 `NewRegistry`、`Set` 和 `Get`，使用其 `Store` 和 `Load` 方法。`Load` 返回 `any`，所以 `Get` 需要类型断言为 `int`。普通运行可能靠运气通过，竞争检测器才是真正的裁判。'''
 
 [[exercises]]
 name = "safety3"
 path = "exercises/goroutine_safety/safety3/main_test.go"
 mode = "test"
 hint = """
-A receiver must not close a channel it does not own. The owner already closed ch
-once — delete the close(ch) inside the worker goroutine.
+接收者不应关闭不属于自己的通道。所有者已经关闭过 ch
+一次了 —— 删除工作 goroutine 中的 close(ch)。
 """
 
 # ── synctest ──────────────────────────────────────────────────────────────────
 nudge = '''
-A channel can be closed only once. `drain` already closes `ch` after the last send, and then every worker closes it again when it finishes, so the second close panics.'''
+通道只能关闭一次。`drain` 已在最后一次发送后关闭了 `ch`，然后每个工作协程在完成时又会关闭它，所以第二次关闭会 panic。'''
 stronger = '''
-Look inside the `wg.Go` worker closure. The workers only receive from `ch` and don't own it, so closing is the sending owner's job alone, and that close already happens above.'''
+查看 `wg.Go` 的工作协程闭包内部。工作协程只从 `ch` 接收而不拥有它，因此关闭通道只是发送方所有者的职责，而且上面的代码已经关闭了它。'''
 [[exercises]]
 name = "synctest1"
 path = "exercises/synctest/synctest1/main_test.go"
 mode = "test"
 hint = """
-synctest.Wait() only works inside a bubble. Wrap the whole body in:
+synctest.Wait() 只能在 bubble 内工作。将整个函数体包裹在：
 
 synctest.Test(t, func(t *testing.T) { ... })
 """
 nudge = '''
-`synctest.Wait()` panicked because the test goroutine isn't inside a synctest bubble. Wait has meaning only for goroutines started inside a bubble.'''
+`synctest.Wait()` 发生了 panic，因为测试 goroutine 不在 synctest bubble 内。Wait 只对在 bubble 内启动的 goroutine 有意义。'''
 stronger = '''
-Move the whole test body into the function you pass to `synctest.Test`, which takes `t` and a `func(*testing.T)`. Then the goroutines and the `Wait` call all run inside the bubble.'''
+将整个测试函数体移入传给 `synctest.Test` 的函数中，该函数接受 `t` 和 `func(*testing.T)`。这样 goroutine 和 `Wait` 调用都会在 bubble 内运行。'''
 
 [[exercises]]
 name = "synctest2"
 path = "exercises/synctest/synctest2/main_test.go"
 mode = "test"
 hint = """
-Virtual time only advances when every goroutine blocks. Block on the channel —
-add `<-done` — so the sleeper's virtual hour elapses.
+虚拟时间只有在所有 goroutine 都阻塞时才会推进。在通道上阻塞 ——
+添加 `<-done` —— 以便睡眠者的虚拟一小时过去。
 """
 
 # ── http_server_advanced ──────────────────────────────────────────────────────
 nudge = '''
-No virtual time passed because the test goroutine never blocked. It read the clock straight away and returned while the sleeper was still asleep, so the bubble reports that goroutine as left blocked.'''
+没有经过任何虚拟时间，因为测试 goroutine 从未阻塞。它直接读取时钟并返回，此时睡眠者仍在等待，因此 bubble 报告该 goroutine 处于阻塞状态。'''
 stronger = '''
-Before the `time.Since(start)` check, make the test goroutine wait for the sleeper by receiving from the `done` channel. Once every goroutine in the bubble is blocked, the fake clock jumps ahead.'''
+在 `time.Since(start)` 检查之前，让测试 goroutine 通过从 `done` 通道接收来等待睡眠者。一旦 bubble 中的每个 goroutine 都阻塞，伪时钟就会向前跳跃。'''
 [[exercises]]
 name = "httpadv1"
 path = "exercises/http_server_advanced/httpadv1/main_test.go"
 mode = "test"
 hint = """
-Wrap the handler with cross-origin protection:
+用跨源保护包装处理器：
 
 return http.NewCrossOriginProtection().Handler(h)
 """
 nudge = '''
-A POST marked `Sec-Fetch-Site: cross-site` went straight through to the handler. `protect` returns the handler unwrapped, so nothing checks where the request came from.'''
+一个标记为 `Sec-Fetch-Site: cross-site` 的 POST 直接到达了处理器。`protect` 返回未包装的处理器，因此没有任何东西检查请求来自何处。'''
 stronger = '''
-In `protect`, wrap `h` in Go 1.25's `http.CrossOriginProtection` middleware. Build one with its constructor and use its `Handler` method.'''
+在 `protect` 中，用 Go 1.25 的 `http.CrossOriginProtection` 中间件包装 `h`。用其构造函数创建一个实例，并使用它的 `Handler` 方法。'''
 
 [[exercises]]
 name = "httpadv2"
 path = "exercises/http_server_advanced/httpadv2/main_test.go"
 mode = "test"
 hint = """
-PathValue's argument must match a {wildcard} in the pattern exactly. Use
-r.PathValue("postID"), not "post_id".
+PathValue 的参数必须与模式中的 {wildcard} 完全匹配。使用
+r.PathValue("postID")，而不是 "post_id"。
 """
 nudge = '''
-The route matched, but `PathValue` returned an empty string. It returns "" for any name that isn't a `{wildcard}` in the registered pattern.'''
+路由匹配了，但 `PathValue` 返回了空字符串。对于任何不是已注册模式中 `{wildcard}` 的名称，它都会返回 ""。'''
 stronger = '''
-Compare the name passed to `r.PathValue` with the wildcard names in the `"GET /users/{id}/posts/{postID}"` pattern. They must match exactly, including case and spelling.'''
+将传给 `r.PathValue` 的名称与 `"GET /users/{id}/posts/{postID}"` 模式中的通配符名称进行比较。它们必须完全匹配，包括大小写和拼写。'''
 
 [[exercises]]
 name = "httpadv3"
 path = "exercises/http_server_advanced/httpadv3/main_test.go"
 mode = "test"
 hint = """
-Point the outbound request at the backend inside Rewrite:
+在 Rewrite 内把出站请求指向后端：
 
 pr.SetURL(target)
 """
 
 # ── unsafe_pkg ────────────────────────────────────────────────────────────────
 nudge = '''
-The proxy tried to send the request with an empty URL scheme and host. `Rewrite` never points the outbound request at the backend, so it has nowhere to go.'''
+代理尝试用空的 URL scheme 和 host 发送请求。`Rewrite` 从未把出站请求指向后端，所以它无处可去。'''
 stronger = '''
-Inside the `Rewrite` func, set the outbound request's destination to `target` with the `httputil.ProxyRequest` helper method made for this, which also keeps the incoming path.'''
+在 `Rewrite` 函数内，使用 `httputil.ProxyRequest` 为此提供的辅助方法将出站请求的目标设为 `target`，该方法还会保留传入的路径。'''
 [[exercises]]
 name = "unsafe1"
 path = "exercises/unsafe_pkg/unsafe1/main_test.go"
 mode = "test"
 hint = """
-unsafe.Offsetof reports a field's byte offset:
+unsafe.Offsetof 报告字段的字节偏移量：
 
 return unsafe.Offsetof(Record{}.C)
 """
 nudge = '''
-The function returns a hard-coded 0, but C sits after a byte and an int64, so padding and alignment push it to byte 16. You need to ask the compiler for the real layout rather than guess it.'''
+该函数返回写死的 0，但 C 位于一个 byte 和一个 int64 之后，因此填充和对齐将其推到第 16 个字节。你需要向编译器询问真实的布局，而不是靠猜。'''
 stronger = '''
-Change the return in `offsetOfC`. `unsafe.Offsetof` takes a field selector expression (a struct value followed by `.FieldName`) and yields a compile-time `uintptr` constant.'''
+修改 `offsetOfC` 中的返回值。`unsafe.Offsetof` 接受一个字段选择器表达式（一个结构体值后跟 `.FieldName`），并产生一个编译期的 `uintptr` 常量。'''
 
 [[exercises]]
 name = "unsafe2"
 path = "exercises/unsafe_pkg/unsafe2/main_test.go"
 mode = "test"
 hint = """
-Zero-copy []byte -> string shares the backing array:
+零拷贝的 []byte -> string 共享底层数组：
 
 return unsafe.String(unsafe.SliceData(b), len(b))
 """
 
 # ── profiling ─────────────────────────────────────────────────────────────────
 nudge = '''
-The string has the right contents, but `string(b)` allocates a fresh copy, so its data pointer differs from the slice's. The test compares those two pointers.'''
+字符串的内容是正确的，但 `string(b)` 会分配一份新副本，因此它的数据指针与切片的数据指针不同。测试比较的正是这两个指针。'''
 stronger = '''
-Replace the `string(b)` conversion in `bytesToString`. Build the string from the slice's data pointer and length using `unsafe.String` together with `unsafe.SliceData`.'''
+替换 `bytesToString` 中的 `string(b)` 转换。使用 `unsafe.String` 配合 `unsafe.SliceData`，根据切片的数据指针和长度构造字符串。'''
 [[exercises]]
 name = "pprof1"
 path = "exercises/profiling/pprof1/main_test.go"
 mode = "test"
 hint = """
-The profile is only flushed on stop. Add it right after StartCPUProfile:
+性能分析数据只在停止时才会刷新。在 StartCPUProfile 之后紧跟着添加：
 
 defer pprof.StopCPUProfile()
 """
 nudge = '''
-Sampling starts, but the CPU profile is only written to the writer when profiling stops. Nothing stops it, so the buffer stays empty.'''
+采样开始了，但 CPU 性能分析数据只有在停止分析时才会写入 writer。没有任何代码停止它，所以缓冲区一直为空。'''
 stronger = '''
-In `captureCPUProfile`, right after `StartCPUProfile` succeeds, make sure the matching `pprof.StopCPUProfile` call runs when the function returns, before `work()` is called. A `defer` does this.'''
+在 `captureCPUProfile` 中，`StartCPUProfile` 成功后，确保在调用 `work()` 之前安排好配对的 `pprof.StopCPUProfile` 调用，使其在函数返回时执行。`defer` 可以做到这一点。'''
 
 [[exercises]]
 name = "pprof2"
 path = "exercises/profiling/pprof2/main_test.go"
 mode = "test"
 hint = """
-Return the heap growth between the two snapshots. Convert to int64 first —
-HeapAlloc is uint64, so a plain subtraction wraps to a huge positive number
-when the heap shrinks:
+返回两次快照之间堆的增长量。先转换成 int64——
+HeapAlloc 是 uint64，所以当堆缩小时，直接相减会回绕成巨大的正数：
 
 return int64(after.HeapAlloc) - int64(before.HeapAlloc)
 """
 nudge = '''
-Both MemStats snapshots are taken correctly, but the function ignores them and reports 0, so the 1 MiB allocation looks free.'''
+两份 MemStats 快照都正确采集了，但函数忽略了它们并报告 0，所以那 1 MiB 的分配看起来像是免费的。'''
 stronger = '''
-Return the difference in `HeapAlloc` between `after` and `before`. Those fields are `uint64`, so convert each one to `int64` before you subtract, or a heap that shrank wraps around to a huge positive number.'''
+返回 `after` 与 `before` 之间 `HeapAlloc` 的差值。这些字段是 `uint64`，所以相减之前要先把每个字段转换成 `int64`，否则堆缩小时会回绕成巨大的正数。'''
 
 [[exercises]]
 name = "pprof3"
 path = "exercises/profiling/pprof3/main_test.go"
 mode = "test"
 hint = """
-The pprof handlers live on http.DefaultServeMux. Forward the prefix:
+pprof 的处理函数位于 http.DefaultServeMux 上。转发该前缀：
 
 mux.Handle("/debug/pprof/", http.DefaultServeMux)
 """
 nudge = '''
-The blank import of `net/http/pprof` registered its handlers, but only on `http.DefaultServeMux`. This server uses its own mux, which only knows `/healthz`.'''
+对 `net/http/pprof` 的空白导入已经注册了它的处理函数，但只注册在 `http.DefaultServeMux` 上。这个服务器使用自己的 mux，它只知道 `/healthz`。'''
 stronger = '''
-In `newDebugServer`, register the `/debug/pprof/` subtree pattern (trailing slash) on `mux` with `mux.Handle`, and point it at the default mux. `http.DefaultServeMux` is itself an `http.Handler`.'''
+在 `newDebugServer` 中，用 `mux.Handle` 在 `mux` 上注册 `/debug/pprof/` 子树模式（带末尾斜杠），并将其指向默认 mux。`http.DefaultServeMux` 本身就是一个 `http.Handler`。'''
 
 [[exercises]]
 name = "logingest1"
@@ -2195,19 +2193,19 @@ path = "exercises/capstone/logingest1/event.go"
 mode = "test"
 pkg = true
 hint = """
-Wrap the sentinel with %w so errors.Is still matches, and name the field in the
-text so a human can read it:
+用 %w 包装哨兵错误，使 errors.Is 仍能匹配，并在
+文本中指明字段名，方便人阅读：
 
 	return fmt.Errorf("%w: source is empty", ErrInvalidEvent)
 
-Use slices.Contains(Levels, e.Level) for the level check, and e.At.IsZero() for
-the timestamp — comparing time.Time with == also compares the monotonic clock
-reading and the location pointer.
+级别检查使用 slices.Contains(Levels, e.Level)，时间戳使用 e.At.IsZero()——
+用 == 比较 time.Time 还会比较单调时钟
+读数和 location 指针。
 """
 nudge = '''
-`Validate` returns nil for every event, so all the malformed cases (empty source, unknown or empty level, empty message, zero time) get through.'''
+`Validate` 对每个事件都返回 nil，所以所有格式错误的用例（空 source、未知或空 level、空 message、零时间）都能通过。'''
 stronger = '''
-In `Event.Validate` in event.go, check each field in turn and return `fmt.Errorf` with the `%w` verb wrapping `ErrInvalidEvent`, naming the field in the text. Use `slices.Contains` against `Levels` and `time.Time.IsZero` rather than `==` for the timestamp.'''
+在 event.go 的 `Event.Validate` 中，依次检查每个字段，并返回用 `%w` 动词包装 `ErrInvalidEvent` 的 `fmt.Errorf`，同时在文本中指明字段名。对级别使用 `slices.Contains` 配合 `Levels`，对时间戳使用 `time.Time.IsZero` 而不是 `==`。'''
 
 [[exercises]]
 name = "logingest2"
@@ -2215,7 +2213,7 @@ path = "exercises/capstone/logingest2/store.go"
 mode = "test"
 pkg = true
 hint = """
-Validate before you take the lock — a rejected event never needs the map:
+先验证再获取锁——被拒绝的事件永远不需要 map：
 
 	if err := e.Validate(); err != nil {
 		return err
@@ -2223,15 +2221,15 @@ Validate before you take the lock — a rejected event never needs the map:
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-Readers take s.mu.RLock() instead, so several can run at once. BySource must
-return slices.Clone(...) — handing back s.events[source] hands back the store's
-own backing array — and []Event{} rather than nil for an unknown source, so the
-stage-three JSON encoder emits [] instead of null.
+读者改为获取 s.mu.RLock()，这样多个读者可以同时运行。BySource 必须
+返回 slices.Clone(...)——直接交回 s.events[source] 等于交回存储自己的
+底层数组——并且对未知 source 返回 []Event{} 而不是 nil，这样
+第三阶段的 JSON 编码器会输出 [] 而不是 null。
 """
 nudge = '''
-`Add` neither validates nor stores anything, and `Len` always says 0. `BySource` returns nil for an unknown source and, for a known one, hands back the store's own slice without any locking.'''
+`Add` 既不验证也不存储任何东西，`Len` 总是返回 0。`BySource` 对未知 source 返回 nil，对已知 source 则在没有任何加锁的情况下交回存储自己的切片。'''
 stronger = '''
-In store.go, `Add` should call `e.Validate()` before taking `s.mu.Lock` (released with defer) and then append. `BySource` and `Len` take `s.mu.RLock`. `BySource` should return a `slices.Clone` of the stored slice, or an empty non-nil slice for an unknown source.'''
+在 store.go 中，`Add` 应在获取 `s.mu.Lock`（用 defer 释放）之前调用 `e.Validate()`，然后追加。`BySource` 和 `Len` 获取 `s.mu.RLock`。`BySource` 应返回已存储切片的 `slices.Clone`，或对未知 source 返回一个非 nil 的空切片。'''
 
 [[exercises]]
 name = "logingest3"
@@ -2239,21 +2237,21 @@ path = "exercises/capstone/logingest3/server.go"
 mode = "test"
 pkg = true
 hint = """
-Register the routes in NewServer with Go 1.22 method-and-wildcard patterns:
+在 NewServer 中使用 Go 1.22 的方法加通配符模式注册路由：
 
 	s.mux.HandleFunc("POST /events", s.handleIngest)
 	s.mux.HandleFunc("GET /events/{source}", s.handleBySource)
 
-The method in the pattern is what makes the mux answer DELETE with 405 on its
-own. In handleIngest, decode with json.NewDecoder(r.Body).Decode(&e), treat a
-decode failure as 400, and use errors.Is(err, ErrInvalidEvent) to turn a
-rejected event into 400 rather than 500; success is w.WriteHeader(201).
-In handleBySource, read the wildcard with r.PathValue("source").
+模式中的方法正是让 mux 自己以 405 响应 DELETE 的原因。在 handleIngest 中，
+用 json.NewDecoder(r.Body).Decode(&e) 解码，将解码失败视为 400，并使用
+errors.Is(err, ErrInvalidEvent) 把被拒绝的事件转换为 400 而不是 500；
+成功时调用 w.WriteHeader(201)。
+在 handleBySource 中，用 r.PathValue("source") 读取通配符。
 """
 nudge = '''
-Every request gets 404 because `NewServer` never registers a route on its mux. The handler bodies are empty as well, so once routing works they still write no status codes and no JSON.'''
+每个请求都得到 404，因为 `NewServer` 从未在其 mux 上注册路由。处理函数体也是空的，所以即使路由能工作，它们仍然不会写出任何状态码和 JSON。'''
 stronger = '''
-In server.go, register both handlers in `NewServer` with Go 1.22 `"METHOD /path/{wildcard}"` patterns; the method in the pattern is what gives you the 405. In `handleIngest`, use `json.NewDecoder`, `errors.Is(err, ErrInvalidEvent)` and `w.WriteHeader`. In `handleBySource`, use `r.PathValue`, set the Content-Type header, and use `json.NewEncoder`.'''
+在 server.go 中，用 Go 1.22 的 `"METHOD /path/{wildcard}"` 模式在 `NewServer` 中注册两个处理函数；模式中的方法正是带来 405 的原因。在 `handleIngest` 中使用 `json.NewDecoder`、`errors.Is(err, ErrInvalidEvent)` 和 `w.WriteHeader`。在 `handleBySource` 中使用 `r.PathValue`，设置 Content-Type 头，并使用 `json.NewEncoder`。'''
 
 [[exercises]]
 name = "logingest4"
@@ -2261,8 +2259,8 @@ path = "exercises/capstone/logingest4/pool.go"
 mode = "test"
 pkg = true
 hint = """
-Start the workers in NewPool and let each one range over the channel — the
-range ends by itself when the channel is closed:
+在 NewPool 中启动 worker，让每个 worker 遍历通道——当通道关闭时，
+range 会自行结束：
 
 	for range workers {
 		p.wg.Go(func() {
@@ -2274,14 +2272,14 @@ range ends by itself when the channel is closed:
 		})
 	}
 
-Submit is p.events <- e. Close must do both halves, in this order:
-close(p.events) so the workers' range loops end, then p.wg.Wait() so Close does
-not return while events are still in flight. Rejected is p.rejected.Load().
+Submit 就是 p.events <- e。Close 必须完成两半，且按此顺序：
+先 close(p.events) 让 worker 的 range 循环结束，然后 p.wg.Wait() 使 Close
+在仍有事件在途时不会返回。Rejected 是 p.rejected.Load()。
 """
 nudge = '''
-No worker goroutines are started, `Submit` throws the event away, `Close` does nothing, and `Rejected` always returns 0. Nothing ever reaches the store.'''
+没有启动任何 worker goroutine，`Submit` 把事件丢弃，`Close` 什么也不做，`Rejected` 总是返回 0。没有任何东西到达存储。'''
 stronger = '''
-In pool.go, `NewPool` starts `workers` goroutines with `p.wg.Go`. Each one ranges over `p.events`, calls `p.store.Add`, and counts failures on the atomic counter. `Submit` sends on the channel. `Close` closes the channel first and then waits on the WaitGroup, in that order. `Rejected` reads the counter with `Load`.'''
+在 pool.go 中，`NewPool` 用 `p.wg.Go` 启动 `workers` 个 goroutine。每个 goroutine 遍历 `p.events`，调用 `p.store.Add`，并在原子计数器上统计失败次数。`Submit` 向通道发送事件。`Close` 先关闭通道，然后等待 WaitGroup，顺序如此。`Rejected` 用 `Load` 读取计数器。'''
 
 [[exercises]]
 name = "logingest5"
@@ -2289,8 +2287,8 @@ path = "exercises/capstone/logingest5/shutdown.go"
 mode = "test"
 pkg = true
 hint = """
-Run srv.Serve(ln) in a goroutine reporting to a channel buffered by one, then
-select on that channel and on ctx.Done():
+在一个 goroutine 中运行 srv.Serve(ln) 并通过容量为 1 的带缓冲通道报告结果，
+然后在该通道和 ctx.Done() 上 select：
 
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- srv.Serve(ln) }()
@@ -2307,14 +2305,14 @@ select on that channel and on ctx.Done():
 		return srv.Shutdown(shutCtx)
 	}
 
-The shutdown context must derive from context.Background(), not from ctx — ctx
-is already cancelled there, so a context derived from it is born expired and
-Shutdown would cut off the in-flight requests you are trying to protect.
+关闭用的 context 必须派生自 context.Background()，而不是 ctx——那里 ctx
+已经被取消，因此派生于它的 context 一出生就已过期，Shutdown 会切断你正试图
+保护的进行中请求。
 """
 nudge = '''
-`Serve` returns nil straight away without ever calling `srv.Serve`, so nothing accepts connections on the listener. Each test waits about 3 seconds for readiness and then gives up.'''
+`Serve` 立即返回 nil，从未调用 `srv.Serve`，因此监听器上没有任何东西接受连接。每个测试等待大约 3 秒的就绪时间，然后放弃。'''
 stronger = '''
-In shutdown.go, run `srv.Serve(ln)` in a goroutine that reports its result on a channel buffered by one, then `select` on that channel and `ctx.Done()`. Treat `http.ErrServerClosed` as success using `errors.Is`. On cancellation, call `srv.Shutdown` with a `context.WithTimeout` built from `context.Background()`, not from the already-cancelled ctx.'''
+在 shutdown.go 中，在一个 goroutine 中运行 `srv.Serve(ln)`，并通过容量为 1 的带缓冲通道报告结果，然后在该通道和 `ctx.Done()` 上 `select`。使用 `errors.Is` 将 `http.ErrServerClosed` 视为成功。取消时，用基于 `context.Background()`（而非已取消的 ctx）构造的 `context.WithTimeout` 调用 `srv.Shutdown`。'''
 
 [[exercises]]
 name = "logingest6"
@@ -2322,24 +2320,23 @@ path = "exercises/capstone/logingest6/logging.go"
 mode = "test"
 pkg = true
 hint = """
-NewLogger is one line:
+NewLogger 只有一行：
 
 	return slog.New(slog.NewJSONHandler(w, &slog.HandlerOptions{Level: level}))
 
-statusRecorder.WriteHeader must do both halves — record the code AND forward it,
-or the status is logged but never sent. WithLogging returns an http.HandlerFunc
-that wraps w:
+statusRecorder.WriteHeader 必须完成两半——记录状态码并转发它，
+否则状态会被记录但永远不会发送。WithLogging 返回一个包装 w 的 http.HandlerFunc：
 
 	rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 
-Start the recorder at 200, not 0: a handler that writes a body without calling
-WriteHeader still sends 200. Log once, after next.ServeHTTP returns, with
-log.Info("request", "method", ..., "path", ..., "status", ..., "duration", ...).
+让 recorder 从 200 开始，而不是 0：一个写出响应体但没有调用
+WriteHeader 的处理函数仍然会发送 200。在 next.ServeHTTP 返回后记录一次，
+使用 log.Info("request", "method", ..., "path", ..., "status", ..., "duration", ...)。
 """
 nudge = '''
-The `INFO hello` text on stderr comes from `slog.Default()`: `NewLogger` ignores both the writer and the level. `WithLogging` returns `next` unwrapped, so no request is ever logged.'''
+stderr 上的 `INFO hello` 文本来自 `slog.Default()`：`NewLogger` 忽略了 writer 和 level。`WithLogging` 原样返回 `next`，所以没有任何请求被记录。'''
 stronger = '''
-In logging.go, `NewLogger` builds a logger with `slog.New` around a `slog.NewJSONHandler` that takes a `slog.HandlerOptions` level. `statusRecorder.WriteHeader` must store the code and also forward it. `WithLogging` returns an `http.HandlerFunc` that times the request, wraps w in a recorder that starts at `http.StatusOK`, and logs one `"request"` record at Info after `next.ServeHTTP` returns.'''
+在 logging.go 中，`NewLogger` 用 `slog.New` 包装一个接受 `slog.HandlerOptions` 级别参数的 `slog.NewJSONHandler` 来构建 logger。`statusRecorder.WriteHeader` 必须存储状态码并转发它。`WithLogging` 返回一个 `http.HandlerFunc`，它计时请求、将 w 包装进从 `http.StatusOK` 开始的 recorder，并在 `next.ServeHTTP` 返回后记录一条 Info 级别的 `"request"` 记录。'''
 
 [[exercises]]
 name = "logingest7"
@@ -2347,22 +2344,22 @@ path = "exercises/capstone/logingest7/parse.go"
 mode = "test"
 pkg = true
 hint = """
-Use strings.SplitN, not strings.Split:
+使用 strings.SplitN，而不是 strings.Split：
 
 	parts := strings.SplitN(line, LineSeparator, 3)
 	if len(parts) != 3 {
 		return Event{}, fmt.Errorf("%w: want 3 fields, got %d", ErrInvalidEvent, len(parts))
 	}
 
-n=3 caps the result at three parts, so separators inside the message survive,
-and the length check is what stops parts[2] from panicking on short input.
-Trim each field with strings.TrimSpace, stamp At from the `at` argument, then
-let e.Validate() decide — returning its error keeps errors.Is working.
+n=3 将结果限制为三部分，因此消息内部的间隔符会保留下来，
+而长度检查可以防止 parts[2] 在短输入上引发 panic。
+用 strings.TrimSpace 修剪每个字段，从 `at` 参数设置 At，然后
+让 e.Validate() 来决定——返回它的错误可保持 errors.Is 正常工作。
 """
 nudge = '''
-`ParseLine` returns the zero Event with a nil error for every input. Good lines come back empty, and bad lines are accepted. The fuzz seeds catch the invariant break: it reports success but returns an event that `Validate` rejects.'''
+`ParseLine` 对每个输入都返回零值 Event 和 nil 错误。合法的行返回为空，非法的行也被接受。fuzz 种子捕获了不变量破坏：它报告成功，却返回一个 `Validate` 会拒绝的事件。'''
 stronger = '''
-In parse.go, split with `strings.SplitN` (capped at three parts) rather than `strings.Split`, and check the part count before indexing so short input cannot panic. Trim each field with `strings.TrimSpace`, set `At` from the argument, and return whatever `e.Validate()` returns so that `errors.Is` still matches `ErrInvalidEvent`.'''
+在 parse.go 中，使用 `strings.SplitN`（限制为三部分）而不是 `strings.Split` 分割，并在索引前检查部分数量，以免短输入 panic。用 `strings.TrimSpace` 修剪每个字段，从参数设置 `At`，并返回 `e.Validate()` 的结果，以便 `errors.Is` 仍能匹配 `ErrInvalidEvent`。'''
 
 [[exercises]]
 name = "logingest8"
@@ -2370,8 +2367,8 @@ path = "exercises/capstone/logingest8/profiling.go"
 mode = "test"
 pkg = true
 hint = """
-net/http/pprof registers itself on http.DefaultServeMux in init(), so a mux you
-own needs the handlers registered by hand:
+net/http/pprof 在 init() 中把自己注册到 http.DefaultServeMux 上，因此你自己
+拥有的 mux 需要手动注册处理函数：
 
 	mux.HandleFunc(PprofPrefix, pprof.Index)
 	mux.HandleFunc(PprofPrefix+"cmdline", pprof.Cmdline)
@@ -2379,47 +2376,46 @@ own needs the handlers registered by hand:
 	mux.HandleFunc(PprofPrefix+"symbol", pprof.Symbol)
 	mux.HandleFunc(PprofPrefix+"trace", pprof.Trace)
 
-pprof.Index also serves the named profiles (/heap, /goroutine, /allocs), so
-those five cover everything. For NewService, mount the stage-three Server at
-"/" and register the profiles on the same mux — ServeMux prefers the longest
-matching pattern, so /debug/pprof/ beats the catch-all — then wrap the whole
-mux in WithLogging so profile requests get logged too.
+pprof.Index 也会提供具名 profile（/heap、/goroutine、/allocs），所以
+这五个就覆盖了全部。对于 NewService，把 stage-three Server 挂载到
+"/"，并在同一个 mux 上注册这些 profile——ServeMux 优先匹配最长
+模式，因此 /debug/pprof/ 会胜过兜底路由——然后用 WithLogging 包装整个
+mux，这样 profile 请求也会被记录。
 """
 nudge = '''
-`WithPprof` returns the mux untouched, so every profile path gives 404. `NewService` returns only the bare stage-three Server, with no profiles and no logging.'''
+`WithPprof` 原封不动地返回 mux，所以每个 profile 路径都返回 404。`NewService` 只返回一个裸的 stage-three Server，没有 profile，也没有日志。'''
 stronger = '''
-In profiling.go, import `net/http/pprof` under its normal name (not a blank import) and register `pprof.Index`, `Cmdline`, `Profile`, `Symbol` and `Trace` under `PprofPrefix` with `mux.HandleFunc`. In `NewService`, mount `NewServer(store)` at `/` on a new mux, pass that mux to `WithPprof`, and put `WithLogging` outermost.'''
+在 profiling.go 中，以正常名称导入 `net/http/pprof`（不是空白导入），并用 `mux.HandleFunc` 在 `PprofPrefix` 下注册 `pprof.Index`、`Cmdline`、`Profile`、`Symbol` 和 `Trace`。在 `NewService` 中，将 `NewServer(store)` 挂载到新 mux 的 `/` 上，把该 mux 传给 `WithPprof`，并将 `WithLogging` 放在最外层。'''
 
 [[exercises]]
 name = "tcp1"
 path = "exercises/net_tcp/tcp1/main_test.go"
 mode = "test"
 hint = """
-net.Conn is an io.ReadWriteCloser, so the usual readers work on it:
+net.Conn 是一个 io.ReadWriteCloser，所以常见的读取器都能用于它：
 
 	line, err := bufio.NewReader(conn).ReadString('\\n')
 
-Compare line against "PING\\n" — ReadString keeps the delimiter — then
-conn.Write([]byte("PONG\\n")). The deferred Close is what the client sees as
-EOF; without it the test waits for its deadline instead."""
+将 line 与 "PING\\n" 比较——ReadString 会保留分隔符——然后
+conn.Write([]byte("PONG\\n"))。延迟的 Close 正是客户端看到的
+EOF；没有它，测试就会一直等到超时。"""
 nudge = '''
-The client sent `PING` and got EOF instead of a reply: `ServeOnce` accepts the connection, never reads from it, and closes it straight away. The connection reset in the second test is the same thing seen from the client side.'''
+客户端发送了 `PING`，得到的却是 EOF 而不是回复：`ServeOnce` 接受连接，从不读取它，并立即将其关闭。第二个测试中的连接重置是同一件事从客户端一侧看到的样子。'''
 stronger = '''
-Replace the FIXME in `ServeOnce`: use the `bufio.Reader` you already build to call `ReadString('\n')`, return any error, and write `PONG\n` to `conn` when the line is `PING\n`. `ReadString` keeps the delimiter, so compare against it. Keep the deferred `Close`, since that close is how the client sees the end.'''
+替换 `ServeOnce` 中的 FIXME：使用你已构建的 `bufio.Reader` 调用 `ReadString('\n')`，返回任何错误，并在该行为 `PING\n` 时向 `conn` 写入 `PONG\n`。`ReadString` 会保留分隔符，所以要连它一起比较。保留延迟的 `Close`，因为正是这个关闭让客户端看到结束。'''
 
 [[exercises]]
 name = "tcp2"
 path = "exercises/net_tcp/tcp2/main_test.go"
 mode = "test"
 hint = """
-Wrap the read in a loop and keep the same bufio.Reader across iterations — that
-is what reassembles a command split over two writes:
+把读取放进循环，并在各次迭代间复用同一个 bufio.Reader——这样才能把一条被两次写入拆开的命令重新拼起来：
 
 	r := bufio.NewReader(conn)
 	for {
 		line, err := r.ReadString('\\n')
 		if err != nil {
-			return nil // the client closed: not a failure
+			return nil // 客户端已关闭：不算错误
 		}
 		cmd := strings.TrimSuffix(line, "\\n")
 		if cmd == "QUIT" {
@@ -2428,31 +2424,31 @@ is what reassembles a command split over two writes:
 		fmt.Fprintf(conn, "%s\\n", strings.ToUpper(cmd))
 	}
 
-A new bufio.Reader per iteration would throw away the buffered leftovers."""
+每次迭代都新建 bufio.Reader 会丢掉缓冲区里剩下的数据。"""
 nudge = '''
-`Handle` answers the first command and then returns, which closes the connection, so the client's second read hits EOF. It also echoes `QUIT` back instead of treating it as the end of the conversation.'''
+`Handle` 回应了第一条命令后就返回，从而关闭了连接，因此客户端的第二次读取会碰到 EOF。它还会把 `QUIT` 原样回显出去，而不是把它当作对话结束。'''
 stronger = '''
-Put the read and reply in `Handle` inside a `for` loop, and create the `bufio.Reader` once, before the loop, so a command split across two writes gets put back together. A read error (the client closed) returns nil, and a trimmed command equal to `QUIT` returns before anything is echoed.'''
+把 `Handle` 里的读取和应答放进一个 `for` 循环，并在循环之前只创建一次 `bufio.Reader`，这样被拆成两次写入的命令才能重新拼合。读取出错（客户端关闭）时返回 nil，去掉换行后的命令等于 `QUIT` 时则在回显任何内容之前返回。'''
 
 [[exercises]]
 name = "tcp3"
 path = "exercises/net_tcp/tcp3/main_test.go"
 mode = "test"
 hint = """
-for { conn, err := ln.Accept(); ... } — and the interesting part is the error:
+for { conn, err := ln.Accept(); ... } —— 有趣的部分是错误处理：
 
 	if err != nil {
 		if errors.Is(err, net.ErrClosed) {
-			return nil // ln.Close() happened; this is the shutdown
+			return nil // 调用了 ln.Close()；这是正常关闭
 		}
 		return err
 	}
 
-Anything else is a real failure. Do not compare err.Error() against a string."""
+其他任何错误都是真正的失败。不要把 err.Error() 和字符串作比较。"""
 nudge = '''
-The first connection gets its reply, then `Serve` returns. Nobody calls `Accept` again, so the second client's connection sits in the listener's queue unanswered until its 5-second deadline runs out.'''
+第一个连接得到了应答，随后 `Serve` 就返回了。没有人再次调用 `Accept`，于是第二个客户端的连接一直待在监听器的队列里无人处理，直到它 5 秒的截止时间到期。'''
 stronger = '''
-Wrap the accept, answer, close sequence in `Serve` in a `for` loop. When `Accept` fails, check `errors.Is(err, net.ErrClosed)`: that is a normal shutdown and returns nil, and any other error is returned as is. Remove the final `errors.New` return.'''
+把 `Serve` 中的接受、应答、关闭这一串操作放进 `for` 循环。当 `Accept` 失败时，检查 `errors.Is(err, net.ErrClosed)`：那是正常关闭，返回 nil；其他错误则原样返回。删掉最后那个返回 `errors.New` 的语句。'''
 
 [[exercises]]
 name = "tcp4"
@@ -2460,7 +2456,7 @@ path = "exercises/net_tcp/tcp4/main_test.go"
 mode = "test"
 race = true
 hint = """
-Move the handler into a goroutine and keep the WaitGroup honest:
+把处理函数移进一个 goroutine，并让 WaitGroup 保持正确：
 
 	wg.Add(1)
 	go func() {
@@ -2469,59 +2465,56 @@ Move the handler into a goroutine and keep the WaitGroup honest:
 		...
 	}()
 
-Add before starting, Done inside. The deferred wg.Wait() at the top of Serve
-then keeps it from returning while a handler is still writing. Counter.Next is
-already locked — leave it that way, the race detector is watching."""
+启动前 Add，结束时 Done。这样 Serve 顶部延迟执行的 wg.Wait() 就能在处理函数仍在写入时阻止 Serve 返回。Counter.Next 已经加了锁——保持原样，竞争检测器正盯着呢。"""
 nudge = '''
-Six slow clients at 300ms each took 1.8s in total, so they were served one after another. The handler runs inline in the accept loop, which means each client waits for every client ahead of it.'''
+六个各耗时 300ms 的慢客户端总共花了 1.8s，说明它们是一个接一个被处理的。处理函数在 accept 循环里内联执行，这意味着每个客户端都要等前面的所有客户端处理完。'''
 stronger = '''
-Each connection should get its own goroutine, so the accept loop never waits on a handler. The `WaitGroup` already has a `Wait`; it only means something if every goroutine is counted before it starts and marks itself finished on every exit path. This exercise is race-checked: a plain run can pass by luck, and `go test -race` is the real judge.'''
+每个连接都应该有自己的 goroutine，这样 accept 循环就永远不会等待处理函数。`WaitGroup` 已经有 `Wait` 了；只有当每个 goroutine 在启动前都被计数、并在每条退出路径上都标记完成时，它才有意义。这个练习有竞争检测：普通运行可能碰巧通过，`go test -race` 才是真正的裁判。'''
 
 [[exercises]]
 name = "binary1"
 path = "exercises/binary_encoding/binary1/main_test.go"
 mode = "test"
 hint = """
-io.ReadFull(r, buf[:]) fills the whole header or fails — that is what turns a
-truncated stream into io.ErrUnexpectedEOF. Then each field is two bytes:
+io.ReadFull(r, buf[:]) 会把整个头部填满，否则就报错——正是它让截断的流变成 io.ErrUnexpectedEOF。然后每个字段占两个字节：
 
 	ID:        binary.BigEndian.Uint16(buf[0:2]),
 	Flags:     binary.BigEndian.Uint16(buf[2:4]),
 	Questions: binary.BigEndian.Uint16(buf[4:6]),
 	...
 
-Encoding is the mirror image with PutUint16 at the same offsets."""
+编码则是镜像操作，在相同偏移处使用 PutUint16。"""
 nudge = '''
-Every field decodes as zero because nothing is ever read from `r` into `buf`, so it is decoded while still empty. A truncated input also returns no error. `EncodeHeader` writes only the ID, so the round trip loses the other fields too.'''
+每个字段解码出来都是零，因为从来没有从 `r` 读任何东西进 `buf`，所以它是在空缓冲区上解码的。截断的输入也不会返回错误。`EncodeHeader` 只写了 ID，因此往返转换也会丢失其他字段。'''
 stronger = '''
-In `DecodeHeader`, fill `buf` with `io.ReadFull` and return its error, which is what produces `io.ErrUnexpectedEOF` on short input. Then decode all six fields with `binary.BigEndian.Uint16`, two bytes each at consecutive offsets. In `EncodeHeader`, mirror that with `PutUint16` for the remaining five fields.'''
+在 `DecodeHeader` 中，用 `io.ReadFull` 填满 `buf` 并返回它的错误，这样输入不足时就会产生 `io.ErrUnexpectedEOF`。然后用 `binary.BigEndian.Uint16` 按连续偏移每两个字节解码全部六个字段。在 `EncodeHeader` 中，用 `PutUint16` 对剩下五个字段做同样的镜像操作。'''
 
 [[exercises]]
 name = "binary2"
 path = "exercises/binary_encoding/binary2/main_test.go"
 mode = "test"
 hint = """
-Every field is a shift and a width. Reading: shift down to bit 0, then mask.
+每个字段都是一次移位加一个位宽。读取时：先右移到第 0 位，再用掩码取出。
 
 	Opcode:      uint8(w >> 11 & 0xf),   // 4 bits starting at bit 11
 	Authorative: w>>10&1 == 1,
 
-Writing is the reverse, and the mask goes on before the shift:
+写入是反向操作，并且要先掩码再移位：
 
 	w |= uint16(f.Opcode&0xf) << 11
 
-Skipping that mask is what lets an over-wide Opcode corrupt QR."""
+省掉这个掩码，过宽的 Opcode 就会破坏 QR。"""
 nudge = '''
-Only the QR bit is handled. Every other field parses as zero and is never packed, so the round trip keeps nothing but bit 15.'''
+只处理了 QR 位。其他每个字段解析出来都是零，也从未被打包，所以往返转换只保留了第 15 位。'''
 stronger = '''
-Copy the `Response` pattern for each field, using the bit diagram above the `Flags` struct: in `ParseFlags`, shift right by the field's position and AND with a mask of its width (`1` for single bits, `0xf` for 4-bit fields). In `PackFlags`, mask the 4-bit values first, then shift left and OR them in, so a value that is too wide cannot spill into the neighbouring field.'''
+仿照 `Response` 的模式处理每个字段，参照 `Flags` 结构体上方的位示意图：在 `ParseFlags` 中，按字段位置右移，再与对应位宽的掩码相与（单个位用 `1`，4 位字段用 `0xf`）。在 `PackFlags` 中，先对 4 位的值做掩码，再左移并或进去，这样过宽的值就不会溢出到相邻字段。'''
 
 [[exercises]]
 name = "binary3"
 path = "exercises/binary_encoding/binary3/main_test.go"
 mode = "test"
 hint = """
-Read the prefix, check it, then read exactly that much:
+先读前缀，检查它，然后恰好读取那么多字节：
 
 	var lenBuf [4]byte
 	if _, err := io.ReadFull(r, lenBuf[:]); err != nil {
@@ -2534,32 +2527,29 @@ Read the prefix, check it, then read exactly that much:
 	payload := make([]byte, n)
 	_, err := io.ReadFull(r, payload)
 
-The order matters: allocating before the check is the denial of service."""
+顺序很重要：在检查之前分配内存就是拒绝服务漏洞。"""
 nudge = '''
-`ReadFrame` is still a stub that always returns an error. The tests also expect two specific failures: `io.ErrUnexpectedEOF` for a cut-off payload, and `ErrFrameTooLarge` for a length prefix that is too big to trust.'''
+`ReadFrame` 仍然是个总是返回错误的桩函数。测试还期望两种特定的失败：负载被截断时返回 `io.ErrUnexpectedEOF`，长度前缀大到不可信时返回 `ErrFrameTooLarge`。'''
 stronger = '''
-In `ReadFrame`, use `io.ReadFull` to read 4 bytes into a length buffer and decode them with `binary.BigEndian.Uint32`. Compare that length against `MaxFrame` before you `make` the payload slice, wrapping `ErrFrameTooLarge` with `%w`. Then `io.ReadFull` the payload. Return the header read's error unchanged, so an empty stream gives a clean `io.EOF`.'''
+在 `ReadFrame` 中，用 `io.ReadFull` 读取 4 个字节到长度缓冲区，并用 `binary.BigEndian.Uint32` 解码。在 `make` 负载切片之前先把这个长度和 `MaxFrame` 比较，并用 `%w` 包装 `ErrFrameTooLarge`。然后用 `io.ReadFull` 读取负载。原样返回读取头部时的错误，这样空流会得到干净的 `io.EOF`。'''
 
 [[exercises]]
 name = "binary4"
 path = "exercises/binary_encoding/binary4/main_test.go"
 mode = "test"
 hint = """
-Pages are 1-based, so page n starts at (n-1)*pageSize — except page 1, whose
-content starts at fileHeaderSize and is that much shorter:
+页码从 1 开始，所以第 n 页从 (n-1)*pageSize 开始——但第 1 页例外，它的内容从 fileHeaderSize 开始，并且要短这么多：
 
 	offset, size := int64(n-1)*int64(pageSize), pageSize
 	if n == 1 {
 		offset, size = fileHeaderSize, pageSize-fileHeaderSize
 	}
 
-Read it with io.ReadFull over io.NewSectionReader(ra, offset, int64(size)), and
-turn io.EOF / io.ErrUnexpectedEOF into ErrNoSuchPage — that is the page being
-past the end of the file."""
+使用 io.ReadFull 在 io.NewSectionReader(ra, offset, int64(size)) 上读取，并把 io.EOF / io.ErrUnexpectedEOF 转成 ErrNoSuchPage——那表示页码超出了文件末尾。"""
 nudge = '''
-`ReadPage` returns `ErrNoSuchPage` for every page, including pages that exist, because it never computes an offset and never reads anything.'''
+`ReadPage` 对每一页都返回 `ErrNoSuchPage`，包括确实存在的页，因为它既没有计算偏移，也没有读取任何数据。'''
 stronger = '''
-Pages are numbered from 1, so page n starts at `(n-1)*pageSize`. Page 1 is the exception: it starts at `fileHeaderSize` and is that many bytes shorter. Read exactly that many bytes at that offset with `io.ReadFull` over an `io.NewSectionReader`, and turn a read that runs past the end (`errors.Is` with `io.EOF` or `io.ErrUnexpectedEOF`) into `ErrNoSuchPage`.'''
+页码从 1 开始，所以第 n 页从 `(n-1)*pageSize` 开始。第 1 页是例外：它从 `fileHeaderSize` 开始，并且要短那么多字节。使用 `io.ReadFull` 在 `io.NewSectionReader` 上按该偏移恰好读取这么多字节，并把越界读取（用 `errors.Is` 匹配 `io.EOF` 或 `io.ErrUnexpectedEOF`）转成 `ErrNoSuchPage`。'''
 
 [[exercises]]
 name = "process1"
@@ -2568,13 +2558,11 @@ mode = "test"
 hint = """
 	out, err := exec.Command(name, args...).Output()
 
-Output runs the command, collects stdout only, and waits for it — no pipes, no
-Wait of your own. CombinedOutput is the one that folds stderr in, which this
-function promises not to do. Trim with strings.TrimRight(string(out), "\\n")."""
+Output 会运行命令，只收集 stdout，并等待它结束——不需要管道，也不用自己调用 Wait。CombinedOutput 才是会把 stderr 合并进去的那个，而这个函数承诺不这么做。用 strings.TrimRight(string(out), "\\n") 去掉换行。"""
 nudge = '''
-`exec.Command` only describes a process; nothing has started it. That is why there is no output and why a missing binary is never reported as an error.'''
+`exec.Command` 只是描述一个进程；还没有任何东西启动它。所以这里没有输出，而且即便二进制文件不存在，也永远不会报错。'''
 stronger = '''
-In `RunAndCapture`, call the `*exec.Cmd` method that starts the command, collects stdout only and waits for it (`Output`, not `CombinedOutput`), and return its error. Convert the bytes to a string and strip the trailing newline with `strings.TrimRight`.'''
+在 `RunAndCapture` 中，调用 `*exec.Cmd` 上那个会启动命令、只收集 stdout 并等待结束的方法（`Output`，而不是 `CombinedOutput`），并返回它的错误。把字节转换成字符串，并用 `strings.TrimRight` 去掉末尾换行。'''
 
 [[exercises]]
 name = "process2"
@@ -2583,14 +2571,11 @@ mode = "test"
 hint = """
 	cmd.Stdin = strings.NewReader(input)
 
-That is the whole fix. os/exec copies the reader into the pipe and closes the
-pipe when it is exhausted, which is the EOF the child's scanner is waiting for.
-StdinPipe would work too, and only if you close it yourself. Trim the trailing
-newline off the output as process1 does."""
+这就是全部的修复。os/exec 会把 reader 复制进管道，并在内容耗尽时关闭管道，这正是子进程的 scanner 等待的 EOF。用 StdinPipe 也可以，但前提是你自己关闭它。像 process1 那样去掉输出末尾的换行。"""
 nudge = '''
-The child gets an empty stdin and reaches EOF straight away, so it has nothing to uppercase and prints nothing. `input` is never connected to the child.'''
+子进程收到的是空的 stdin，并且立刻到达 EOF，所以没有内容可转成大写，什么也不打印。`input` 从未连接到子进程。'''
 stronger = '''
-Before calling `cmd.Output()` in `Filter`, set `cmd.Stdin` to a reader over `input` (from the `strings` package). os/exec copies the reader into the child and closes the pipe when it runs out, and that close is the EOF the child is waiting for. Also trim the trailing newline from the result, since the expected values have none.'''
+在 `Filter` 中调用 `cmd.Output()` 之前，把 `cmd.Stdin` 设为一个读取 `input` 的 reader（来自 `strings` 包）。os/exec 会把 reader 复制给子进程，并在读完后关闭管道，这个关闭正是子进程等待的 EOF。另外还要去掉结果末尾的换行，因为期望值里没有换行。'''
 
 [[exercises]]
 name = "process3"
@@ -2603,29 +2588,23 @@ hint = """
 	}
 	return -1, err
 
-*exec.ExitError means the child ran and exited non-zero — a result, not an
-error. Everything else means it never started. errors.As rather than a type
-assertion, because the error may be wrapped."""
+*exec.ExitError 意味着子进程运行过并以非零状态退出——这是一个结果，不是错误。其他一切情况则意味着它从未启动。用 errors.As 而不是类型断言，因为错误可能被包装过。"""
 nudge = '''
-A child that ran and exited 3 is being reported as -1 plus an error, the same way as a command that never started. `exit status 3` here is a result to return, not an error.'''
+一个运行过并以 3 退出的子进程被报告成 -1 加一个错误，和从未启动的命令一样。这里的 `exit status 3` 是要返回的结果，而不是错误。'''
 stronger = '''
-In `ExitStatus`, use `errors.As` with a `*exec.ExitError` target to check whether the child actually ran. If it did, return its `ExitCode()` with a nil error. Keep `-1, err` for everything else.'''
+在 `ExitStatus` 中，用 `errors.As` 配合 `*exec.ExitError` 目标来检查子进程是否真的运行过。如果运行过，就用 nil 错误返回它的 `ExitCode()`。其他情况保持 `-1, err`。'''
 
 [[exercises]]
 name = "process4"
 path = "exercises/process_control/process4/main_test.go"
 mode = "test"
 hint = """
-The whole function is one call:
+整个函数就是一次调用：
 
 	return signal.NotifyContext(parent, syscall.SIGINT, syscall.SIGTERM)
 
-It buffers the channel, cancels the context on the first signal, follows the
-parent, and its stop function unregisters the handler. Building it by hand is
-worth doing once: buffered channel, signal.Notify, a goroutine that selects on
-the channel and parent.Done() and cancels, and a stop that calls signal.Stop as
-well as cancel."""
+它会缓冲通道，在第一个信号到来时取消上下文，跟随父上下文，而其 stop 函数会注销处理器。手动实现一次也值得：带缓冲的通道、signal.Notify、一个在通道和 parent.Done() 上 select 并取消的 goroutine，以及一个既调用 signal.Stop 又调用 cancel 的 stop 函数。"""
 nudge = '''
-Only SIGINT is registered, so SIGTERM still has its default action of killing the process on the spot. Even for SIGINT, nothing receives from `ch`, so the context is never cancelled, and the returned function never releases the handler.'''
+只注册了 SIGINT，所以 SIGTERM 仍然执行默认行为，立即杀死进程。即便对于 SIGINT，也没有任何东西从 `ch` 接收，因此上下文永远不会被取消，返回的函数也从不释放处理器。'''
 stronger = '''
-Rewrite `ShutdownContext` with `signal.NotifyContext`, passing both `syscall.SIGINT` and `syscall.SIGTERM`; it covers registering, cancelling and releasing in one call. To build it by hand instead: `signal.Notify` for both signals, a goroutine that cancels on the first signal or when `parent` is done, and `signal.Stop` before cancelling.'''
+用 `signal.NotifyContext` 重写 `ShutdownContext`，同时传入 `syscall.SIGINT` 和 `syscall.SIGTERM`；它一次调用就涵盖了注册、取消和释放。如果改为手动构建：对两个信号都调用 `signal.Notify`，用一个 goroutine 在第一个信号到来或 `parent` 完成时取消，并在取消之前调用 `signal.Stop`。'''

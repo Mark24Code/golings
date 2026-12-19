@@ -1,5 +1,5 @@
 // httpsrv2
-// Route requests with http.ServeMux using Go 1.22 method + path patterns.
+// 使用 Go 1.22 的方法 + 路径模式，用 http.ServeMux 路由请求。
 
 // I AM NOT DONE
 package main_test
@@ -11,18 +11,18 @@ import (
 	"testing"
 )
 
-// userHandler responds with "user <id>", taking id from the path —
-// e.g. GET /users/42 -> "user 42".
+// userHandler 响应 "user <id>"，id 取自路径——
+// 例如 GET /users/42 -> "user 42"。
 func userHandler(w http.ResponseWriter, r *http.Request) {
-	// FIXME: read the {id} path value and write it back.
+	// FIXME：读取 {id} 路径值并把它写回。
 	_ = w
 	_ = r
 }
 
-// newMux wires the routes.
+// newMux 连接各条路由。
 func newMux() *http.ServeMux {
 	mux := http.NewServeMux()
-	// FIXME: register the handler for the GET method + path pattern.
+	// FIXME：为 GET 方法 + 路径模式注册处理器。
 	return mux
 }
 

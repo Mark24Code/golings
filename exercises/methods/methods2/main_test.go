@@ -1,17 +1,17 @@
 // methods2
-// You can define methods on ANY named type you declare, not just structs.
+// 你可以为自己声明的任意命名类型定义方法，不只是结构体。
 
 // I AM NOT DONE
 package main_test
 
 import "testing"
 
-// Celsius is a named type whose underlying type is float64.
+// Celsius 是底层类型为 float64 的命名类型。
 type Celsius float64
 
-// Fahrenheit converts the temperature to degrees Fahrenheit: c*9/5 + 32.
+// Fahrenheit 把温度转换为华氏度：c*9/5 + 32。
 func (c Celsius) Fahrenheit() float64 {
-	// FIXME: convert the receiver to float64 and apply the C→F formula.
+	// FIXME：把接收者转换为 float64，并应用 C→F 公式。
 	return 0
 }
 

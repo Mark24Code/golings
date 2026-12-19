@@ -1,7 +1,7 @@
 // httpadv3
-// httputil.ReverseProxy.Rewrite is the modern hook (replacing the deprecated
-// Director field) for retargeting a request. Inside it, pr.SetURL(target) points
-// the outbound request at the backend while preserving the inbound path.
+// httputil.ReverseProxy.Rewrite 是现代钩子（取代已废弃的
+// Director 字段），用于重新指定请求的目标。在其中，pr.SetURL(target)
+// 将出站请求指向后端，同时保留入站路径。
 
 // I AM NOT DONE
 package main_test
@@ -18,8 +18,8 @@ import (
 func newProxy(target *url.URL) *httputil.ReverseProxy {
 	return &httputil.ReverseProxy{
 		Rewrite: func(pr *httputil.ProxyRequest) {
-			// FIXME: the outbound request is never pointed at the backend, so it
-			// forwards nowhere. Call pr.SetURL(target) here.
+			// FIXME：出站请求从未指向后端，所以它不会转发到任何地方。
+			// 在这里调用 pr.SetURL(target)。
 			_ = pr
 		},
 	}

@@ -11,8 +11,8 @@ import (
 )
 
 func TestCmd(t *testing.T) {
-	// Fixture info.toml files live outside the exercises/ tree, so disable path
-	// confinement for the suite. Production keeps the default root.
+	// Fixture 的 info.toml 文件位于 exercises/ 目录树之外，因此为该测试套件
+	// 关闭路径限制。生产环境保留默认根目录。
 	old := exercises.PathRoot
 	exercises.PathRoot = ""
 	defer func() { exercises.PathRoot = old }()

@@ -8,16 +8,16 @@ import (
 	"strings"
 )
 
-// Status is the rich, gated state of an exercise used by the TUI. It is finer
-// than State: an exercise only reaches StatusDone when its marker is removed,
-// it compiles/tests cleanly, AND golangci-lint is clean.
+// Status 是 TUI 使用的练习丰富、带门控的状态。它比 State 更细：
+// 只有移除标记、编译/测试干净且 golangci-lint 也干净时，
+// 练习才会达到 StatusDone。
 type Status int
 
 const (
-	StatusPending  Status = iota // compiles/tests pass, but marker still present
-	StatusFailing                // Run() fails (compile error or failing test)
-	StatusLintFail               // marker removed, Run() passes, lint not clean
-	StatusDone                   // marker removed, Run() passes, lint clean
+	StatusPending  Status = iota // 编译/测试通过，但标记仍然存在
+	StatusFailing                // Run() 失败（编译错误或测试失败）
+	StatusLintFail               // 标记已移除，Run() 通过，但 lint 不干净
+	StatusDone                   // 标记已移除，Run() 通过，lint 干净
 )
 
 func (s Status) String() string {
@@ -35,24 +35,23 @@ func (s Status) String() string {
 	}
 }
 
-// Verify computes the gated status of e. It always runs the exercise (so the
-// learner sees compile/test output while working), then — only once the run
-// passes and the "I AM NOT DONE" marker is removed — lints it. The returned
-// Result carries the output to show the learner.
+// Verify 计算 e 的门控状态。它总是运行练习（让学习者在
+// 做题时看到编译/测试输出），然后——只有运行通过且 "I AM NOT DONE"
+// 标记被移除后——才进行 lint。返回的 Result 携带要展示给学习者的输出。
 func (e Exercise) Verify() (Status, Result) {
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultTimeout)
 	defer cancel()
 	return e.VerifyContext(ctx)
 }
 
-// VerifyContext is Verify, abandoning the run when ctx is done.
+// VerifyContext 是 Verify，在 ctx 结束时放弃运行。
 func (e Exercise) VerifyContext(ctx context.Context) (Status, Result) {
 	result, err := e.RunContext(ctx)
 	if err != nil {
 		return StatusFailing, result
 	}
 
-	// Compiles / tests pass. The marker must still be removed to complete.
+	// 编译/测试通过。必须移除标记才算完成。
 	if e.State() == Pending {
 		return StatusPending, result
 	}
@@ -66,21 +65,21 @@ func (e Exercise) VerifyContext(ctx context.Context) (Status, Result) {
 	return StatusDone, result
 }
 
-// Lint runs golangci-lint on the exercise's directory. It returns (true, "")
-// when clean. If golangci-lint is not installed it degrades gracefully
-// (returns true with a note) rather than blocking progress forever.
+// Lint 对练习所在目录运行 golangci-lint。干净时返回 (true, "")。
+// 如果未安装 golangci-lint，它会优雅降级（返回 true 并附带说明），
+// 而不是永远阻碍进度。
 func Lint(e Exercise) (bool, string) {
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultTimeout)
 	defer cancel()
 	return LintContext(ctx, e)
 }
 
-// LintContext is Lint, abandoning the run when ctx is done.
+// LintContext 是 Lint，在 ctx 结束时放弃运行。
 func LintContext(ctx context.Context, e Exercise) (bool, string) {
 	targets := []string{"./" + filepath.Dir(e.Path)}
 	if e.ModuleDir() != "" {
-		// golangci-lint understands neither the `work` pattern nor ./... at a
-		// go.work root, so lint each main module's tree by its directory.
+		// golangci-lint 在 go.work 根目录下既不理解 `work` 模式也不理解
+		// ./...，因此按目录逐个 lint 每个主模块的目录树。
 		list := exec.CommandContext(ctx, "go", "list", "-m", "-f", "{{.Dir}}/...")
 		moduleEnv(list, e)
 		out, err := list.CombinedOutput()
@@ -98,10 +97,10 @@ func LintContext(ctx context.Context, e Exercise) (bool, string) {
 
 	var execErr *exec.Error
 	if errors.As(err, &execErr) {
-		// binary missing / not executable — skip the gate
-		return true, "golangci-lint not found; lint gate skipped"
+		// 二进制缺失 / 不可执行 — 跳过该门控
+		return true, "未找到 golangci-lint；已跳过 lint 检查"
 	}
 
-	// non-zero exit => lint findings
+	// 非零退出 => 存在 lint 问题
 	return false, string(out)
 }

@@ -1,7 +1,7 @@
 // pprof3
-// Importing net/http/pprof for its side effects registers the /debug/pprof/
-// handlers on http.DefaultServeMux. A server that uses its OWN mux won't expose
-// them unless it forwards that path prefix to the default mux.
+// 为副作用而导入 net/http/pprof，会在 http.DefaultServeMux 上注册
+// /debug/pprof/ 处理器。使用自己 mux 的服务器不会暴露它们，
+// 除非把该路径前缀转发给默认 mux。
 
 // I AM NOT DONE
 package main_test
@@ -18,8 +18,8 @@ func newDebugServer() http.Handler {
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
-	// FIXME: the pprof handlers live on http.DefaultServeMux. Forward the prefix
-	// so this server exposes them:
+	// FIXME：pprof 处理器位于 http.DefaultServeMux 上。转发该前缀，
+	// 让这个服务器暴露它们：
 	//   mux.Handle("/debug/pprof/", http.DefaultServeMux)
 	return mux
 }

@@ -1,4 +1,4 @@
-## modern2 — range over an integer
+## modern2 — 对整数 range
 
 ```go
 func sumTo(n int) int {
@@ -10,26 +10,24 @@ func sumTo(n int) int {
 }
 ```
 
-**Why it works**
+**为什么可行**
 
-- Go 1.22 lets `range` take an integer directly: `for i := range n` runs with
-  `i` from 0 to `n-1`. No slice, no three-clause loop, no off-by-one to get
-  wrong.
+- Go 1.22 允许 `range` 直接接收一个整数：`for i := range n` 会让 `i` 从 0 运行
+  到 `n-1`。不需要切片，不需要三子句循环，没有可能搞错的差一错误。
 
-**Common mistake**
+**常见错误**
 
-- Expecting it to include `n`. The bound is exclusive, like every other range in
-  Go — `range 5` yields 0…4, which is why `sumTo(5)` is 10 and not 15.
+- 期望它包含 `n`。上界是排他的，就像 Go 中其他所有 range 一样——`range 5` 产出
+  0…4，这就是为什么 `sumTo(5)` 是 10 而不是 15。
 
-**Key detail:** `for range n` without a variable is the "do this n times" loop,
-and ranging 0 or a negative value runs zero times — no guard needed. The
-three-clause form is still right when you need a different start, a step, or a
-descending loop.
+**关键细节：** 不带变量的 `for range n` 就是“做这件事 n 次”的循环，而且对 0 或
+负数 range 会运行零次——无需守卫。当需要不同的起点、步长或递减循环时，三子句形式
+仍然是正确的。
 
-**See also:** modern1 · range1 (ranging collections) · morefn1 (loops vs
-recursion) · the [chapter](../README.md)
+**另见：** modern1 · range1（遍历集合）· morefn1（循环与递归）·
+[本章](../README.md)
 
-**References**
+**参考资料**
 
-- Go 1.22 release notes: https://go.dev/doc/go1.22#language
-- Go spec — For statements with range clause: https://go.dev/ref/spec#For_range
+- Go 1.22 发布说明：https://go.dev/doc/go1.22#language
+- Go 规范 — 带 range 子句的 for 语句：https://go.dev/ref/spec#For_range

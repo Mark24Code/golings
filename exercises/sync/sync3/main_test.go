@@ -1,6 +1,6 @@
 // sync3
-// sync/atomic provides lock-free atomic operations on integers — cheaper than
-// a mutex for a simple counter. Run with `go test -race` to catch the bug.
+// sync/atomic 提供对整数的无锁原子操作——对于简单的计数器来说
+// 比互斥锁更便宜。用 `go test -race` 运行以捕获这个 bug。
 
 // I AM NOT DONE
 package main_test
@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-// countHits increments a shared counter from n goroutines and returns the total.
+// countHits 从 n 个 goroutine 递增一个共享计数器并返回总数。
 func countHits(n int) int64 {
 	var hits int64
 	var wg sync.WaitGroup
@@ -19,7 +19,7 @@ func countHits(n int) int64 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			// FIXME: increment atomically instead of a plain ++ (sync/atomic).
+			// FIXME：用原子操作递增，而不是普通的 ++（sync/atomic）。
 			hits++
 		}()
 	}

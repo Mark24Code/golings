@@ -14,9 +14,9 @@ import (
 func RunCmd(infoFile string) *cobra.Command {
 	return &cobra.Command{
 		Use:   "run next | <exercise name>",
-		Short: "Run a single exercise",
-		Long: `example next pending exercise : golings run next
-example specific exercise : golings run variables1`,
+		Short: "运行单个练习",
+		Long: `示例：运行下一个待完成练习：golings run next
+示例：运行指定练习：golings run variables1`,
 		Args:          cobra.MatchAll(cobra.ExactArgs(1), cobra.OnlyValidArgs),
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -32,7 +32,7 @@ example specific exercise : golings run variables1`,
 			spinner := RunSpinner(exercise.Name)
 
 			if errors.Is(err, exercises.ErrExerciseNotFound) {
-				color.White("No exercise found for '%s'", args[0])
+				color.White("未找到练习 '%s'", args[0])
 				return err
 			}
 
@@ -41,19 +41,19 @@ example specific exercise : golings run variables1`,
 			spinner.Close()
 
 			if err != nil {
-				color.Cyan("Failed to compile the exercise %s\n\n", result.Exercise.Path)
-				color.White("Check the output below: \n\n")
+				color.Cyan("练习 %s 编译失败\n\n", result.Exercise.Path)
+				color.White("请查看下面的输出：\n\n")
 				color.Red(result.Err)
 				color.Red(result.Out)
-				color.Yellow("If you feel stuck, ask a hint by executing `golings hint %s`", result.Exercise.Name)
+				color.Yellow("如果卡住了，可以运行 `golings hint %s` 获取提示", result.Exercise.Name)
 			} else {
-				color.Green("✅ Successfully tested %s!\n\n", result.Exercise.Path)
-				color.Green("Congratulations!\n\n")
-				color.Green("Here is the output of your program:\n\n")
+				color.Green("✅ 测试通过 %s！\n\n", result.Exercise.Path)
+				color.Green("恭喜！\n\n")
+				color.Green("以下是你的程序输出：\n\n")
 				color.Cyan(result.Out)
 				if result.Exercise.State() == exercises.Pending {
-					color.White("Remove the 'I AM NOT DONE' from the file to keep going\n")
-					return fmt.Errorf("exercise is still pending")
+					color.White("请从文件中移除 'I AM NOT DONE' 以继续\n")
+					return fmt.Errorf("练习仍处于待完成状态")
 				}
 			}
 
@@ -64,11 +64,11 @@ example specific exercise : golings run variables1`,
 
 func RunSpinner(exercise string) *progressbar.ProgressBar {
 	spinner := progressbar.NewOptions(
-		-1, // a negative number makes turns the progress bar into a spinner
+		-1, // 负数会让进度条变成旋转指示器（spinner）
 		progressbar.OptionEnableColorCodes(true),
-		progressbar.OptionSetDescription(color.WhiteString("Running exercise: %s", exercise)),
+		progressbar.OptionSetDescription(color.WhiteString("正在运行练习：%s", exercise)),
 		progressbar.OptionOnCompletion(func() {
-			color.White("\nRunning complete!\n\n")
+			color.White("\n运行完成！\n\n")
 		}),
 	)
 	go func() {

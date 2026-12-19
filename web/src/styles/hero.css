@@ -1,16 +1,16 @@
-/* Keep the splash hero gopher modest — the raw asset renders too large. */
+/* 让首页主视觉里的 gopher 保持适中——原始素材渲染得太大。 */
 .hero img {
 	max-width: 170px;
 	margin-inline: auto;
 }
 
-/* Trim the large empty gap around the splash hero — Starlight's default
-   padding-block ramps up to 10rem. */
+/* 收紧首页主视觉周围的大块空白——Starlight 默认的
+   padding-block 会增大到 10rem。 */
 [data-has-hero] .hero {
 	padding-block: clamp(1.5rem, 4vmin, 3.5rem);
 }
 
-/* Highlight the Catalog action as the browse-everything entry point. */
+/* 突出显示目录操作按钮，作为浏览全部内容的入口。 */
 .sl-link-button.cta-catalog {
 	border-color: var(--sl-color-accent);
 	background: color-mix(in oklab, var(--sl-color-accent) 16%, transparent);

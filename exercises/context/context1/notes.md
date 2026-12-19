@@ -1,11 +1,11 @@
-## context1 — cancellation with context
+## context1 — 用 context 实现取消
 
 ```go
 func countUntilCancelled(ctx context.Context) int {
     for {
         select {
         case <-ctx.Done():
-            return count // caller cancelled
+            return count // 调用方已取消
         case <-time.After(time.Millisecond):
             count++
         }
@@ -14,38 +14,35 @@ func countUntilCancelled(ctx context.Context) int {
 ctx, cancel := context.WithCancel(context.Background())
 ```
 
-**Why it works**
+**为什么可行**
 
-- `WithCancel` returns a context and a `cancel` function. Calling `cancel()`
-  closes `ctx.Done()`, so the `select` takes that case and the loop returns.
+- `WithCancel` 返回一个 context 和一个 `cancel` 函数。调用 `cancel()` 会关闭
+  `ctx.Done()`，于是 `select` 走那个 case，循环返回。
 
-**Under the hood**
+**底层原理**
 
-- `Done()` hands back a channel that is **closed**, never sent to — which is why
-  every watcher is released at once and why later receives return immediately.
-  Internally the `cancelCtx` also holds its children; `cancel()` closes its own
-  channel, records `Err()`, then walks the children cancelling each. Cancellation
-  flows down the tree only: cancelling a child never affects its parent.
+- `Done()` 交回一个**被关闭**而不是被发送的通道——这就是为什么每个监视者同时
+  被释放，以及为什么之后的接收会立即返回。在内部，`cancelCtx` 还持有它的子
+  context；`cancel()` 关闭自己的通道，记录 `Err()`，然后遍历子 context 逐个
+  取消。取消只沿树向下流动：取消子 context 永远不会影响它的父 context。
 
-**Common mistake**
+**常见错误**
 
-- Assuming cancellation stops the goroutine. It is **cooperative** — nothing in
-  the runtime interrupts anything. A loop that never selects on `ctx.Done()` (or
-  never checks `ctx.Err()` between chunks of CPU work) runs to completion no
-  matter how many times `cancel` is called.
+- 以为取消会停止 goroutine。它是**协作式**的——运行时不会中断任何东西。一个
+  从不 `select` `ctx.Done()`（或从不在一段段 CPU 工作之间检查 `ctx.Err()`）
+  的循环，无论调用多少次 `cancel` 都会运行到结束。
 
-**Key detail:** `defer cancel()` at every call site, even when you expect the work
-to finish first. It releases the child from the parent's children set right away;
-`go vet`'s `lostcancel` check exists because forgetting it is a silent leak. Once
-cancelled, a context stays cancelled — there is no reset.
+**关键细节：** 在每个调用点都写 `defer cancel()`，即使你预计工作会先完成。它会
+立即把子 context 从父 context 的子集合中释放；`go vet` 的 `lostcancel` 检查之
+所以存在，是因为忘记它会成为一个无声的泄漏。一旦被取消，context 就保持已取消
+状态——没有重置。
 
-**See also:** select1 (the `select` this is built on) · context2 (a deadline
-doing the cancelling) · concpat3 (the leak cancellation prevents) · the
-[context chapter](../README.md)
+**另见：** select1（所基于的 `select`）· context2（由截止时间发起取消）·
+concpat3（取消所防止的泄漏）· [context 章节](../README.md)
 
-**References**
+**参考资料**
 
-- Go blog — Context: https://go.dev/blog/context
+- Go 博客 — Context: https://go.dev/blog/context
 - src/context/context.go — `cancelCtx`, `propagateCancel`:
   https://github.com/golang/go/blob/master/src/context/context.go
 - pkg.go.dev — context: https://pkg.go.dev/context

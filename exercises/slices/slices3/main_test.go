@@ -1,7 +1,7 @@
 // slices3
-// Add elements to a slice with append.
+// 用 append 向切片添加元素。
 //
-// append returns a new slice with the extra elements added to the end.
+// append 返回一个新切片，末尾添加了额外的元素。
 
 // I AM NOT DONE
 package main_test
@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-// FIXME: append "Peter" to names and return the result.
+// FIXME：把 "Peter" 追加到 names 并返回结果。
 func addPeter(names []string) []string {
 	return append()
 }

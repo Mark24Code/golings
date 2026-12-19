@@ -1,7 +1,7 @@
 // variables6
-// Make me compile!
+// 让我编译通过！
 //
-// Constants cannot be reassigned after declaration.
+// 常量在声明后不能被重新赋值。
 
 // I AM NOT DONE
 package main

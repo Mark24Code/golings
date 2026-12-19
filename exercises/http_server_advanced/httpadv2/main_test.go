@@ -1,7 +1,7 @@
 // httpadv2
-// Go 1.22's ServeMux supports method + wildcard patterns like
-// "GET /users/{id}/posts/{postID}". r.PathValue("postID") returns that path
-// segment — but ONLY if the name matches a {wildcard} in the pattern exactly.
+// Go 1.22 的 ServeMux 支持方法 + 通配符模式，例如
+// "GET /users/{id}/posts/{postID}"。r.PathValue("postID") 返回那个路径
+// 段 —— 但仅当名称与模式中的 {wildcard} 完全匹配时。
 
 // I AM NOT DONE
 package main_test
@@ -16,8 +16,8 @@ import (
 func newRouter() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /users/{id}/posts/{postID}", func(w http.ResponseWriter, r *http.Request) {
-		// FIXME: "post_id" is not a wildcard in the pattern, so PathValue returns
-		// "". Read the value with the exact wildcard name: r.PathValue("postID").
+		// FIXME："post_id" 不是模式中的通配符，所以 PathValue 返回
+		// ""。用完全一致的通配符名称读取该值：r.PathValue("postID")。
 		postID := r.PathValue("post_id")
 		if _, err := w.Write([]byte(postID)); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)

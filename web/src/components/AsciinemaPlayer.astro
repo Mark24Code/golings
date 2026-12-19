@@ -1,13 +1,13 @@
 ---
-// Embeds an asciinema recording of a terminal session. The .cast lives in
-// public/ and is served at the site root.
+// 嵌入一段终端会话的 asciinema 录制。.cast 文件位于
+// public/，从站点根路径提供服务。
 //
-// A recording rather than a GIF: text stays crisp at any width, the file is a
-// fraction of the size, and viewers can pause and scrub.
+// 使用录制而非 GIF：文字在任何宽度下都清晰，文件体积只有一小部分，
+// 观看者还可以暂停和拖动进度。
 interface Props {
-  /** File name of the recording in public/. */
+  /** public/ 中的录制文件名。 */
   cast?: string;
-  /** Sentence shown under the player. Falls back to the golings blurb. */
+  /** 显示在播放器下方的句子。默认回退到 golings 简介。 */
   caption?: string;
 }
 
@@ -22,9 +22,9 @@ const src = `${import.meta.env.BASE_URL}${cast}`;
     <p class="demo-caption" set:html={caption} />
   ) : (
     <p class="demo-caption">
-      An interactive Go trainer in your terminal: edit and fix <span class="broken">broken</span>
-      exercises with instant test&nbsp;+&nbsp;lint feedback, plus navigation, search,
-      hints, and streaks.
+      终端里的交互式 Go 训练工具：编辑并修复<span class="broken">损坏</span>
+      的练习，即时获得测试&nbsp;+&nbsp;lint 反馈，并支持导航、搜索、
+      提示和连续进度记录。
     </p>
   )
 }

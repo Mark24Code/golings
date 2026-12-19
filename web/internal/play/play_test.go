@@ -9,7 +9,7 @@ import (
 	"github.com/madhank93/golings/golings/exercises"
 )
 
-// write creates files under dir from a path → content map.
+// write 根据 path → content 映射在 dir 下创建文件。
 func write(t *testing.T, dir string, files map[string]string) {
 	t.Helper()
 	for name, body := range files {

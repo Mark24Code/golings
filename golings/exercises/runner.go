@@ -13,15 +13,15 @@ import (
 	"time"
 )
 
-// DefaultTimeout bounds a single exercise run. An exercise that deadlocks or
-// loops forever is a normal thing for a learner to write; without a bound it
-// wedged the TUI with no way out but killing the terminal.
+// DefaultTimeout 限定单次练习运行的时长。写一个死锁或无限循环的
+// 练习对学习者来说很正常；如果没有限制，它会把 TUI 卡死，除了杀掉
+// 终端外没有出路。
 const DefaultTimeout = 60 * time.Second
 
-// maxOutput caps how much of a run's stdout/stderr is retained. A runaway
-// print loop emits gigabytes in seconds, and all of it was being held in
-// memory and then handed to the renderer.
-const maxOutput = 1 << 20 // 1 MiB per stream
+// maxOutput 限制单次运行的 stdout/stderr 保留多少内容。失控的
+// 打印循环会在几秒内输出数 GB，而这些内容以前都会被保存在内存中，
+// 然后交给渲染器。
+const maxOutput = 1 << 20 // 每条流 1 MiB
 
 type Result struct {
 	Exercise Exercise
@@ -29,30 +29,29 @@ type Result struct {
 	Err      string
 }
 
-// Run executes the exercise under DefaultTimeout.
+// Run 在 DefaultTimeout 下执行练习。
 func (e Exercise) Run() (Result, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultTimeout)
 	defer cancel()
 	return e.RunContext(ctx)
 }
 
-// RunContext executes the exercise, stopping it when ctx is done.
+// RunContext 执行练习，并在 ctx 结束时停止它。
 //
-// The command runs in its own process group and cancellation signals the
-// group, not just the direct child: `go test` and `go run` are supervisors
-// that spawn the compiled binary, so killing the parent alone leaves the
-// exercise itself running and holding its stdout pipe.
+// 命令在各自的进程组中运行，取消时向整个进程组发信号，而不仅仅是直接
+// 子进程：`go test` 和 `go run` 是负责派生子进程的监管者，会启动编译后的
+// 二进制文件，所以只杀掉父进程会让练习本身继续运行并占着它的 stdout 管道。
 func (e Exercise) RunContext(ctx context.Context) (Result, error) {
 	cmd := exec.CommandContext(ctx, "go", BuildArgs(e)...)
 	moduleEnv(cmd, e)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error {
-		// Negative pid addresses the whole group. SIGKILL rather than SIGTERM:
-		// the point of a cancel is that it takes effect now.
+		// 负 pid 指向整个进程组。使用 SIGKILL 而不是 SIGTERM：
+		// 取消的意义就在于立即生效。
 		return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
 	}
-	// A grandchild that inherited the stdout pipe can outlive the group kill;
-	// without a bound, Wait blocks on pipe EOF forever.
+	// 继承了 stdout 管道的孙进程可能比进程组 kill 活得更久；
+	// 没有时限的话，Wait 会因为等待管道 EOF 而永远阻塞。
 	cmd.WaitDelay = 3 * time.Second
 
 	var stdout, stderr cappedBuffer
@@ -64,16 +63,16 @@ func (e Exercise) RunContext(ctx context.Context) (Result, error) {
 	res := Result{Exercise: e, Out: stdout.String(), Err: stderr.String()}
 	switch {
 	case errors.Is(ctx.Err(), context.DeadlineExceeded):
-		res.Err += fmt.Sprintf("\n\ntimed out after %s — an infinite loop or a deadlock?", DefaultTimeout)
+		res.Err += fmt.Sprintf("\n\n运行超时（%s）——是否陷入了无限循环或死锁？", DefaultTimeout)
 	case errors.Is(ctx.Err(), context.Canceled):
-		res.Err += "\n\ncancelled."
+		res.Err += "\n\n已取消。"
 	}
 	return res, err
 }
 
-// moduleEnv points cmd at a module exercise's own directory. GOPROXY=off keeps
-// the modules chapter offline: its dependencies are all local, and a learner's
-// missing require should fail at once rather than as a network lookup.
+// moduleEnv 将 cmd 指向模块练习自己的目录。GOPROXY=off 让
+// modules 章节保持离线：它的依赖全都是本地的，学习者缺少的 require
+// 应该立刻失败，而不是作为网络查询去查找。
 func moduleEnv(cmd *exec.Cmd, e Exercise) {
 	if dir := e.ModuleDir(); dir != "" {
 		cmd.Dir = dir
@@ -81,8 +80,8 @@ func moduleEnv(cmd *exec.Cmd, e Exercise) {
 	}
 }
 
-// cappedBuffer is an io.Writer that keeps at most maxOutput bytes and then
-// records that it truncated, instead of growing without bound.
+// cappedBuffer 是一个 io.Writer，最多保留 maxOutput 字节，之后
+// 记录它已被截断，而不是无限增长。
 type cappedBuffer struct {
 	buf       bytes.Buffer
 	truncated bool
@@ -99,25 +98,24 @@ func (c *cappedBuffer) Write(p []byte) (int, error) {
 	} else {
 		c.truncated = true
 	}
-	// Report the full length: a short write would make exec treat the capped
-	// stream as a broken pipe and fail the run for the wrong reason.
+	// 报告完整长度：短写会让 exec 把被截断的流视为损坏的管道，
+	// 从而因错误的原因导致运行失败。
 	return len(p), nil
 }
 
 func (c *cappedBuffer) String() string {
 	if c.truncated {
-		return fmt.Sprintf("%s\n… output truncated at %d KiB.", c.buf.String(), maxOutput/1024)
+		return fmt.Sprintf("%s\n… 输出已截断，上限为 %d KiB。", c.buf.String(), maxOutput/1024)
 	}
 	return c.buf.String()
 }
 
-// BuildArgs builds the `go` invocation for e.
+// BuildArgs 为 e 构建 `go` 调用命令。
 //
-// A normal exercise is passed to the toolchain as a single-file list. A
-// package-mode exercise is passed as its directory, because a file list only
-// compiles the files named in it and the rest of the package would be missing.
-// A module exercise runs inside its module, where the `work` pattern names every
-// package of the module — or of every module in its go.work.
+// 普通练习以单文件列表的形式传给工具链。包模式练习则传它的目录，
+// 因为文件列表只会编译其中点名的文件，包里的其余文件会缺失。
+// 模块练习在其模块内运行，其中 `work` 模式会指定该模块的每个包——
+// 或它的 go.work 中每个模块的包。
 func BuildArgs(e Exercise) []string {
 	args := []string{}
 	if e.Mode == "compile" {
@@ -132,9 +130,9 @@ func BuildArgs(e Exercise) []string {
 	return append(args, "./"+Target(e))
 }
 
-// Target is the path the toolchain is pointed at: the exercise's directory in
-// package and module mode, otherwise the exercise file itself. Always slash-separated, so
-// the argument is identical on Windows.
+// Target 是工具链所指向的路径：在包模式和模块模式下是练习目录，
+// 否则是练习文件本身。始终使用斜杠分隔，因此在 Windows 上参数也完全
+// 相同。
 func Target(e Exercise) string {
 	slash := filepath.ToSlash(e.Path)
 	if e.Pkg || e.ModuleDir() != "" {

@@ -1,6 +1,6 @@
 // enums1
-// Go has no enum keyword; the idiom is a named integer type plus a const block
-// using iota, which yields 0, 1, 2, ... for successive constants.
+// Go 没有 enum 关键字；惯用法是一个具名整数类型加上使用 iota 的 const 块，
+// 它会为连续的常量生成数值 0, 1, 2, ...。
 
 // I AM NOT DONE
 package main_test
@@ -9,7 +9,7 @@ import "testing"
 
 type Weekday int
 
-// FIXME: list the remaining weekdays — after the first = iota, each line auto-increments.
+// FIXME：列出剩余的星期几 — 在第一个 = iota 之后，每一行会自动递增。
 const (
 	Sunday Weekday = iota
 )

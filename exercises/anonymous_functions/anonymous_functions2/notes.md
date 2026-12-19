@@ -1,4 +1,4 @@
-## anonymous_functions2 — the literal must match the type
+## anonymous_functions2 — 字面量必须匹配类型
 
 ```go
 var sayBye func(name string)
@@ -9,32 +9,30 @@ sayBye = func(name string) {
 sayBye("Gopher")
 ```
 
-**Why it works**
+**为什么可行**
 
-- `sayBye` is declared as `func(name string)`, so only a literal with exactly one
-  `string` parameter can be assigned to it. The broken version assigns a `func()`
-  and refers to an `n` that was never declared.
+- `sayBye` 被声明为 `func(name string)`，所以只有恰好接受一个 `string` 参数的
+  字面量才能赋给它。有问题的版本赋了一个 `func()`，并引用了从未声明过的 `n`。
 
-**Under the hood**
+**深入理解**
 
-- Function types are **structural**: parameter types and result types, in order.
-  The parameter *names* are documentation only — `func(name string)` and
-  `func(s string)` are the same type — which is why the fix is about the
-  signature's shape, not its wording.
+- 函数类型是**结构性的**：按顺序的参数类型和结果类型。参数*名字*只是文档——
+  `func(name string)` 和 `func(s string)` 是同一类型——这就是为什么修复关乎
+  签名的形状，而不是措辞。
 
-**Common mistake**
+**常见错误**
 
-- Assuming an unused variable is harmless. Go rejects declared-and-unused locals,
-  so a `sayBye` that is assigned but never called still fails to build.
+- 以为未使用的变量是无害的。Go 拒绝声明后未使用的局部变量，所以赋了值却从未
+  调用的 `sayBye` 仍然无法通过构建。
 
-**Key detail:** this is what makes functions first-class in Go. Because the type
-is the signature, a literal can be passed anywhere a `func(string)` is expected —
-the basis of callbacks, middleware, and `http.HandlerFunc`.
+**关键细节：** 这正是函数在 Go 中成为一等公民的原因。因为类型就是签名，字面量
+可以传到任何期望 `func(string)` 的地方——这是回调、中间件和 `http.HandlerFunc`
+的基础。
 
-**See also:** anonymous_functions1 · anonymous_functions3 (capturing state) ·
-functions4 (signatures) · di3 · the [chapter](../README.md)
+**另见：** anonymous_functions1 · anonymous_functions3（捕获状态） ·
+functions4（签名） · di3 · [本章](../README.md)
 
-**References**
+**参考资料**
 
 - Go spec — Function types: https://go.dev/ref/spec#Function_types
 - Go by Example — Closures: https://gobyexample.com/closures

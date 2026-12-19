@@ -1,6 +1,6 @@
-// concpat3 — pipeline
-// A pipeline chains stages connected by channels: each stage reads from the
-// previous stage and emits to the next. Implement the `double` stage.
+// concpat3 — 流水线
+// 流水线串联起由通道连接的各个阶段：每个阶段从上一阶段读取，并向下一阶段发送。
+// 实现 `double` 阶段。
 
 // I AM NOT DONE
 package main_test
@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// generate emits nums on a channel, then closes it.
+// generate 在通道上发出 nums，然后关闭它。
 func generate(nums ...int) <-chan int {
 	out := make(chan int)
 	go func() {
@@ -21,12 +21,11 @@ func generate(nums ...int) <-chan int {
 	return out
 }
 
-// double reads from in and emits each value times two, closing out when in
-// is exhausted.
+// double 从 in 读取，并发出每个值乘以二的结果，当 in 耗尽时关闭 out。
 func double(in <-chan int) <-chan int {
 	out := make(chan int)
 	go func() {
-		// FIXME: range the input, send each doubled value, then close out after the loop.
+		// FIXME：遍历输入，发送每个翻倍后的值，然后在循环结束后关闭 out。
 		close(out)
 	}()
 	return out

@@ -1,8 +1,8 @@
 // structs3
-// Attach a method to a struct.
+// 为结构体挂载一个方法。
 //
-// A method returning a formatted string is easy to get subtly wrong — a missing
-// space between the names still compiles. The test pins the exact result.
+// 一个返回格式化字符串的方法很容易出现细微错误——名字之间
+// 少一个空格仍然可以编译。测试会固定确切的字符串结果。
 
 // I AM NOT DONE
 package main_test
@@ -14,8 +14,8 @@ type Person struct {
 	lastName  string
 }
 
-// FIXME: give Person a FullName() method that returns "firstName lastName"
-// (the two names separated by a single space).
+// FIXME：为 Person 添加一个 FullName() 方法，返回 "firstName lastName"
+// （两个名字之间用一个空格分隔）。
 
 func TestFullName(t *testing.T) {
 	person := Person{firstName: "Maurício", lastName: "Antunes"}

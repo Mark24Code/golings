@@ -1,5 +1,5 @@
 // sync2
-// sync.Once runs a function exactly once, even when called from many goroutines.
+// sync.Once 恰好运行一次函数，即使从多个 goroutine 调用也是如此。
 
 // I AM NOT DONE
 package main_test
@@ -9,14 +9,14 @@ import (
 	"testing"
 )
 
-// Config loads its data lazily, but the load must happen only once.
+// Config 惰性加载它的数据，但加载只能发生一次。
 type Config struct {
 	once  sync.Once
 	loads int
 }
 
 func (c *Config) Load() {
-	// FIXME: run the body inside once.Do so it happens exactly once.
+	// FIXME：在 once.Do 内部运行函数体，让它恰好发生一次。
 	c.loads++
 }
 
